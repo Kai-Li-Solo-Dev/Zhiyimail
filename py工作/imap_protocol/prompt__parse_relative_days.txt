@@ -1,0 +1,21 @@
+task = {
+    "def": 'def _parse_relative_days(amount_str)',
+    "gets": 'amount_str: str',
+    "returns": 'int',
+    "example": '_parse_relative_days("30d") -> 30；_parse_relative_days("2y") -> 730；_parse_relative_days("0d") -> 0',
+    "called_by": '_compute_imap_date',
+}
+
+must_do = [
+    {"what": r'用 `m = re.fullmatch(r"(\d+)([dDyY])", amount_str)` 比對'},
+    {"what": '若 `m is None` 回傳 `0`'},
+    {"what": '`amount = int(m.group(1))`'},
+    {"what": '若 `amount <= 0` 回傳 `0`'},
+    {"what": '若 `m.group(2).lower() == "y"` 回傳 `amount * 365`，否則回傳 `amount`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import date, timedelta; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

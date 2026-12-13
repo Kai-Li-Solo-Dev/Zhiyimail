@@ -1,0 +1,125 @@
+{
+ "函式": "parse_copyuid_response",
+ "題": [
+  {
+   "名字": "單封信標準 COPYUID 回應",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "[COPYUID 123 45 678] COPY completed"
+    ]
+   ],
+   "預期": {
+    "ok": true,
+    "uidvalidity": "123",
+    "src_uid": "45",
+    "dst_uid": "678"
+   }
+  },
+  {
+   "名字": "小寫 copyuid 不分大小寫命中",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "[copyuid 99 101 505] ok"
+    ]
+   ],
+   "預期": {
+    "ok": true,
+    "uidvalidity": "99",
+    "src_uid": "101",
+    "dst_uid": "505"
+   }
+  },
+  {
+   "名字": "多行清單中第二行命中並回傳第一筆匹配",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "OK starting",
+     "[COPYUID 38505 304 1] Done",
+     "[COPYUID 999 1 2] Extra"
+    ]
+   ],
+   "預期": {
+    "ok": true,
+    "uidvalidity": "38505",
+    "src_uid": "304",
+    "dst_uid": "1"
+   }
+  },
+  {
+   "名字": "冒號區間 UID 拒絕（僅支援單封一對一）",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "[COPYUID 123 45:46 678:679] COPY completed"
+    ]
+   ],
+   "預期": {
+    "ok": false,
+    "uidvalidity": "",
+    "src_uid": "",
+    "dst_uid": ""
+   }
+  },
+  {
+   "名字": "逗號多封 UID 拒絕（僅支援單封一對一）",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "[COPYUID 123 45,46 678,679] COPY completed"
+    ]
+   ],
+   "預期": {
+    "ok": false,
+    "uidvalidity": "",
+    "src_uid": "",
+    "dst_uid": ""
+   }
+  },
+  {
+   "名字": "空清單回傳 ok=False",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    []
+   ],
+   "預期": {
+    "ok": false,
+    "uidvalidity": "",
+    "src_uid": "",
+    "dst_uid": ""
+   }
+  },
+  {
+   "名字": "無 COPYUID 回應行回傳 ok=False",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "OK COPY completed",
+     "NO error"
+    ]
+   ],
+   "預期": {
+    "ok": false,
+    "uidvalidity": "",
+    "src_uid": "",
+    "dst_uid": ""
+   }
+  }
+ ]
+}

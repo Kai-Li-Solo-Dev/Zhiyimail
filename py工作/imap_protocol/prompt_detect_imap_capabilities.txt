@@ -1,0 +1,21 @@
+task = {
+    "def": 'def detect_imap_capabilities(cap_text)',
+    "gets": 'cap_text: str',
+    "returns": 'dict（keys: has_gm_ext, has_uidplus, provider_mode）',
+    "example": 'detect_imap_capabilities("IMAP4rev1 X-GM-EXT-1 UIDPLUS") -> {"has_gm_ext": True, "has_uidplus": True, "provider_mode": "gmail_ext"}；detect_imap_capabilities("IMAP4rev1 UIDPLUS") -> {"has_gm_ext": False, "has_uidplus": True, "provider_mode": "standard_uidplus"}；detect_imap_capabilities("") -> {"has_gm_ext": False, "has_uidplus": False, "provider_mode": "standard_basic"}',
+    "called_by": 'extract_gm_msgid',
+}
+
+must_do = [
+    {"what": '`tokens = set(cap_text.upper().split())`'},
+    {"what": '`has_gm_ext = "X-GM-EXT-1" in tokens`'},
+    {"what": '`has_uidplus = "UIDPLUS" in tokens`'},
+    {"what": '若 `has_gm_ext` 為真則 `provider_mode = "gmail_ext"`，否則若 `has_uidplus` 為真則 `provider_mode = "standard_uidplus"`，否則 `provider_mode = "standard_basic"`'},
+    {"what": '回傳 `{"has_gm_ext": has_gm_ext, "has_uidplus": has_uidplus, "provider_mode": provider_mode}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import date, timedelta; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

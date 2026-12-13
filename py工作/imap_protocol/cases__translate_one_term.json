@@ -1,0 +1,203 @@
+{
+ "函式": "_translate_one_term",
+ "題": [
+  {
+   "名字": "from 條件轉為 wire-quoted FROM",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "from:news@a.com",
+    "2026-12-14"
+   ],
+   "預期": [
+    true,
+    [
+     "FROM",
+     "\"news@a.com\""
+    ],
+    ""
+   ]
+  },
+  {
+   "名字": "subject 含空白值轉為 wire-quoted SUBJECT",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "subject:Security alert",
+    "2026-12-14"
+   ],
+   "預期": [
+    true,
+    [
+     "SUBJECT",
+     "\"Security alert\""
+    ],
+    ""
+   ]
+  },
+  {
+   "名字": "subject 含反斜線正確轉義並加雙引號",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "subject:a\\b",
+    "2026-12-14"
+   ],
+   "預期": [
+    true,
+    [
+     "SUBJECT",
+     "\"a\\\\b\""
+    ],
+    ""
+   ]
+  },
+  {
+   "名字": "older_than:30d 轉為 BEFORE",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "older_than:30d",
+    "2026-12-14"
+   ],
+   "預期": [
+    true,
+    [
+     "BEFORE",
+     "14-Nov-2026"
+    ],
+    ""
+   ]
+  },
+  {
+   "名字": "newer_than:7d 轉為 SINCE",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "newer_than:7d",
+    "2026-12-14"
+   ],
+   "預期": [
+    true,
+    [
+     "SINCE",
+     "07-Dec-2026"
+    ],
+    ""
+   ]
+  },
+  {
+   "名字": "older_than:2y 轉為 BEFORE",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "older_than:2y",
+    "2026-12-14"
+   ],
+   "預期": [
+    true,
+    [
+     "BEFORE",
+     "14-Dec-2024"
+    ],
+    ""
+   ]
+  },
+  {
+   "名字": "不支援 has:attachment 報錯",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "has:attachment",
+    "2026-12-14"
+   ],
+   "預期": [
+    false,
+    [],
+    "unsupported_standard_imap_query:has:attachment"
+   ]
+  },
+  {
+   "名字": "不支援 OR 報錯",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "OR",
+    "2026-12-14"
+   ],
+   "預期": [
+    false,
+    [],
+    "unsupported_standard_imap_query:OR"
+   ]
+  },
+  {
+   "名字": "不支援 label:foo 報錯",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "label:foo",
+    "2026-12-14"
+   ],
+   "預期": [
+    false,
+    [],
+    "unsupported_standard_imap_query:label:foo"
+   ]
+  },
+  {
+   "名字": "older_than:0d 報錯",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "older_than:0d",
+    "2026-12-14"
+   ],
+   "預期": [
+    false,
+    [],
+    "unsupported_standard_imap_query:older_than:0d"
+   ]
+  },
+  {
+   "名字": "空值 from: 報錯",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "from:",
+    "2026-12-14"
+   ],
+   "預期": [
+    false,
+    [],
+    "unsupported_standard_imap_query:from:"
+   ]
+  },
+  {
+   "名字": "無效 today_iso 遇相對日期報錯",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "older_than:30d",
+    "bad-date"
+   ],
+   "預期": [
+    false,
+    [],
+    "unsupported_standard_imap_query:older_than:30d"
+   ]
+  }
+ ]
+}

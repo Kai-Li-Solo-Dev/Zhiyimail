@@ -1,0 +1,18 @@
+task = {
+    "def": 'def plan_imap_apply_guard(provider_mode)',
+    "gets": 'provider_mode: str',
+    "returns": 'dict（keys: allowed, reason）',
+    "example": 'plan_imap_apply_guard("gmail_ext") -> {"allowed": True, "reason": ""}；plan_imap_apply_guard("standard_basic") -> {"allowed": False, "reason": "server_lacks_uidplus_or_gm_ext"}',
+    "called_by": 'build_imap_wal_ref',
+}
+
+must_do = [
+    {"what": '若 `provider_mode in ("gmail_ext", "standard_uidplus")` 回傳 `{"allowed": True, "reason": ""}`'},
+    {"what": '否則回傳 `{"allowed": False, "reason": "server_lacks_uidplus_or_gm_ext"}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import date, timedelta; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

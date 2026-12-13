@@ -1,0 +1,22 @@
+task = {
+    "def": 'def build_imap_wal_ref(provider_mode, inbox_uid, gm_msgid, copyuid)',
+    "gets": 'provider_mode: str, inbox_uid: str, gm_msgid: str, copyuid: dict',
+    "returns": 'str',
+    "example": 'build_imap_wal_ref("gmail_ext", "101", "1278455344230334865", {}) -> "gm:1278455344230334865"；build_imap_wal_ref("standard_uidplus", "101", "", {"ok": True, "uidvalidity": "99", "src_uid": "101", "dst_uid": "505"}) -> "uidplus:99:505"；build_imap_wal_ref("standard_uidplus", "101", "", {"ok": True, "uidvalidity": "99", "src_uid": "999", "dst_uid": "505"}) -> ""；build_imap_wal_ref("standard_basic", "101", "123", {}) -> ""',
+    "called_by": 'parse_imap_wal_ref',
+}
+
+must_do = [
+    {"what": '若 `all([provider_mode == "gmail_ext", isinstance(gm_msgid, str), bool(re.fullmatch(r"[0-9]+", str(gm_msgid)))])` 回傳 `f"gm:{gm_msgid}"`'},
+    {"what": '若 `provider_mode != "standard_uidplus"` 回傳 `""`'},
+    {"what": '`data = copyuid if isinstance(copyuid, dict) else {}`'},
+    {"what": '`uv, src, dst = data.get("uidvalidity", ""), data.get("src_uid", ""), data.get("dst_uid", "")`'},
+    {"what": '檢查 `types_ok = all([data.get("ok") is True, isinstance(inbox_uid, str), isinstance(uv, str), isinstance(src, str), isinstance(dst, str)])` 與 `digits_ok = all([bool(re.fullmatch(r"[0-9]+", str(inbox_uid))), bool(re.fullmatch(r"[0-9]+", str(uv))), bool(re.fullmatch(r"[0-9]+", str(src))), bool(re.fullmatch(r"[0-9]+", str(dst)))])`'},
+    {"what": '若 `all([types_ok, digits_ok, src == inbox_uid])` 回傳 `f"uidplus:{uv}:{dst}"`，否則回傳 `""`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import date, timedelta; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

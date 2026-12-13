@@ -1,0 +1,79 @@
+{
+ "函式": "_translate_standard_terms",
+ "題": [
+  {
+   "名字": "多條件 AND 串接（wire-quoted FROM）",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "from:news@a.com older_than:30d",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "standard",
+    "tokens": [
+     "FROM",
+     "\"news@a.com\"",
+     "BEFORE",
+     "14-Nov-2026"
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "含雙引號主旨與 newer_than 串接（wire-quoted SUBJECT）",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "subject:\"Security alert\" newer_than:7d",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "standard",
+    "tokens": [
+     "SUBJECT",
+     "\"Security alert\"",
+     "SINCE",
+     "07-Dec-2026"
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "未閉合雙引號 Fail-Closed",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "subject:\"unclosed",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": false,
+    "mode": "error",
+    "tokens": [],
+    "error": "unsupported_standard_imap_query:unclosed_quote"
+   }
+  },
+  {
+   "名字": "混合條件中含未支援語法 Fail-Closed",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "from:a@b.com has:attachment",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": false,
+    "mode": "error",
+    "tokens": [],
+    "error": "unsupported_standard_imap_query:has:attachment"
+   }
+  }
+ ]
+}

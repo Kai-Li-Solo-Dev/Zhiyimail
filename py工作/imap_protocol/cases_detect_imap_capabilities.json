@@ -1,0 +1,117 @@
+{
+ "函式": "detect_imap_capabilities",
+ "題": [
+  {
+   "名字": "同時含 X-GM-EXT-1 與 UIDPLUS：優先判為 gmail_ext",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "IMAP4rev1 UNSELECT IDLE X-GM-EXT-1 UIDPLUS"
+   ],
+   "預期": {
+    "has_gm_ext": true,
+    "has_uidplus": true,
+    "provider_mode": "gmail_ext"
+   }
+  },
+  {
+   "名字": "大小寫混合同時含 x-gm-ext-1 與 uidplus",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "imap4rev1 x-gm-ext-1 UidPlus"
+   ],
+   "預期": {
+    "has_gm_ext": true,
+    "has_uidplus": true,
+    "provider_mode": "gmail_ext"
+   }
+  },
+  {
+   "名字": "僅含 X-GM-EXT-1 不含 UIDPLUS：仍判為 gmail_ext",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "IMAP4rev1 X-GM-EXT-1 IDLE"
+   ],
+   "預期": {
+    "has_gm_ext": true,
+    "has_uidplus": false,
+    "provider_mode": "gmail_ext"
+   }
+  },
+  {
+   "名字": "僅含 UIDPLUS：判為 standard_uidplus",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "IMAP4rev1 LITERAL+ UIDPLUS MOVE"
+   ],
+   "預期": {
+    "has_gm_ext": false,
+    "has_uidplus": true,
+    "provider_mode": "standard_uidplus"
+   }
+  },
+  {
+   "名字": "小寫 uidplus：判為 standard_uidplus",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "imap4rev1 uidplus"
+   ],
+   "預期": {
+    "has_gm_ext": false,
+    "has_uidplus": true,
+    "provider_mode": "standard_uidplus"
+   }
+  },
+  {
+   "名字": "兩者皆無：判為 standard_basic",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "IMAP4rev1 STARTTLS AUTH=PLAIN"
+   ],
+   "預期": {
+    "has_gm_ext": false,
+    "has_uidplus": false,
+    "provider_mode": "standard_basic"
+   }
+  },
+  {
+   "名字": "空字串：判為 standard_basic",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": {
+    "has_gm_ext": false,
+    "has_uidplus": false,
+    "provider_mode": "standard_basic"
+   }
+  },
+  {
+   "名字": "子字串近似 token 不誤判",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "IMAP4rev1 X-GM-EXT-10 MYUIDPLUS"
+   ],
+   "預期": {
+    "has_gm_ext": false,
+    "has_uidplus": false,
+    "provider_mode": "standard_basic"
+   }
+  }
+ ]
+}
