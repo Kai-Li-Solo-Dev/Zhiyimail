@@ -1,0 +1,125 @@
+{
+ "函式": "_pick_body",
+ "題": [
+  {
+   "名字": "plain 非空優先",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     "Hello"
+    ],
+    [],
+    false
+   ],
+   "預期": [
+    "Hello",
+    false
+   ]
+  },
+  {
+   "名字": "plain 空改用 html 回退",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [],
+    [
+     "<p>Hi</p>"
+    ],
+    false
+   ],
+   "預期": [
+    "Hi",
+    false
+   ]
+  },
+  {
+   "名字": "plain 與 html 皆空且 failed=True",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [],
+    [],
+    true
+   ],
+   "預期": [
+    "",
+    true
+   ]
+  },
+  {
+   "名字": "plain 僅空白改用 html 回退",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     "   "
+    ],
+    [
+     "<p>Hi</p>"
+    ],
+    false
+   ],
+   "預期": [
+    "Hi",
+    false
+   ]
+  },
+  {
+   "名字": "plain 非空但 failed=True 仍回傳 plain",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     "Hello"
+    ],
+    [],
+    true
+   ],
+   "預期": [
+    "Hello",
+    true
+   ]
+  },
+  {
+   "名字": "html 含 script 區塊被移除",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [],
+    [
+     "<script>alert(1)</script>Hi"
+    ],
+    false
+   ],
+   "預期": [
+    "Hi",
+    false
+   ]
+  },
+  {
+   "名字": "多個 plain 取第一個非空",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     "",
+     "Second"
+    ],
+    [],
+    false
+   ],
+   "預期": [
+    "Second",
+    false
+   ]
+  }
+ ]
+}

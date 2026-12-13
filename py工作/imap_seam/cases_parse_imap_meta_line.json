@@ -1,0 +1,159 @@
+{
+ "函式": "parse_imap_meta_line",
+ "題": [
+  {
+   "名字": "設計書範例：完整 UID/THRID/FLAGS/LABELS 含 \\Flagged 追加 STARRED",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "1 (UID 123 X-GM-THRID 456 FLAGS (\\Seen \\Flagged) X-GM-LABELS (\"\\Inbox\" \"\\Sent\" \"Work\"))"
+   ],
+   "預期": {
+    "uid": "123",
+    "thread_id": "456",
+    "labels": [
+     "INBOX",
+     "SENT",
+     "Work",
+     "STARRED"
+    ],
+    "is_starred": true
+   }
+  },
+  {
+   "名字": "空字串：全部欄位為空",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": {
+    "uid": "",
+    "thread_id": "",
+    "labels": [],
+    "is_starred": false
+   }
+  },
+  {
+   "名字": "僅有 UID 與 FLAGS（無 THRID、無 LABELS）",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "2 (UID 999 FLAGS (\\Seen))"
+   ],
+   "預期": {
+    "uid": "999",
+    "thread_id": "",
+    "labels": [],
+    "is_starred": false
+   }
+  },
+  {
+   "名字": "系統標籤正規化：\\Junk/\\Spam 皆映射 SPAM、\\Trash 映射 TRASH、其餘保留",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "3 (UID 5 X-GM-LABELS (\\Junk \\Spam \\Trash Custom))"
+   ],
+   "預期": {
+    "uid": "5",
+    "thread_id": "",
+    "labels": [
+     "SPAM",
+     "SPAM",
+     "TRASH",
+     "Custom"
+    ],
+    "is_starred": false
+   }
+  },
+  {
+   "名字": "LABELS 已含 \\Starred：is_starred 為 true 且不重複附加",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "4 (UID 7 X-GM-LABELS (\"\\Starred\"))"
+   ],
+   "預期": {
+    "uid": "7",
+    "thread_id": "",
+    "labels": [
+     "STARRED"
+    ],
+    "is_starred": true
+   }
+  },
+  {
+   "名字": "FLAGS 含 \\Flagged 且無 LABELS：補上 STARRED",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "6 (UID 9 FLAGS (\\Flagged))"
+   ],
+   "預期": {
+    "uid": "9",
+    "thread_id": "",
+    "labels": [
+     "STARRED"
+    ],
+    "is_starred": true
+   }
+  },
+  {
+   "名字": "UID 與 THRID 間多空白仍可解析",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "7 (UID   42 X-GM-THRID 100)"
+   ],
+   "預期": {
+    "uid": "42",
+    "thread_id": "100",
+    "labels": [],
+    "is_starred": false
+   }
+  },
+  {
+   "名字": "引號中含空白的自訂標籤保留原名",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "8 (UID 11 X-GM-LABELS (\"My Label\" Work))"
+   ],
+   "預期": {
+    "uid": "11",
+    "thread_id": "",
+    "labels": [
+     "My Label",
+     "Work"
+    ],
+    "is_starred": false
+   }
+  },
+  {
+   "名字": "無 UID 但有 LABELS：uid 為空、標籤仍正規化",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "FLAGS (\\Seen) X-GM-LABELS (\"\\Draft\")"
+   ],
+   "預期": {
+    "uid": "",
+    "thread_id": "",
+    "labels": [
+     "DRAFT"
+    ],
+    "is_starred": false
+   }
+  }
+ ]
+}

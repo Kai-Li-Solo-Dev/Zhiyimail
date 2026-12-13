@@ -2,6 +2,22 @@
 name = "zhiyimail-core"
 version = "0.1.0"
 edition = "2021"
+description = "Fail-closed deterministic Rust email hard-protection core for humans and AI agents"
+license = "Apache-2.0"
+readme = "README.md"
+homepage = "https://github.com/Kai-Li-Solo-Dev/Zhiyimail"
+repository = "https://github.com/Kai-Li-Solo-Dev/Zhiyimail"
+keywords = ["email", "gmail", "imap", "fail-closed", "cli"]
+categories = ["command-line-utilities", "email"]
+include = [
+    "/Cargo.toml",
+    "/Cargo.lock",
+    "/LICENSE",
+    "/README.md",
+    "/src/**",
+    "/rust_units/core_verdict/core_verdict.rs",
+    "/rust_units/mail_triage/mail_triage.rs",
+]
 
 [[bin]]
 name = "zhiyimail-core"

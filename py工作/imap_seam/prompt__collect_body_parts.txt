@@ -1,0 +1,27 @@
+task = {
+    "def": 'def _collect_body_parts(raw_rfc822)',
+    "gets": 'raw_rfc822: str',
+    "returns": 'list [plain_parts: list[str], html_parts: list[str], failed: bool]',
+    "example": r'_collect_body_parts("Content-Type: text/plain\r\n\r\nHello") -> [["Hello"], [], False]；_collect_body_parts("Content-Type: text/html\r\n\r\n<p>Hi</p>") -> [[], ["<p>Hi</p>"], False]；_collect_body_parts("") -> [[], [], False]',
+    "called_by": '_html_to_plain',
+}
+
+must_do = [
+    {"what": '若 `not raw_rfc822.strip()` 回傳 `[[], [], False]`'},
+    {"what": '`msg = email.message_from_string(raw_rfc822)`'},
+    {"what": '`buckets = {"text/plain": [], "text/html": []}`'},
+    {"what": '`failed = False`'},
+    {"what": '逐一走訪 `msg.walk()` 得 part：`ctype = part.get_content_type()`'},
+    {"what": '若 `ctype not in buckets` 則 continue'},
+    {"what": '`text = _decode_part(part.as_string())`'},
+    {"what": '若 `text is None` 則 `failed = True` 且 continue'},
+    {"what": '`buckets[ctype].append(text)`'},
+    {"what": '回傳 `[buckets["text/plain"], buckets["text/html"], failed]`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _decode_part(part_text)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

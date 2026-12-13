@@ -1,0 +1,21 @@
+task = {
+    "def": 'def decode_mime_header(raw)',
+    "gets": 'raw: str',
+    "returns": 'str',
+    "example": 'decode_mime_header("=?utf-8?B?5L2g5aW9?=") -> "你好"；decode_mime_header("") -> ""；decode_mime_header("Hello") -> "Hello"',
+    "called_by": '_split_imap_tokens',
+}
+
+must_do = [
+    {"what": '若 raw 為空字串回傳 ""'},
+    {"what": '呼叫 email.header.decode_header(raw) 得 parts'},
+    {"what": '逐一走訪 (data, charset)：若 data 為 bytes 則 enc = charset 或 "utf-8"，try data.decode(enc, errors="replace")，except LookupError 改 data.decode("utf-8", errors="replace")'},
+    {"what": '否則 s = data'},
+    {"what": '收集所有 s 後 "".join 並 .strip() 回傳。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

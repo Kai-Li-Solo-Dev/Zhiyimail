@@ -1,0 +1,17 @@
+task = {
+    "def": 'def _build_core_dict(uid, thread_id, labels, is_starred, from_raw, subject, body_raw, body_failed, attachment_exts, auth_status, year, age_days, user_replied, has_unsub, unsub_url, is_bulk_auto, in_spam)',
+    "gets": 'uid: str, thread_id: str, labels: list[str], is_starred: bool, from_raw: str, subject: str, body_raw: str, body_failed: bool, attachment_exts: list[str], auth_status: str, year: int, age_days: int, user_replied: bool, has_unsub: bool, unsub_url: str, is_bulk_auto: bool, in_spam: bool',
+    "returns": 'dict',
+    "example": '_build_core_dict("123", "456", ["INBOX"], False, "a@b.com", "Hi", "Body", False, [], "unknown", 2024, 10, False, False, "", False, False) -> {"message_id": "imap:123", "thread_id": "456", "from_raw": "a@b.com", "subject": "Hi", "body_raw": "Body", "labels": ["INBOX"], "attachment_exts": [], "in_spam": False, "is_starred": False, "user_replied": False, "has_list_unsubscribe": False, "is_bulk_auto": False, "auth_status": "unknown", "age_days": 10, "parse_error": "", "body_extraction_failed": False, "year": 2024, "unsubscribe_url": ""}',
+    "called_by": 'parse_rfc822_text_to_core',
+}
+
+must_do = [
+    {"what": '回傳 dict，keys 依序為 message_id = f"imap:{uid}"、thread_id = thread_id if thread_id else f"imap_t:{uid}"、from_raw、subject、body_raw、labels = labels if labels else ["INBOX"]、attachment_exts、in_spam、is_starred、user_replied、has_list_unsubscribe = has_unsub、is_bulk_auto、auth_status、age_days、parse_error = ""、body_extraction_failed = body_failed、year、unsubscribe_url = unsub_url。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

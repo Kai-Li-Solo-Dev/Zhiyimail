@@ -1,0 +1,81 @@
+{
+ "函式": "_collect_body_parts",
+ "題": [
+  {
+   "名字": "純 text/plain",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Content-Type: text/plain\r\n\r\nHello"
+   ],
+   "預期": [
+    [
+     "Hello"
+    ],
+    [],
+    false
+   ]
+  },
+  {
+   "名字": "純 text/html",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Content-Type: text/html\r\n\r\n<p>Hi</p>"
+   ],
+   "預期": [
+    [],
+    [
+     "<p>Hi</p>"
+    ],
+    false
+   ]
+  },
+  {
+   "名字": "空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": [
+    [],
+    [],
+    false
+   ]
+  },
+  {
+   "名字": "multipart 含 text/plain",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Content-Type: multipart/mixed; boundary=B\r\n\r\n--B\r\nContent-Type: text/plain\r\n\r\nHello\r\n--B--\r\n"
+   ],
+   "預期": [
+    [
+     "Hello"
+    ],
+    [],
+    false
+   ]
+  },
+  {
+   "名字": "空 payload 標記 failed",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Content-Type: text/plain\r\n\r\n"
+   ],
+   "預期": [
+    [],
+    [],
+    true
+   ]
+  }
+ ]
+}

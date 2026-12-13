@@ -1,0 +1,85 @@
+{
+ "函式": "_pick_unsubscribe_url",
+ "題": [
+  {
+   "名字": "多目標取第一個安全 https",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "<https://example.com/unsub>, <mailto:unsub@example.com>"
+   ],
+   "預期": "https://example.com/unsub"
+  },
+  {
+   "名字": "無角括號原樣 strip 回傳",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "https://example.com/unsub"
+   ],
+   "預期": "https://example.com/unsub"
+  },
+  {
+   "名字": "空字串回傳空",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "單一 mailto 角括號",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "<mailto:a@b.com>"
+   ],
+   "預期": "mailto:a@b.com"
+  },
+  {
+   "名字": "僅 http 角括號無安全目標",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "<http://example.com>"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "無角括號且非安全回傳空",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "http://example.com"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "跳過不安全取後續安全目標",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "<http://bad.com>, <https://good.com>"
+   ],
+   "預期": "https://good.com"
+  },
+  {
+   "名字": "前後空白 strip 後回傳",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "  https://example.com/unsub  "
+   ],
+   "預期": "https://example.com/unsub"
+  }
+ ]
+}

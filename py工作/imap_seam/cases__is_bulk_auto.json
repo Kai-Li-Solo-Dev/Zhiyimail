@@ -1,0 +1,82 @@
+{
+ "函式": "_is_bulk_auto",
+ "題": [
+  {
+   "名字": "has_unsub_true",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "",
+    true
+   ],
+   "預期": true
+  },
+  {
+   "名字": "precedence_bulk",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Precedence: bulk\r\n\r\n",
+    false
+   ],
+   "預期": true
+  },
+  {
+   "名字": "precedence_list",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Precedence: list\r\n\r\n",
+    false
+   ],
+   "預期": true
+  },
+  {
+   "名字": "precedence_junk",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Precedence: junk\r\n\r\n",
+    false
+   ],
+   "預期": true
+  },
+  {
+   "名字": "precedence_case_insensitive",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Precedence: BULK\r\n\r\n",
+    false
+   ],
+   "預期": true
+  },
+  {
+   "名字": "precedence_other",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Precedence: other\r\n\r\n",
+    false
+   ],
+   "預期": false
+  },
+  {
+   "名字": "no_precedence_no_unsub",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "",
+    false
+   ],
+   "預期": false
+  }
+ ]
+}

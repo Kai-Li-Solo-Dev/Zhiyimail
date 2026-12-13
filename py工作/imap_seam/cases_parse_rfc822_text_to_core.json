@@ -1,0 +1,408 @@
+{
+ "函式": "parse_rfc822_text_to_core",
+ "題": [
+  {
+   "名字": "設計書範例完整輸出",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "123",
+    "456",
+    [
+     "INBOX"
+    ],
+    false,
+    "From: alice@example.com\r\nSubject: Hello\r\nDate: Mon, 01 Jan 2024 00:00:00 +0000\r\nContent-Type: text/plain\r\n\r\nBody text",
+    "2024-06-01T00:00:00Z",
+    [],
+    false
+   ],
+   "預期": {
+    "message_id": "imap:123",
+    "thread_id": "456",
+    "from_raw": "alice@example.com",
+    "subject": "Hello",
+    "body_raw": "Body text",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "age_days": 152,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "HTML內文去script與標籤回退",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "b1",
+    "t2",
+    [],
+    false,
+    "From: bob@example.com\r\nSubject: HTML Test\r\nDate: Mon, 01 Jan 2024 00:00:00 +0000\r\nContent-Type: text/html\r\n\r\n<html><body><script>x</script><p>Hi <b>there</b></p></body></html>",
+    "2024-06-01T00:00:00Z",
+    [],
+    false
+   ],
+   "預期": {
+    "message_id": "imap:b1",
+    "thread_id": "t2",
+    "from_raw": "bob@example.com",
+    "subject": "HTML Test",
+    "body_raw": "Hi there",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "age_days": 152,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "空thread_id回退為imap_t與空labels回退INBOX",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "7",
+    "",
+    [],
+    false,
+    "From: c@d.com\r\nSubject: T\r\nDate: Mon, 01 Jan 2024 00:00:00 +0000\r\nContent-Type: text/plain\r\n\r\nX",
+    "2024-06-01T00:00:00Z",
+    [],
+    false
+   ],
+   "預期": {
+    "message_id": "imap:7",
+    "thread_id": "imap_t:7",
+    "from_raw": "c@d.com",
+    "subject": "T",
+    "body_raw": "X",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "age_days": 152,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "SENT標籤判定user_replied含is_starred",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "10",
+    "t1",
+    [
+     "SENT",
+     "Work"
+    ],
+    true,
+    "From: s@s.com\r\nSubject: S\r\nDate: Mon, 01 Jan 2024 00:00:00 +0000\r\nContent-Type: text/plain\r\n\r\nB",
+    "2024-06-01T00:00:00Z",
+    [],
+    false
+   ],
+   "預期": {
+    "message_id": "imap:10",
+    "thread_id": "t1",
+    "from_raw": "s@s.com",
+    "subject": "S",
+    "body_raw": "B",
+    "labels": [
+     "SENT",
+     "Work"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": true,
+    "user_replied": true,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "age_days": 152,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "thread_id在sent_thread_ids判定user_replied",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "12",
+    "t5",
+    [
+     "INBOX"
+    ],
+    false,
+    "From: t@t.com\r\nSubject: T5\r\nDate: Mon, 01 Jan 2024 00:00:00 +0000\r\nContent-Type: text/plain\r\n\r\nBody5",
+    "2024-06-01T00:00:00Z",
+    [
+     "t5",
+     "t6"
+    ],
+    false
+   ],
+   "預期": {
+    "message_id": "imap:12",
+    "thread_id": "t5",
+    "from_raw": "t@t.com",
+    "subject": "T5",
+    "body_raw": "Body5",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": true,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "age_days": 152,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "多附件與auth_fail與unsubscribe與in_spam",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "20",
+    "t20",
+    [
+     "INBOX"
+    ],
+    true,
+    "From: x@y.com\r\nSubject: S\r\nDate: Mon, 01 Jan 2024 00:00:00 +0000\r\nAuthentication-Results: mx; spf=fail\r\nList-Unsubscribe: <https://example.com/u>\r\nContent-Type: multipart/mixed; boundary=B\r\n\r\n--B\r\nContent-Type: text/plain\r\n\r\nBody\r\n--B\r\nContent-Type: application/pdf\r\nContent-Disposition: attachment; filename=\"a.pdf\"\r\n\r\nPDF\r\n--B--\r\n",
+    "2024-06-01T00:00:00Z",
+    [],
+    true
+   ],
+   "預期": {
+    "message_id": "imap:20",
+    "thread_id": "t20",
+    "from_raw": "x@y.com",
+    "subject": "S",
+    "body_raw": "Body",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [
+     ".pdf"
+    ],
+    "in_spam": true,
+    "is_starred": true,
+    "user_replied": false,
+    "has_list_unsubscribe": true,
+    "is_bulk_auto": true,
+    "auth_status": "fail",
+    "age_days": 152,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": "https://example.com/u"
+   }
+  },
+  {
+   "名字": "無效Date回退now_year與age_0",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "30",
+    "t30",
+    [
+     "INBOX"
+    ],
+    false,
+    "From: z@z.com\r\nSubject: Z\r\nDate: not-a-date\r\nContent-Type: text/plain\r\n\r\nHi",
+    "2024-06-01T00:00:00Z",
+    [],
+    false
+   ],
+   "預期": {
+    "message_id": "imap:30",
+    "thread_id": "t30",
+    "from_raw": "z@z.com",
+    "subject": "Z",
+    "body_raw": "Hi",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "age_days": 0,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "Precedence_bulk觸發is_bulk_auto",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "40",
+    "t40",
+    [
+     "INBOX"
+    ],
+    false,
+    "From: p@p.com\r\nSubject: P\r\nDate: Mon, 01 Jan 2024 00:00:00 +0000\r\nPrecedence: bulk\r\nContent-Type: text/plain\r\n\r\nHi",
+    "2024-06-01T00:00:00Z",
+    [],
+    false
+   ],
+   "預期": {
+    "message_id": "imap:40",
+    "thread_id": "t40",
+    "from_raw": "p@p.com",
+    "subject": "P",
+    "body_raw": "Hi",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": true,
+    "auth_status": "unknown",
+    "age_days": 152,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "空內文body_extraction_failed為true",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "50",
+    "t50",
+    [
+     "INBOX"
+    ],
+    false,
+    "From: e@e.com\r\nSubject: E\r\nDate: Mon, 01 Jan 2024 00:00:00 +0000\r\nContent-Type: text/plain\r\n\r\n",
+    "2024-06-01T00:00:00Z",
+    [],
+    false
+   ],
+   "預期": {
+    "message_id": "imap:50",
+    "thread_id": "t50",
+    "from_raw": "e@e.com",
+    "subject": "E",
+    "body_raw": "",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "age_days": 152,
+    "parse_error": "",
+    "body_extraction_failed": true,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "MIME編碼Subject解碼",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "60",
+    "t60",
+    [
+     "INBOX"
+    ],
+    false,
+    "From: m@m.com\r\nSubject: =?utf-8?B?5L2g5aW9?=\r\nDate: Mon, 01 Jan 2024 00:00:00 +0000\r\nContent-Type: text/plain\r\n\r\nX",
+    "2024-06-01T00:00:00Z",
+    [],
+    false
+   ],
+   "預期": {
+    "message_id": "imap:60",
+    "thread_id": "t60",
+    "from_raw": "m@m.com",
+    "subject": "你好",
+    "body_raw": "X",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "age_days": 152,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  }
+ ]
+}

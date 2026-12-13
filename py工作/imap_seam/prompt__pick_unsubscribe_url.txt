@@ -1,0 +1,25 @@
+task = {
+    "def": 'def _pick_unsubscribe_url(list_unsub_raw)',
+    "gets": 'list_unsub_raw: str',
+    "returns": 'str',
+    "example": '_pick_unsubscribe_url("<https://example.com/unsub>, <mailto:unsub@example.com>") -> "https://example.com/unsub"；_pick_unsubscribe_url("https://example.com/unsub") -> "https://example.com/unsub"；_pick_unsubscribe_url("") -> ""',
+    "called_by": '_is_bulk_auto',
+}
+
+must_do = [
+    {"what": '若 not list_unsub_raw 回傳 ""'},
+    {"what": "matches = re.findall(r'<([^>]+)>', list_unsub_raw)"},
+    {"what": '若 matches 非空：逐一走訪 m：target = m.strip()'},
+    {"what": '若 _is_safe_unsub_target(target) 回傳 target'},
+    {"what": '迴圈結束回傳 ""'},
+    {"what": '若無角括號：stripped = list_unsub_raw.strip()'},
+    {"what": '若 _is_safe_unsub_target(stripped) 回傳 stripped'},
+    {"what": '否則回傳 ""。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _is_safe_unsub_target(s)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,21 @@
+task = {
+    "def": 'def _pick_body(plain_parts, html_parts, failed)',
+    "gets": 'plain_parts: list[str], html_parts: list[str], failed: bool',
+    "returns": 'list [body_text: str, body_extraction_failed: bool]',
+    "example": '_pick_body(["Hello"], [], False) -> ["Hello", False]；_pick_body([], ["<p>Hi</p>"], False) -> ["Hi", False]；_pick_body([], [], True) -> ["", True]',
+    "called_by": '_extract_body',
+}
+
+must_do = [
+    {"what": '逐一走訪 plain_parts 得 p：若 p.strip() 非空則回傳 [p, failed]'},
+    {"what": '逐一走訪 html_parts 得 h：text = _html_to_plain(h)'},
+    {"what": '若 text.strip() 非空則回傳 [text, failed]'},
+    {"what": '皆無則回傳 ["", failed]。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _html_to_plain(html_text)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

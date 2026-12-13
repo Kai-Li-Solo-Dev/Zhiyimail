@@ -1,0 +1,19 @@
+task = {
+    "def": 'def _extract_body(raw_rfc822)',
+    "gets": 'raw_rfc822: str',
+    "returns": 'list [body_text: str, body_extraction_failed: bool]',
+    "example": r'_extract_body("Content-Type: text/plain\r\n\r\nHello") -> ["Hello", False]；_extract_body("Content-Type: text/html\r\n\r\n<p>Hi</p>") -> ["Hi", False]；_extract_body("") -> ["", False]',
+    "called_by": '_extract_attachment_exts',
+}
+
+must_do = [
+    {"what": '呼叫 `_collect_body_parts(raw_rfc822)` 得 `plain_parts, html_parts, failed`'},
+    {"what": '呼叫 `_pick_body(plain_parts, html_parts, failed)` 並回傳其結果。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _collect_body_parts(raw_rfc822); def _pick_body(plain_parts, html_parts, failed)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

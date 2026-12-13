@@ -1,0 +1,124 @@
+name: Publish to PyPI, crates.io & GitHub Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-python-dist:
+    name: Build Python sdist & wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build
+        run: pip install build
+      - name: Build sdist and wheel
+        run: python -m build --outdir dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: dist
+
+  build-release-binaries:
+    name: Build standalone zhiyimail-core (${{ matrix.asset }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rust_target: x86_64-unknown-linux-musl
+            asset: zhiyimail-core-linux-x86_64-musl.tar.gz
+            bin: target/x86_64-unknown-linux-musl/release/zhiyimail-core
+            archive: tar
+          - os: macos-latest
+            rust_target: aarch64-apple-darwin
+            asset: zhiyimail-core-macos-aarch64.tar.gz
+            bin: target/aarch64-apple-darwin/release/zhiyimail-core
+            archive: tar
+          - os: windows-latest
+            rust_target: x86_64-pc-windows-msvc
+            asset: zhiyimail-core-windows-x86_64.zip
+            bin: target/x86_64-pc-windows-msvc/release/zhiyimail-core.exe
+            archive: zip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+      - name: Install musl-tools on Linux
+        if: matrix.rust_target == 'x86_64-unknown-linux-musl'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Build static release binary
+        run: cargo build --release --target ${{ matrix.rust_target }}
+      - name: Package release archive
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          if [ "${{ matrix.archive }}" = "tar" ]; then
+            cp "${{ matrix.bin }}" LICENSE README.md release-assets/
+            tar -czf "release-assets/${{ matrix.asset }}" -C release-assets "$(basename "${{ matrix.bin }}")" LICENSE README.md
+            rm -f "release-assets/$(basename "${{ matrix.bin }}")" release-assets/LICENSE release-assets/README.md
+          else
+            python -c '
+          import zipfile, pathlib, sys
+          bin_p = pathlib.Path(sys.argv[1])
+          out_p = pathlib.Path("release-assets") / sys.argv[2]
+          with zipfile.ZipFile(out_p, "w", zipfile.ZIP_DEFLATED) as zf:
+              zf.write(bin_p, arcname=bin_p.name)
+              zf.write("LICENSE", arcname="LICENSE")
+              zf.write("README.md", arcname="README.md")
+          ' "${{ matrix.bin }}" "${{ matrix.asset }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-bin-${{ matrix.rust_target }}
+          path: release-assets
+
+  pypi-publish:
+    name: Publish zhiyimail to PyPI
+    needs: [build-python-dist]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/zhiyimail
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dist
+          path: dist
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  upload-release-assets:
+    name: Upload standalone binaries & SHA256SUMS to GitHub Release
+    if: github.event_name == 'release'
+    needs: [build-release-binaries]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-bin-*
+          merge-multiple: true
+          path: release-assets
+      - name: Generate SHA256SUMS and upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release-assets
+          sha256sum *.tar.gz *.zip > SHA256SUMS
+          gh release upload "${{ github.event.release.tag_name }}" *.tar.gz *.zip SHA256SUMS --clobber --repo "${{ github.repository }}"

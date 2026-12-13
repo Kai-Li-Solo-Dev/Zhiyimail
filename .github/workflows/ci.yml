@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Build Rust Core & Run E2E (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build zhiyimail-core (release)
+        run: cargo build --release
+      - name: Verify crate packaging
+        run: cargo package --allow-dirty --list
+      - name: Run 24/24 E2E acceptance suite
+        run: python3 -m unittest discover -s tests -v

@@ -1,0 +1,20 @@
+task = {
+    "def": 'def _split_imap_tokens(s)',
+    "gets": 's: str',
+    "returns": 'list[str]',
+    "example": r'''_split_imap_tokens('"\\Inbox" "\\Sent" "Work"') -> ["\\Inbox", "\\Sent", "Work"]；_split_imap_tokens("") -> []''',
+    "called_by": '_normalize_label',
+}
+
+must_do = [
+    {"what": 'tokens = []'},
+    {"what": r'''用 re.finditer(r'"([^"]*)"|(\S+)', s) 逐一走訪 m'''},
+    {"what": '若 m.group(1) 非 None 則 append m.group(1)，否則 append m.group(2)'},
+    {"what": '回傳 tokens。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,19 @@
+task = {
+    "def": 'def _html_to_plain(html_text)',
+    "gets": 'html_text: str',
+    "returns": 'str',
+    "example": '_html_to_plain("<p>Hello <b>World</b></p>") -> "Hello World"；_html_to_plain("<script>alert(1)</script>Hi") -> "Hi"',
+    "called_by": '_pick_body',
+}
+
+must_do = [
+    {"what": r'''用 re.sub(r'<(script|style|noscript)[^>]*>.*?</\1>', '', html_text, flags=re.DOTALL | re.IGNORECASE) 移除 script/style/noscript 區塊'''},
+    {"what": "再用 re.sub(r'<[^>]+>', '', text) 移除所有標籤"},
+    {"what": '最後回傳 html.unescape(text)。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

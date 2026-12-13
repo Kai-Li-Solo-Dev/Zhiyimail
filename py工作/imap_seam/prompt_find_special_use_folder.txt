@@ -1,0 +1,19 @@
+task = {
+    "def": 'def find_special_use_folder(list_lines, special_flag, fallback_ascii)',
+    "gets": 'list_lines: list[str], special_flag: str, fallback_ascii: list[str]',
+    "returns": 'str',
+    "example": r'''find_special_use_folder(['(\\HasNoChildren \\Junk) "/" "[Gmail]/Spam"'], "\\Junk", []) -> '"[Gmail]/Spam"'；find_special_use_folder([], "\\Junk", ["Spam"]) -> "Spam"；find_special_use_folder([], "\\Junk", []) -> ""''',
+    "called_by": '_decode_part',
+}
+
+must_do = [
+    {"what": '`target = special_flag.lower()`'},
+    {"what": r'''逐一走訪 `list_lines`：`m = re.match(r'\(([^)]*)\)\s+"[^"]*"\s+(.+)$', line)`，若 `m is not None` 且 `target in m.group(1).lower()` 則回傳 `m.group(2).strip()`'''},
+    {"what": '若無命中，用 `valid = list(filter(lambda n: all([bool(n), n.isascii()]), fallback_ascii))` 過濾純 ASCII 非空名稱，若 `not valid` 回傳 `""`，否則取 `name = valid[0]`，回傳 `f\'"{name}"\' if any([" " in name, "[" in name]) else name`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

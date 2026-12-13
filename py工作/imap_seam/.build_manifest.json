@@ -1,0 +1,7 @@
+{
+  "unit": "imap_seam",
+  "file": "imap_seam.py",
+  "sha256": "24753e2c12266214b1939405339131a51f69cd41997cadf138efdf7d7880693d",
+  "audit_verdict": "PASS",
+  "built_at": "2026-12-13 23:28:12"
+}

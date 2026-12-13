@@ -1,0 +1,23 @@
+task = {
+    "def": 'def _parse_year_and_age(date_header, now_utc_iso)',
+    "gets": 'date_header: str, now_utc_iso: str',
+    "returns": 'list [year: int, age_days: int]',
+    "example": '_parse_year_and_age("Mon, 01 Jan 2024 00:00:00 +0000", "2024-06-01T00:00:00Z") -> [2024, 152]；_parse_year_and_age("", "2024-06-01T00:00:00Z") -> [2024, 0]',
+    "called_by": '_is_safe_unsub_target',
+}
+
+must_do = [
+    {"what": 'try now = datetime.fromisoformat(now_utc_iso.replace("Z", "+00:00")) except ValueError now = datetime.now(timezone.utc)'},
+    {"what": '若 not date_header 回傳 [now.year, 0]'},
+    {"what": 'try dt = email.utils.parsedate_to_datetime(date_header) except (TypeError, ValueError) 回傳 [now.year, 0]'},
+    {"what": '若 dt is None 回傳 [now.year, 0]'},
+    {"what": '若 dt.tzinfo is None 則 dt = dt.replace(tzinfo=timezone.utc)'},
+    {"what": 'age = max(0, (now - dt).days)'},
+    {"what": '回傳 [dt.year, age]。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

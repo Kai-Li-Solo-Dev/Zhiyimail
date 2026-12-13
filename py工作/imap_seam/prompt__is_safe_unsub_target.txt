@@ -1,0 +1,17 @@
+task = {
+    "def": 'def _is_safe_unsub_target(s)',
+    "gets": 's: str',
+    "returns": 'bool',
+    "example": '_is_safe_unsub_target("https://example.com") -> True；_is_safe_unsub_target("mailto:a@b.com") -> True；_is_safe_unsub_target("http://example.com") -> False',
+    "called_by": '_pick_unsubscribe_url',
+}
+
+must_do = [
+    {"what": '回傳 s.startswith("https://") or s.startswith("mailto:")。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

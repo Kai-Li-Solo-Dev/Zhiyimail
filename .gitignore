@@ -14,5 +14,7 @@ token_modify.json
 
 # Local scan & WAL outputs (contain personal inbox metadata)
 out/
+out_*/
 *.wal.json
 *.wal.jsonl
+py工作/*/送出的/

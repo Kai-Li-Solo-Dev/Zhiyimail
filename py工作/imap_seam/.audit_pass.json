@@ -1,0 +1,27 @@
+{
+  "verdict": "PASS",
+  "time": "2026-12-13 23:27:05",
+  "model": "gemma12b",
+  "hashes": {
+    "spec.md": "07c4b1bb16efeaa576fdb902074aeee6f4c48e8509f36e94cb122ccc38b44ae4",
+    "design.md": "a4fa839e46a7864a5bb67fd01e0b590d256feec475f3fa40fa2482e4ba8853fb",
+    "cases__build_core_dict.json": "1a69faa08cf248278f5ce6caf1fb5692255bac64b1f6e1e83db7bafe47cc30d4",
+    "cases__collect_body_parts.json": "21ccacbf3f370b9a385d82bbf41d1b375ce8af7546244ea02019c53c5cc37f7e",
+    "cases__decode_part.json": "0d5507d6479a5ecd053f283bff48abd3677a717b69883b53c0e02f6d4ba1c6e5",
+    "cases__extract_attachment_exts.json": "4e96615b6cbc285620da0c34f09302edecc5c893508439d3181a5b687d9beeb7",
+    "cases__extract_body.json": "125f680abc440b031a414afaa57bf6afe4efa4524e31a824ab2a46b3492cadf2",
+    "cases__html_to_plain.json": "ef113f5ca86b4927cdb4a24c5bc74cde74693181661e253c0d85636c4cacb8f4",
+    "cases__is_bulk_auto.json": "2bff4e3666d968a11d4b18d1afaf792f4db50ab6dca9008afcc14b92bf63ceb1",
+    "cases__is_safe_unsub_target.json": "9d19726db40f0bdd5737940199488b70aa8b91bc6666f4cfef7187026919743d",
+    "cases__normalize_label.json": "fd5051df70177f9d5f736cdaae1ec94d0385442965220e45e19784af3d55d9ff",
+    "cases__parse_auth_status.json": "4af78eaa43993a772c29356b182e5a8ad57a931f5d982bc49ac1816069c107c6",
+    "cases__parse_year_and_age.json": "5ac5ff657d012edb713629c95d2d290912e80903aa440bda68854c7b2d4f515a",
+    "cases__pick_body.json": "a4b5ed498deb8addf7c09c5d85b639da7dac71c078f4a6813929f480403da839",
+    "cases__pick_unsubscribe_url.json": "959af4aed8ba4687bf22d7b021a34cc6f8db9928bf8ba40ed4cd580c58c0840f",
+    "cases__split_imap_tokens.json": "76ee3ce064a2be2344158229ac5c8c7fc9fb771dc43ae78078d0fca8bfce95c6",
+    "cases_decode_mime_header.json": "caf6e313e6fae5c6f6636e5b5edaf915a7a57482f06c754e5360397d4939efe9",
+    "cases_find_special_use_folder.json": "f5e98ef2d44fd2ad2073ec1d6c521cacd7ccfa3ec1636ac1b5e8166f873629ed",
+    "cases_parse_imap_meta_line.json": "bc5291b9118fc084b9adc7483285776476212a7b26ba5950bba7ebeee6951992",
+    "cases_parse_rfc822_text_to_core.json": "31f03ba45be430a1f9aab77dc80192ca931f177c9140ebbef025f84a339ffb24"
+  }
+}

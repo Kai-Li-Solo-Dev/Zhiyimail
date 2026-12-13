@@ -1,0 +1,22 @@
+task = {
+    "def": 'def parse_imap_meta_line(meta_text)',
+    "gets": 'meta_text: str',
+    "returns": 'dict（keys: uid, thread_id, labels, is_starred）',
+    "example": r'''parse_imap_meta_line('1 (UID 123 X-GM-THRID 456 FLAGS (\\Seen \\Flagged) X-GM-LABELS ("\\Inbox" "\\Sent" "Work"))') -> {"uid": "123", "thread_id": "456", "labels": ["INBOX", "SENT", "Work", "STARRED"], "is_starred": True}；parse_imap_meta_line("") -> {"uid": "", "thread_id": "", "labels": [], "is_starred": False}''',
+    "called_by": 'find_special_use_folder',
+}
+
+must_do = [
+    {"what": r'''用 `(re.findall(r'\bUID\s+(\d+)', meta_text) + [""])[0]` 取 `uid`、`(re.findall(r'X-GM-THRID\s+(\d+)', meta_text) + [""])[0]` 取 `thread_id`、`(re.findall(r'FLAGS\s+\(([^)]*)\)', meta_text) + [""])[0]` 取 `flags_str`、`(re.findall(r'X-GM-LABELS\s+\(([^)]*)\)', meta_text) + [""])[0]` 取 `labels_str`'''},
+    {"what": '`labels = list(map(_normalize_label, _split_imap_tokens(labels_str)))`'},
+    {"what": r'`is_starred = any(["\\Flagged" in flags_str, "STARRED" in labels])`'},
+    {"what": '若 `all([is_starred, "STARRED" not in labels])` 則 `labels.append("STARRED")`'},
+    {"what": '回傳 `{"uid": uid, "thread_id": thread_id, "labels": labels, "is_starred": is_starred}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _split_imap_tokens(s); def _normalize_label(raw)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

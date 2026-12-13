@@ -1,0 +1,24 @@
+task = {
+    "def": 'def parse_rfc822_text_to_core(uid, thread_id, labels, is_starred, raw_rfc822, now_utc_iso, sent_thread_ids, in_spam)',
+    "gets": 'uid: str, thread_id: str, labels: list[str], is_starred: bool, raw_rfc822: str, now_utc_iso: str, sent_thread_ids: list[str], in_spam: bool',
+    "returns": 'dict',
+    "example": r'parse_rfc822_text_to_core("123", "456", ["INBOX"], False, "From: alice@example.com\r\nSubject: Hello\r\nDate: Mon, 01 Jan 2024 00:00:00 +0000\r\nContent-Type: text/plain\r\n\r\nBody text", "2024-06-01T00:00:00Z", [], False) -> {"message_id": "imap:123", "thread_id": "456", "from_raw": "alice@example.com", "subject": "Hello", "body_raw": "Body text", "labels": ["INBOX"], "attachment_exts": [], "in_spam": False, "is_starred": False, "user_replied": False, "has_list_unsubscribe": False, "is_bulk_auto": False, "auth_status": "unknown", "age_days": 152, "parse_error": "", "body_extraction_failed": False, "year": 2024, "unsubscribe_url": ""}',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '`msg = email.message_from_string(raw_rfc822)`'},
+    {"what": '`body_raw, body_failed = _extract_body(raw_rfc822)`'},
+    {"what": '`unsub_url = _pick_unsubscribe_url(msg.get("List-Unsubscribe", ""))`'},
+    {"what": '`has_unsub = bool(unsub_url)`'},
+    {"what": '`year, age_days = _parse_year_and_age(msg.get("Date", ""), now_utc_iso)`'},
+    {"what": '`replied = any(["SENT" in labels, all([bool(thread_id), thread_id in sent_thread_ids])])`'},
+    {"what": '以位置參數呼叫並回傳 `_build_core_dict(uid, thread_id, labels, is_starred, decode_mime_header(msg.get("From", "")), decode_mime_header(msg.get("Subject", "")), body_raw, body_failed, _extract_attachment_exts(raw_rfc822), _parse_auth_status(msg.get("Authentication-Results", "")), year, age_days, replied, has_unsub, unsub_url, _is_bulk_auto(raw_rfc822, has_unsub), in_spam)`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def decode_mime_header(raw); def _extract_body(raw_rfc822); def _extract_attachment_exts(raw_rfc822); def _parse_auth_status(auth_results); def _parse_year_and_age(date_header, now_utc_iso); def _pick_unsubscribe_url(list_unsub_raw); def _is_bulk_auto(raw_rfc822, has_unsub); def _build_core_dict(uid, thread_id, labels, is_starred, from_raw, subject, body_raw, body_failed, attachment_exts, auth_status, year, age_days, user_replied, has_unsub, unsub_url, is_bulk_auto, in_spam)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

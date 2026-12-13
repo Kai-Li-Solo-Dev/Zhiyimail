@@ -1,0 +1,26 @@
+task = {
+    "def": 'def _extract_attachment_exts(raw_rfc822)',
+    "gets": 'raw_rfc822: str',
+    "returns": 'list[str]',
+    "example": r'_extract_attachment_exts("Content-Type: multipart/mixed; boundary=B\r\n\r\n--B\r\nContent-Type: text/plain\r\n\r\nHi\r\n--B\r\nContent-Type: application/pdf\r\nContent-Disposition: attachment; filename=\"a.pdf\"\r\n\r\nPDF\r\n--B--\r\n") -> [".pdf"]；_extract_attachment_exts("Content-Type: text/plain\r\n\r\nHi") -> []；_extract_attachment_exts("") -> []',
+    "called_by": '_parse_auth_status',
+}
+
+must_do = [
+    {"what": '`msg = email.message_from_string(raw_rfc822)`'},
+    {"what": '`exts = []`'},
+    {"what": '逐一走訪 `msg.walk()` 得 part：`fn = part.get_filename()`'},
+    {"what": '若 `not fn` 則 continue'},
+    {"what": '`decoded = decode_mime_header(fn)`'},
+    {"what": '若 `"." not in decoded` 則 continue'},
+    {"what": '`ext = "." + decoded.rsplit(".", 1)[1].lower()`'},
+    {"what": '若 `ext not in exts` 則 `exts.append(ext)`'},
+    {"what": '回傳 `sorted(exts)`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def decode_mime_header(raw)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,164 @@
+{
+ "函式": "find_special_use_folder",
+ "題": [
+  {
+   "名字": "設計書範例：LIST 行含 \\Junk 直接回傳原始資料夾字串（含引號）",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "(\\HasNoChildren \\Junk) \"/\" \"[Gmail]/Spam\""
+    ],
+    "\\Junk",
+    []
+   ],
+   "預期": "\"[Gmail]/Spam\""
+  },
+  {
+   "名字": "無 LIST 命中，回退第一個純 ASCII 名稱",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "\\Junk",
+    [
+     "Spam"
+    ]
+   ],
+   "預期": "Spam"
+  },
+  {
+   "名字": "皆無命中且 fallback 空：回傳空字串",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "\\Junk",
+    []
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "旗標比對大小寫不敏感：查詢 \\junk 命中 \\JUNK",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "(\\HasNoChildren \\JUNK) \"/\" \"Junk Mail\""
+    ],
+    "\\junk",
+    []
+   ],
+   "預期": "\"Junk Mail\""
+  },
+  {
+   "名字": "多行 LIST：首行不匹配、次行匹配 \\Trash",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "(\\HasNoChildren) \"/\" \"INBOX\"",
+     "(\\HasNoChildren \\Trash) \"/\" \"Trash\""
+    ],
+    "\\Trash",
+    []
+   ],
+   "預期": "\"Trash\""
+  },
+  {
+   "名字": "命中時不採用 fallback",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "(\\Sent) \"/\" \"Sent Items\""
+    ],
+    "\\Sent",
+    [
+     "Fallback"
+    ]
+   ],
+   "預期": "\"Sent Items\""
+  },
+  {
+   "名字": "fallback 略過非純 ASCII 名稱後取第一個 ASCII",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "\\Junk",
+    [
+     "垃圾郵件",
+     "Spam"
+    ]
+   ],
+   "預期": "Spam"
+  },
+  {
+   "名字": "fallback 名稱含空白：加上雙引號",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "\\Junk",
+    [
+     "Spam Folder"
+    ]
+   ],
+   "預期": "\"Spam Folder\""
+  },
+  {
+   "名字": "fallback 名稱含左中括號：加上雙引號",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "\\Junk",
+    [
+     "[Gmail]"
+    ]
+   ],
+   "預期": "\"[Gmail]\""
+  },
+  {
+   "名字": "fallback 空字串名稱被略過，取後續 ASCII 名稱",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "\\Junk",
+    [
+     "",
+     "Spam"
+    ]
+   ],
+   "預期": "Spam"
+  },
+  {
+   "名字": "LIST 行格式不符（無括號區塊）不命中，走 fallback",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "* LIST (\\Junk) \"/\" \"Spam\""
+    ],
+    "\\Junk",
+    [
+     "Spam"
+    ]
+   ],
+   "預期": "Spam"
+  }
+ ]
+}

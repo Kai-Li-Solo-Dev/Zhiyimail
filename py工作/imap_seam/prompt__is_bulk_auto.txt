@@ -1,0 +1,20 @@
+task = {
+    "def": 'def _is_bulk_auto(raw_rfc822, has_unsub)',
+    "gets": 'raw_rfc822: str, has_unsub: bool',
+    "returns": 'bool',
+    "example": r'_is_bulk_auto("Precedence: bulk\r\n\r\n", False) -> True；_is_bulk_auto("", True) -> True；_is_bulk_auto("", False) -> False',
+    "called_by": '_build_core_dict',
+}
+
+must_do = [
+    {"what": '若 has_unsub 回傳 True'},
+    {"what": '`msg = email.message_from_string(raw_rfc822)`'},
+    {"what": '`precedence = (msg.get("Precedence") or "").strip().lower()`'},
+    {"what": '回傳 `precedence in ("bulk", "list", "junk")`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

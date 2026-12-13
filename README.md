@@ -1,69 +1,99 @@
-# zhiyimail v1.3（給人與 AI 共用的 Fail-Closed Gmail 清理與地圖引擎）
+# Zhiyimail
 
-`zhiyimail` 是一套專為大型 Gmail 收件匣（10,000～200,000+ 封信）設計的 **Fail-Closed（寧可漏清、絕不誤殺）** 兩層清理引擎（Apache-2.0 授權）：
-- **Layer 1（`big_map`）**：只讀 `format=metadata` 並支援 429 斷點續掃，幾分鐘內畫出全信箱鳥瞰地圖（`BIG_MAP.md`，強制 `MAP_ONLY` 絕不刪信），同時彙整訂閱清單（`SUBS.md`）。
-- **Layer 2（`gmail_seam` + Rust `zhiyimail-core` + `hygiene_rules`）**：僅針對你和 AI 從地圖挑出的區塊拉取 `format=full` 全文，通過 4 道 Rust 硬保護防線（政府網域、銀行／發票／驗證碼、純 HTML 內文還原、64 KB 誠實截斷、`SENT` 跨討論串保護），產出三層決策卡片（`DECISIONS.md`）與逐筆 `fsync` JSONL WAL 差量貼標籤，**永遠不直接永久刪除信件**。
+> Zhiyi (執藝) — from Zuo Zhuan (《左傳·襄公十四年》): 「工執藝事以諫」
+> "Craftspeople hold fast to their craft to keep things in check."
 
-## 1. 本機環境準備（Windows / macOS / Linux）
+English | [繁體中文](README.zh-TW.md)
+
+**Fail-Closed Local Email Guardrail for Humans & AI Agents** — a zero-cloud, deterministic Rust + Python engine built to map, rescue, and safely clean massive Gmail/IMAP mailboxes (10,000–200,000+ emails) without risking false deletions or burning AI context tokens.
+
+![How Zhiyimail Protects Your Inbox](docs/images/how-it-works.jpg)
+
+## Why Zhiyimail?
+
+Giving an AI agent direct access to your mailbox has three failure modes: massive HTML bodies blow up context windows, prompt injections or LLM guesses can delete critical emails, and permanent deletes cannot be undone. `Zhiyimail` solves all three:
+
+- **Zero-LLM Rust Hard-Protection Core (`zhiyimail-core`, pure `std`)** — 4 deterministic safety gates protect 2FA recovery codes, bank charges, invoices, `.gov` / `.gov.tw` domains, legal contracts, starred items, and threads you replied to (`SENT` anchors).
+- **99% Token Compression (Two-Layer Architecture)** — Layer 1 (`map`) reads headers only (`MAP_ONLY`, resumable on 429) to produce a 1-page `BIG_MAP.md` and deduplicated `SUBS.md`; Layer 2 (`check`) fetches full bodies only for the slice you and your AI select.
+- **Zero-Block-Overlap & Reversible WAL** — Never calls permanent delete (`EXPUNGE` / `messages.delete`). `apply` only adds a `Zhiyi-ToDelete` label and archives out of `INBOX`, writing a per-message `fsync` JSONL Write-Ahead Log so `zhiyimail undo` restores your exact original labels.
+- **30-Second Setup (No Google Cloud OAuth Needed)** — Uses standard IMAP + a 16-character Gmail App Password (works with Gmail, iCloud, Yahoo, Fastmail, etc., zero Python dependencies).
+
+## 30-Second Setup
+
+![30-Second Setup Guide](docs/images/how-to-setup.jpg)
+
+### Step 1: Install
+```bash
+# Install the Rust hard-protection core
+cargo install zhiyimail-core
+
+# Install the Python CLI
+pip install zhiyimail
+```
+*(Or build from source: `cargo build --release` and symlink `adapters/imap_local_adapter.py` to `~/.local/bin/zhiyimail`.)*
+
+### Step 2: Get a 16-Character Gmail App Password (No Google Cloud Console)
+1. Make sure **2-Step Verification** is enabled on your Google Account.
+2. In Gmail web: **Settings (gear) → See all settings → Forwarding and POP/IMAP → Enable IMAP → Save Changes**.
+3. Open **https://myaccount.google.com/apppasswords**, enter `zhiyimail`, and click **Create**.
+4. Copy the **16-character password** (you can revoke it anytime on the same page).
+
+### Step 3: Log In Once
+```bash
+zhiyimail login
+```
+Enter your full Gmail address (including `@gmail.com`) and the 16-character App Password. Credentials are verified live and saved locally with `chmod 600` to `~/.config/zhiyimail/credentials.env` (never committed to Git).
+
+---
+
+## Use with Your AI Agent (Recommended)
+
+Copy [SKILL.md](SKILL.md) into your AI agent's skills directory (e.g., `~/.gemini/config/skills/zhiyimail/SKILL.md` for Antigravity, or Claude Code / OpenClaw). Then just talk naturally:
+
+- *"Analyze my inbox and show me who is sending the most clutter."*
+- *"Check my Spam folder for anything important I shouldn't miss."*
+- *"List my newsletter subscriptions so I can see what to unsubscribe from."*
+- *"Safely clean my old GitHub PR notifications and promo ads."*
+
+Your AI will always run read-only overview/checks first, show you `DECISIONS.md` cards, and only label approved items after `--dry-run`.
+
+---
+
+## Manual Quick Start (5 Simple Verbs)
 
 ```bash
-# 1. 編譯 Rust 核心（產生 target/release/zhiyimail-core）
+# 1. One-command read-only overview (runs map + subs + rescue, zero writes)
+zhiyimail overview --max-messages 500 --rescue-max 100
+
+# 2. Drill down into a specific slice from BIG_MAP.md (full-body Rust 4-gate scan)
+zhiyimail check "from:github.com" --max-messages 200 --min-age-days 0 --out-dir out_slice
+
+# 3. Build a SHA-256 signed cleanup plan (Pass + human-approved cards, strictly 0 Block overlap)
+zhiyimail plan --out-dir out_slice --approve-cards "CARD-01"
+
+# 4. Dry-run first, then apply delta labels (never permanently deletes)
+zhiyimail apply --plan out_slice/cleanup_plan.json --dry-run
+zhiyimail apply --plan out_slice/cleanup_plan.json
+
+# 5. Undo anytime from the JSONL Write-Ahead Log
+zhiyimail undo --wal out_slice/cleanup_plan.wal.jsonl
+```
+
+## Optional: Google Cloud OAuth Gmail API Adapter
+
+If you prefer Gmail REST API OAuth over IMAP App Passwords, see `adapters/gmail_local_adapter.py`:
+```bash
+pip install "zhiyimail[gmail-oauth]"
+python3 adapters/gmail_local_adapter.py map --query "in:inbox" --max-messages 500 --out-dir out
+```
+
+## Verification
+
+```bash
 cargo build --release
-
-# 2. 跑完整端對端驗收（應看到 24/24 PASS）
-python3 -m unittest discover -s tests -v
-
-# 3. 安裝 Gmail API 相依套件
-pip install -r requirements-local.txt
+python3 -m unittest discover -s tests -v   # 24/24 E2E acceptance checks
 ```
 
-## 2. 取得本機 Google OAuth 憑證（只需設定一次）
+## License
 
-1. 前往 Google Cloud Console 建立個人專案並啟用 **Gmail API**。
-2. 到 **OAuth 同意畫面** 選「外部」，把自己的 Gmail 加入測試使用者。
-3. 到 **憑證 → 建立憑證 → OAuth 用戶端 ID → 電腦版應用程式（Desktop app）**，下載 JSON 重新命名為 `credentials.json` 放於專案根目錄（已列於 `.gitignore`）。
-
-## 3. 五個極簡人機動詞
-
-### 動詞 1：`map` — 畫全信箱大地圖（只讀 `metadata`，支援斷點續掃，絕不刪信）
-```bash
-python3 adapters/gmail_local_adapter.py map --query "in:inbox" --max-messages 5000 --out-dir out
-```
-產出 `out/BIG_MAP.md`（大分類鳥瞰、Top 寄件網域熱區含 2 年以上舊信統計與下鑽指令、年份熱區）。
-
-### 動詞 2：`rescue` — 撈垃圾信與垃圾桶裡誤刪的重要信
-```bash
-python3 adapters/gmail_local_adapter.py rescue --include-trash --out-dir out
-```
-產出 `out/RESCUE.md`（清楚區分 `[SPAM]`/`[TRASH]` 建議救回信與 `⚠️ 疑似假冒釣魚`，絕不自動加白名單）。
-
-### 動詞 3：`subs` — 盤點不想收的訂閱電子報與退訂連結
-```bash
-python3 adapters/gmail_local_adapter.py subs --out-dir out
-```
-產出 `out/SUBS.md`（寄件人、封數、共用前綴警示 `⚠️` 與安全退訂連結；提醒整域封存前須先執行 `check`）。
-
-### 動詞 4：`check` — 下鑽目標區塊全文嚴查（產出決策卡與清理計畫）
-```bash
-python3 adapters/gmail_local_adapter.py check \
-  --query "from:mall.example.com older_than:2y" \
-  --max-messages 500 \
-  --scan-complete \
-  --out-dir out
-
-python3 adapters/gmail_local_adapter.py plan \
-  --out-dir out \
-  --approve-cards "CARD-01,CARD-02"
-```
-
-### 動詞 5：`apply` & `undo` — 預演 → 差量貼標籤 → 一鍵 WAL 還原
-```bash
-# 預演（不碰 Gmail）
-python3 adapters/gmail_local_adapter.py apply --plan out/cleanup_plan.json --dry-run
-
-# 正式套用（動態解析所有自訂標籤並逐筆 fsync 寫入 cleanup_plan.wal.jsonl）
-python3 adapters/gmail_local_adapter.py apply --plan out/cleanup_plan.json
-
-# 後悔或中途撞 429 一鍵逆序復原
-python3 adapters/gmail_local_adapter.py undo --wal out/cleanup_plan.wal.jsonl
-```
+Apache License 2.0 — see [LICENSE](LICENSE).

@@ -1,0 +1,65 @@
+{
+ "函式": "_html_to_plain",
+ "題": [
+  {
+   "名字": "基本標籤移除",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "<p>Hello <b>World</b></p>"
+   ],
+   "預期": "Hello World"
+  },
+  {
+   "名字": "移除 script 區塊",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "<script>alert(1)</script>Hi"
+   ],
+   "預期": "Hi"
+  },
+  {
+   "名字": "移除 style 與 noscript 區塊",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "<style>body{}</style><noscript>Enable JS</noscript>Content"
+   ],
+   "預期": "Content"
+  },
+  {
+   "名字": "HTML 實體解碼",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "&amp; &lt; &gt;"
+   ],
+   "預期": "& < >"
+  },
+  {
+   "名字": "空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "多個標籤與換行",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "<div>Line1<br>Line2</div>"
+   ],
+   "預期": "Line1Line2"
+  }
+ ]
+}

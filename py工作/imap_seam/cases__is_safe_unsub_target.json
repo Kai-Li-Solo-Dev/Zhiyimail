@@ -1,0 +1,65 @@
+{
+ "函式": "_is_safe_unsub_target",
+ "題": [
+  {
+   "名字": "https 前綴為安全",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "https://example.com"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "mailto 前綴為安全",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "mailto:a@b.com"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "http 非安全",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "http://example.com"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "空字串非安全",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": false
+  },
+  {
+   "名字": "大小寫敏感 HTTPS 非安全",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "HTTPS://example.com"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "ftp 非安全",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "ftp://example.com"
+   ],
+   "預期": false
+  }
+ ]
+}

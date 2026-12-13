@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end acceptance runner for zhiyimail v1.3 (all 6 Zhiyi units + zhiyimail-core binary)."""
+"""End-to-end acceptance runner for zhiyimail v0.1.0 (all 7 Zhiyi units + zhiyimail-core binary)."""
 
 import base64
 import json
@@ -11,11 +11,13 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "py工作" / "big_map"))
 sys.path.insert(0, str(ROOT / "py工作" / "gmail_seam"))
 sys.path.insert(0, str(ROOT / "py工作" / "hygiene_rules"))
+sys.path.insert(0, str(ROOT / "py工作" / "imap_seam"))
 sys.path.insert(0, str(ROOT / "py工作" / "mail_shell"))
 
 import big_map as bm  # noqa: E402
 import gmail_seam as gs  # noqa: E402
 import hygiene_rules as hr  # noqa: E402
+import imap_seam as is_  # noqa: E402
 import mail_shell as ms  # noqa: E402
 
 CORE_BIN = str((ROOT / "target" / "release" / "zhiyimail-core").resolve())
@@ -157,43 +159,45 @@ V1_1_REAL_CASES = [
 ]
 
 
-def main() -> int:
-    sample_path = ROOT / "prototype" / "sample_inbox.jsonl"
-    raw_samples = [
-        json.loads(line)
-        for line in sample_path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
+def _b64(s: str) -> str:
+    return base64.urlsafe_b64encode(s.encode("utf-8")).decode("ascii")
+
+
+def _raw_gmail(mid: str, tid: str, from_hdr: str, subject: str, labels: list[str], payload: dict, snippet: str = "", unsub: str = "<https://unsub.shop.example.com/optout>") -> dict:
+    hdrs = [
+        {"name": "From", "value": from_hdr},
+        {"name": "Subject", "value": subject},
+        {"name": "Authentication-Results", "value": "mx.google.com; spf=pass; dkim=pass; dmarc=pass"},
     ]
+    if unsub:
+        hdrs.append({"name": "List-Unsubscribe", "value": unsub})
+    p = dict(payload)
+    p["headers"] = hdrs
+    return {"id": mid, "threadId": tid, "labelIds": labels, "internalDate": "1717200000000", "snippet": snippet, "payload": p}
+
+
+def _run_core_fixture_checks() -> tuple[dict[str, bool], dict]:
+    sample_path = ROOT / "prototype" / "sample_inbox.jsonl"
+    raw_samples = [json.loads(line) for line in sample_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     core_emails = [to_core_email(e) for e in raw_samples] + [to_core_email(e) for e in V1_1_REAL_CASES]
     mid = len(core_emails) // 2
     slice1, slice2 = core_emails[:mid], core_emails[mid:]
 
     t0 = time.perf_counter()
     res_partial = ms.invoke_rust_core(CORE_BIN, ms.build_core_payload([slice1], [], False, 30))
-    rec_partial = hr.build_hygiene_recommendations(
-        res_partial["stage"], res_partial["scan_complete"], res_partial["records"], res_partial["domain_stats"]
-    )
-    plan_partial = hr.build_cleanup_plan(
-        res_partial["stage"], res_partial["scan_complete"], res_partial["records"], []
-    )
-    dummy_box = {"m001": ["INBOX", "CATEGORY_PROMOTIONS"]}
-    exec_partial = ms.execute_delta_plan(dummy_box, plan_partial, False)
+    rec_partial = hr.build_hygiene_recommendations(res_partial["stage"], res_partial["scan_complete"], res_partial["records"], res_partial["domain_stats"])
+    plan_partial = hr.build_cleanup_plan(res_partial["stage"], res_partial["scan_complete"], res_partial["records"], [])
+    exec_partial = ms.execute_delta_plan({"m001": ["INBOX", "CATEGORY_PROMOTIONS"]}, plan_partial, False)
 
     res_full = ms.invoke_rust_core(CORE_BIN, ms.build_core_payload([slice1, slice2], [], True, 30))
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
     by_id = {r["message_id"]: r for r in res_full["records"]}
-
-    rec_full = hr.build_hygiene_recommendations(
-        res_full["stage"], res_full["scan_complete"], res_full["records"], res_full["domain_stats"]
-    )
+    rec_full = hr.build_hygiene_recommendations(res_full["stage"], res_full["scan_complete"], res_full["records"], res_full["domain_stats"])
     cards = hr.build_decision_cards(res_full["records"], res_full["domain_stats"])
     card_by_sender = {(c["category"], c["sender"]): c for c in cards}
 
-    # Test human approval merge + zero-Block-overlap invariant
     approved_ids = ["v11_fb_grp", "v11_f1_nl", "v11_gh_rec", "v11_esta_otp"]
-    plan_full = hr.build_cleanup_plan(
-        res_full["stage"], res_full["scan_complete"], res_full["records"], approved_ids
-    )
+    plan_full = hr.build_cleanup_plan(res_full["stage"], res_full["scan_complete"], res_full["records"], approved_ids)
     op_ids = {op["message_id"] for op in plan_full["operations"]}
     assert hr.verify_plan_hash(plan_full) and ms.verify_plan_ready(plan_full)
 
@@ -204,7 +208,6 @@ def main() -> int:
     assert applied["ok"] and "Zhiyi-ToDelete" in mailbox["m001"]
     mailbox["m001"].extend(["STARRED", "Tax-2025"])
     rb = ms.rollback_from_wal(mailbox, applied["wal_entries"])
-
     auto_domains = [d["from_domain"] for d in rec_full["auto_archive_domain_filters"]]
 
     checks = {
@@ -225,51 +228,15 @@ def main() -> int:
             and ("SocialDigest", "groupupdates@facebookmail.com") in card_by_sender
             and card_by_sender[("SocialDigest", "groupupdates@facebookmail.com")]["review_tier"] == "TIER_1_BATCH_ARCHIVE"
         ),
-        "v11_dual_purpose_sender_guard": (
-            "purepromo.example.com" in auto_domains and "rutenmail.com.tw" not in auto_domains
-        ),
-        "v11_zero_block_overlap_human_merge": (
-            "v11_fb_grp" in op_ids and "v11_f1_nl" in op_ids
-            and "v11_gh_rec" not in op_ids and "v11_esta_otp" not in op_ids
-        ),
-        "partial_slice_blocks_domain_filters": (
-            res_partial["stage"] == "Staged"
-            and rec_partial["auto_archive_domain_filters"] == []
-            and plan_partial["status"] == "STAGED_ONLY"
-            and exec_partial["ok"] is False
-        ),
-        "delta_rollback_preserves_user_labels": (
-            rb["ok"]
-            and "INBOX" in mailbox["m001"]
-            and "Zhiyi-ToDelete" not in mailbox["m001"]
-            and "STARRED" in mailbox["m001"]
-            and "Tax-2025" in mailbox["m001"]
-        ),
+        "v11_dual_purpose_sender_guard": "purepromo.example.com" in auto_domains and "rutenmail.com.tw" not in auto_domains,
+        "v11_zero_block_overlap_human_merge": "v11_fb_grp" in op_ids and "v11_f1_nl" in op_ids and "v11_gh_rec" not in op_ids and "v11_esta_otp" not in op_ids,
+        "partial_slice_blocks_domain_filters": res_partial["stage"] == "Staged" and rec_partial["auto_archive_domain_filters"] == [] and plan_partial["status"] == "STAGED_ONLY" and exec_partial["ok"] is False,
+        "delta_rollback_preserves_user_labels": rb["ok"] and "INBOX" in mailbox["m001"] and "Zhiyi-ToDelete" not in mailbox["m001"] and "STARRED" in mailbox["m001"] and "Tax-2025" in mailbox["m001"],
     }
+    return checks, {"core_count": len(core_emails), "elapsed_ms": elapsed_ms, "cards": cards, "rec_full": rec_full, "auto_domains": auto_domains, "plan_full": plan_full}
 
-    # --- v1.2 Gmail Seam E2E Verification (managed `gmail_seam` -> real Rust `zhiyimail-core`) ---
-    def _b64(s: str) -> str:
-        return base64.urlsafe_b64encode(s.encode("utf-8")).decode("ascii")
 
-    def _raw_gmail(mid: str, tid: str, from_hdr: str, subject: str, labels: list[str], payload: dict, snippet: str = "", unsub: str = "<https://unsub.shop.example.com/optout>") -> dict:
-        hdrs = [
-            {"name": "From", "value": from_hdr},
-            {"name": "Subject", "value": subject},
-            {"name": "Authentication-Results", "value": "mx.google.com; spf=pass; dkim=pass; dmarc=pass"},
-        ]
-        if unsub:
-            hdrs.append({"name": "List-Unsubscribe", "value": unsub})
-        p = dict(payload)
-        p["headers"] = hdrs
-        return {
-            "id": mid,
-            "threadId": tid,
-            "labelIds": labels,
-            "internalDate": "1717200000000",
-            "snippet": snippet,
-            "payload": p,
-        }
-
+def _run_v12_seam_checks() -> tuple[dict[str, bool], list[dict], dict]:
     html_invoice = (
         "<html><head><style>.x{color:red}</style></head><body>"
         "<div>限時優惠活動感謝參與</div>"
@@ -285,10 +252,7 @@ def main() -> int:
         _raw_gmail("g004_pure_promo", "gt4", "Pure <deals@purepromo.example.com>", "週末限定優惠 30% off", ["INBOX", "CATEGORY_PROMOTIONS", "User/Promo"], {"mimeType": "text/plain", "body": {"data": _b64("全館免運折扣中。")}}),
         _raw_gmail("g005_spam", "gt5", "Spam <x@spam.example.net>", "Win a free prize now", ["SPAM"], {"mimeType": "text/plain", "body": {"data": _b64("Click here to claim prize.")}}, unsub=""),
     ]
-    seam_core_emails = [
-        gs.normalize_gmail_message(m, "2026-12-13T00:00:00Z", ["gt_replied"])
-        for m in seam_raw_msgs
-    ]
+    seam_core_emails = [gs.normalize_gmail_message(m, "2026-12-13T00:00:00Z", ["gt_replied"]) for m in seam_raw_msgs]
     res_seam = ms.invoke_rust_core(CORE_BIN, ms.build_core_payload([seam_core_emails], [], True, 30))
     seam_by_id = {r["message_id"]: r for r in res_seam["records"]}
 
@@ -296,11 +260,7 @@ def main() -> int:
     plan_seam = hr.build_cleanup_plan(res_seam["stage"], res_seam["scan_complete"], res_seam["records"] + [extra_pass], [])
     custom_labels = gs.collect_custom_label_names(plan_seam["operations"])
     label_map = {name: f"Label_{i}_{name}" for i, name in enumerate(custom_labels, 1)}
-    sim_box = {
-        "g004_pure_promo": {"INBOX", "CATEGORY_PROMOTIONS", "User/Promo"},
-        "g005_spam": {"SPAM"},
-        "g006_pure_promo_2": {"INBOX", "User/KeepTag"},
-    }
+    sim_box = {"g004_pure_promo": {"INBOX", "CATEGORY_PROMOTIONS", "User/Promo"}, "g005_spam": {"SPAM"}, "g006_pure_promo_2": {"INBOX", "User/KeepTag"}}
     sim_box_orig = {k: set(v) for k, v in sim_box.items()}
     wal_lines: list[str] = []
     for idx, op in enumerate(plan_seam["operations"], 1):
@@ -316,47 +276,23 @@ def main() -> int:
     for act in rb_actions:
         sim_box[act["message_id"]] = (sim_box[act["message_id"]] - set(act["remove_labels"])) | set(act["add_labels"])
 
-    checks.update({
-        "v12_html_only_invoice_block": (
-            seam_by_id["g001_html_invoice"]["kind"] == "Block"
-            and seam_by_id["g001_html_invoice"]["rule_id"] == "hard.finance"
-        ),
-        "v12_over_64kb_honest_truncated_undecided": (
-            seam_by_id["g002_huge_64kb"]["kind"] == "Undecided"
-            and seam_by_id["g002_huge_64kb"]["rule_id"] == "integrity.body_truncated"
-        ),
-        "v12_inbox_replied_thread_block": (
-            seam_by_id["g003_replied"]["kind"] == "Block"
-            and seam_by_id["g003_replied"]["rule_id"] == "hard.user_replied"
-        ),
-        "v12_true_wal_429_rollback_with_spam_label": (
-            custom_labels == ["Zhiyi-SpamTrash", "Zhiyi-ToDelete"]
-            and len(rb_actions) == 2
-            and sim_box == sim_box_orig
-        ),
-    })
+    checks = {
+        "v12_html_only_invoice_block": seam_by_id["g001_html_invoice"]["kind"] == "Block" and seam_by_id["g001_html_invoice"]["rule_id"] == "hard.finance",
+        "v12_over_64kb_honest_truncated_undecided": seam_by_id["g002_huge_64kb"]["kind"] == "Undecided" and seam_by_id["g002_huge_64kb"]["rule_id"] == "integrity.body_truncated",
+        "v12_inbox_replied_thread_block": seam_by_id["g003_replied"]["kind"] == "Block" and seam_by_id["g003_replied"]["rule_id"] == "hard.user_replied",
+        "v12_true_wal_429_rollback_with_spam_label": custom_labels == ["Zhiyi-SpamTrash", "Zhiyi-ToDelete"] and len(rb_actions) == 2 and sim_box == sim_box_orig,
+    }
+    return checks, seam_core_emails, res_seam
 
-    # --- v1.3 Two-Layer Big Map + 5-Verb E2E Verification (managed `big_map`) ---
+
+def _run_v13_big_map_checks(seam_core_emails: list[dict], res_seam: dict) -> tuple[dict[str, bool], int]:
     pending = bm.compute_pending_ids(["m1", "m2", "m1", "m3", "m4"], ["m2"])
-    meta_rows = [
-        bm.classify_metadata_row(e, 2026)
-        for e in seam_core_emails
-    ]
-    meta_rows.append(
-        bm.classify_metadata_row(
-            {
-                "message_id": "ruten_1",
-                "thread_id": "tr1",
-                "from_raw": "Ruten <notice@rutenmail.com.tw>",
-                "subject": "限時免運優惠",
-                "labels": ["INBOX", "CATEGORY_PROMOTIONS"],
-                "year": 2023,
-                "has_list_unsubscribe": True,
-                "unsubscribe_url": "https://rutenmail.com.tw/unsub",
-            },
-            2026,
-        )
-    )
+    meta_rows = [bm.classify_metadata_row(e, 2026) for e in seam_core_emails]
+    meta_rows.append(bm.classify_metadata_row({
+        "message_id": "ruten_1", "thread_id": "tr1", "from_raw": "Ruten <notice@rutenmail.com.tw>",
+        "subject": "限時免運優惠", "labels": ["INBOX", "CATEGORY_PROMOTIONS"], "year": 2023,
+        "has_list_unsubscribe": True, "unsubscribe_url": "https://rutenmail.com.tw/unsub",
+    }, 2026))
     bmap = bm.build_big_map_summary(meta_rows, len(meta_rows), 10)
     bmap_md = bm.render_big_map_markdown(bmap)
     subs_list = bm.build_subscriptions_summary(meta_rows)
@@ -379,44 +315,59 @@ def main() -> int:
     res_rescue = ms.invoke_rust_core(CORE_BIN, ms.build_core_payload([rescue_norm], [], True, 30))
     rescue_md = bm.render_rescue_markdown(res_rescue["records"], rescue_origins)
 
-    # Drill-down with time filter: plan is READY (0 Block overlap), domain filter is locked []
-    time_query = "from:mall.example.com older_than:2y"
-    dom_scope_ok = bm.is_domain_scope_complete(time_query, True)
+    dom_scope_ok = bm.is_domain_scope_complete("from:mall.example.com older_than:2y", True)
     rec_drill = hr.build_hygiene_recommendations(res_seam["stage"], dom_scope_ok, res_seam["records"], res_seam["domain_stats"])
     plan_drill = hr.build_cleanup_plan(res_seam["stage"], True, res_seam["records"], [])
 
-    checks.update({
-        "v13_big_map_resumable_map_only": (
-            pending == ["m1", "m3", "m4"]
-            and bmap["mode"] == "MAP_ONLY"
-            and bmap["can_generate_cleanup_plan"] is False
-            and bmap["complete"] is True
-            and "MAP_ONLY" in bmap_md
-        ),
-        "v13_subs_summary_with_dual_purpose_guard": (
-            any(s["from_addr"] == "notice@rutenmail.com.tw" and s["dual_purpose_warning"] is True and s["requires_check_before_auto_archive"] is True for s in subs_list)
-            and "zhiyimail check" in subs_md
-        ),
-        "v13_rescue_spam_and_trash_separates_phishing": (
-            "[SPAM]" in rescue_md
-            and "[TRASH]" in rescue_md
-            and "auth=fail" in rescue_md
-            and "res_bank" in {r["message_id"] for r in res_rescue["records"] if r["spam_rescue_review"]}
-            and "res_gov_trash" in {r["message_id"] for r in res_rescue["records"] if r["spam_rescue_review"]}
-            and "res_phish" in {r["message_id"] for r in res_rescue["records"] if r["phishing_suspect"]}
-        ),
-        "v13_drilldown_check_finalizes_plan_with_domain_filter_guard": (
-            dom_scope_ok is False
-            and rec_drill["auto_archive_domain_filters"] == []
-            and plan_drill["status"] == "READY"
-            and plan_drill["operation_count"] >= 1
-        ),
-    })
+    checks = {
+        "v13_big_map_resumable_map_only": pending == ["m1", "m3", "m4"] and bmap["mode"] == "MAP_ONLY" and bmap["can_generate_cleanup_plan"] is False and bmap["complete"] is True and "MAP_ONLY" in bmap_md,
+        "v13_subs_summary_with_dual_purpose_guard": any(s["from_addr"] == "notice@rutenmail.com.tw" and s["dual_purpose_warning"] is True and s["requires_check_before_auto_archive"] is True for s in subs_list) and "zhiyimail check" in subs_md,
+        "v13_rescue_spam_and_trash_separates_phishing": "[SPAM]" in rescue_md and "[TRASH]" in rescue_md and "auth=fail" in rescue_md and "res_bank" in {r["message_id"] for r in res_rescue["records"] if r["spam_rescue_review"]} and "res_gov_trash" in {r["message_id"] for r in res_rescue["records"] if r["spam_rescue_review"]} and "res_phish" in {r["message_id"] for r in res_rescue["records"] if r["phishing_suspect"]},
+        "v13_drilldown_check_finalizes_plan_with_domain_filter_guard": dom_scope_ok is False and rec_drill["auto_archive_domain_filters"] == [] and plan_drill["status"] == "READY" and plan_drill["operation_count"] >= 1,
+    }
+    return checks, len(rescue_norm)
 
-    print(f"zhiyimail v1.3 E2E acceptance ({len(core_emails)} + {len(seam_core_emails)} seam + {len(rescue_norm)} rescue emails) completed in {elapsed_ms:.1f} ms")
+
+def _run_v010_imap_checks() -> dict[str, bool]:
+    imap_list_lines = [
+        '(\\HasNoChildren) "/" "INBOX"',
+        '(\\HasNoChildren \\Junk) "/" "[Gmail]/&V4NXPpD1TvY-"',
+        '(\\HasNoChildren \\Trash) "/" "[Gmail]/&V4NXPnCuTvY-"',
+    ]
+    found_junk = is_.find_special_use_folder(imap_list_lines, "\\Junk", ["[Gmail]/Spam", "Spam"])
+    imap_meta = is_.parse_imap_meta_line('1 (UID 777 X-GM-THRID 888 FLAGS (\\Seen \\Flagged) X-GM-LABELS ("\\Inbox"))')
+    raw_rfc822_invoice = (
+        "From: Billing <billing@example.com>\r\n"
+        "Subject: =?utf-8?B?6Zu75a2Q55m856Wo?=\r\n"
+        "Date: Mon, 01 Jan 2024 00:00:00 +0000\r\n"
+        "Content-Type: text/html; charset=utf-8\r\n"
+        "\r\n"
+        "<html><body><p>Invoice #9910 total amount due USD 120.00</p></body></html>"
+    )
+    imap_core_email = is_.parse_rfc822_text_to_core(imap_meta["uid"], imap_meta["thread_id"], ["INBOX"], False, raw_rfc822_invoice, "2026-12-13T00:00:00Z", [], False)
+    imap_core_email["parse_error"] = bool(imap_core_email.get("parse_error"))
+    res_imap = ms.invoke_rust_core(CORE_BIN, ms.build_core_payload([[imap_core_email]], [], True, 30))
+    rec_imap = res_imap["records"][0]
+    return {
+        "v010_imap_rfc6154_localized_folder_discovery": found_junk == '"[Gmail]/&V4NXPpD1TvY-"' and imap_meta["uid"] == "777" and imap_meta["is_starred"] is True and "STARRED" in imap_meta["labels"],
+        "v010_imap_rfc822_mime_and_html_to_core": imap_core_email["subject"] == "電子發票" and "Invoice #9910" in imap_core_email["body_raw"] and rec_imap["kind"] == "Block" and rec_imap["rule_id"] == "hard.finance",
+    }
+
+
+def main() -> int:
+    checks, info = _run_core_fixture_checks()
+    v12_checks, seam_core_emails, res_seam = _run_v12_seam_checks()
+    v13_checks, rescue_count = _run_v13_big_map_checks(seam_core_emails, res_seam)
+    v010_checks = _run_v010_imap_checks()
+    checks.update(v12_checks)
+    checks.update(v13_checks)
+    checks.update(v010_checks)
+
+    print(f"zhiyimail v0.1.0 E2E acceptance ({info['core_count']} + {len(seam_core_emails)} seam + {rescue_count} rescue + 1 imap emails) completed in {info['elapsed_ms']:.1f} ms")
     for k, v in checks.items():
         print(f"  [{'PASS' if v else 'FAIL'}] {k}")
-    print(f"Decision cards: {len(cards)} | Unsubscribe targets: {len(rec_full['unsubscribe_targets'])} | Domain filters: {auto_domains} | Spam rescues: {[c['message_id'] for c in rec_full['spam_rescue_candidates']]}")
+    rec_full, plan_full = info["rec_full"], info["plan_full"]
+    print(f"Decision cards: {len(info['cards'])} | Unsubscribe targets: {len(rec_full['unsubscribe_targets'])} | Domain filters: {info['auto_domains']} | Spam rescues: {[c['message_id'] for c in rec_full['spam_rescue_candidates']]}")
     print(f"Plan ops: {plan_full['operation_count']} | Plan hash: {plan_full['plan_hash'][:16]}...")
     return 0 if all(checks.values()) else 1
 

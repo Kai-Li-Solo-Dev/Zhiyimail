@@ -1,0 +1,254 @@
+{
+ "函式": "_build_core_dict",
+ "題": [
+  {
+   "名字": "basic_example",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "123",
+    "456",
+    [
+     "INBOX"
+    ],
+    false,
+    "a@b.com",
+    "Hi",
+    "Body",
+    false,
+    [],
+    "unknown",
+    2024,
+    10,
+    false,
+    false,
+    "",
+    false,
+    false
+   ],
+   "預期": {
+    "message_id": "imap:123",
+    "thread_id": "456",
+    "from_raw": "a@b.com",
+    "subject": "Hi",
+    "body_raw": "Body",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "age_days": 10,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "empty_labels_and_thread_id",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "789",
+    "",
+    [],
+    false,
+    "",
+    "",
+    "",
+    false,
+    [],
+    "unknown",
+    2024,
+    0,
+    false,
+    false,
+    "",
+    false,
+    false
+   ],
+   "預期": {
+    "message_id": "imap:789",
+    "thread_id": "imap_t:789",
+    "from_raw": "",
+    "subject": "",
+    "body_raw": "",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "age_days": 0,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "all_flags_set",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "1",
+    "abc",
+    [
+     "SENT",
+     "Work"
+    ],
+    true,
+    "x@y.com",
+    "Subj",
+    "Body",
+    true,
+    [
+     ".pdf",
+     ".txt"
+    ],
+    "fail",
+    2020,
+    5,
+    true,
+    true,
+    "https://x.com",
+    true,
+    true
+   ],
+   "預期": {
+    "message_id": "imap:1",
+    "thread_id": "abc",
+    "from_raw": "x@y.com",
+    "subject": "Subj",
+    "body_raw": "Body",
+    "labels": [
+     "SENT",
+     "Work"
+    ],
+    "attachment_exts": [
+     ".pdf",
+     ".txt"
+    ],
+    "in_spam": true,
+    "is_starred": true,
+    "user_replied": true,
+    "has_list_unsubscribe": true,
+    "is_bulk_auto": true,
+    "auth_status": "fail",
+    "age_days": 5,
+    "parse_error": "",
+    "body_extraction_failed": true,
+    "year": 2020,
+    "unsubscribe_url": "https://x.com"
+   }
+  },
+  {
+   "名字": "empty_labels_nonempty_thread",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "2",
+    "tid",
+    [],
+    false,
+    "",
+    "",
+    "",
+    false,
+    [],
+    "unknown",
+    2024,
+    0,
+    false,
+    false,
+    "",
+    false,
+    false
+   ],
+   "預期": {
+    "message_id": "imap:2",
+    "thread_id": "tid",
+    "from_raw": "",
+    "subject": "",
+    "body_raw": "",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "age_days": 0,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "nonempty_labels_empty_thread",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "3",
+    "",
+    [
+     "INBOX"
+    ],
+    false,
+    "",
+    "",
+    "",
+    false,
+    [],
+    "unknown",
+    2024,
+    0,
+    false,
+    false,
+    "",
+    false,
+    false
+   ],
+   "預期": {
+    "message_id": "imap:3",
+    "thread_id": "imap_t:3",
+    "from_raw": "",
+    "subject": "",
+    "body_raw": "",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "age_days": 0,
+    "parse_error": "",
+    "body_extraction_failed": false,
+    "year": 2024,
+    "unsubscribe_url": ""
+   }
+  }
+ ]
+}

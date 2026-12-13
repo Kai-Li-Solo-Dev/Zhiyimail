@@ -1,0 +1,55 @@
+{
+ "函式": "_decode_part",
+ "題": [
+  {
+   "名字": "純文字 utf-8 解碼",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Content-Type: text/plain; charset=utf-8\r\n\r\nHello"
+   ],
+   "預期": "Hello"
+  },
+  {
+   "名字": "空 payload 回傳 None",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Content-Type: text/plain\r\n\r\n"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "空字串回傳 None",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": null
+  },
+  {
+   "名字": "無效編碼名回退 utf-8",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Content-Type: text/plain; charset=invalid-charset\r\n\r\nHello"
+   ],
+   "預期": "Hello"
+  },
+  {
+   "名字": "base64 編碼內文解碼",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\nSGVsbG8="
+   ],
+   "預期": "Hello"
+  }
+ ]
+}

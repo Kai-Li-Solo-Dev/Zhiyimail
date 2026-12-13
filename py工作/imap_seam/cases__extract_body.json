@@ -1,0 +1,70 @@
+{
+ "函式": "_extract_body",
+ "題": [
+  {
+   "名字": "純 text/plain",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Content-Type: text/plain\r\n\r\nHello"
+   ],
+   "預期": [
+    "Hello",
+    false
+   ]
+  },
+  {
+   "名字": "純 text/html 轉純文字",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Content-Type: text/html\r\n\r\n<p>Hi</p>"
+   ],
+   "預期": [
+    "Hi",
+    false
+   ]
+  },
+  {
+   "名字": "空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": [
+    "",
+    false
+   ]
+  },
+  {
+   "名字": "html 移除 script",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Content-Type: text/html\r\n\r\n<script>alert(1)</script>Hi"
+   ],
+   "預期": [
+    "Hi",
+    false
+   ]
+  },
+  {
+   "名字": "空 payload 標記 failed",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Content-Type: text/plain\r\n\r\n"
+   ],
+   "預期": [
+    "",
+    true
+   ]
+  }
+ ]
+}

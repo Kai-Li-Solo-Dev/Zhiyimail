@@ -1,0 +1,20 @@
+task = {
+    "def": 'def _decode_part(part_text)',
+    "gets": 'part_text: str（單一 MIME part 的原始字串，含標頭與空行後 body）',
+    "returns": 'str | None',
+    "example": r'_decode_part("Content-Type: text/plain; charset=utf-8\r\n\r\nHello") -> "Hello"；_decode_part("Content-Type: text/plain\r\n\r\n") -> None；_decode_part("") -> None',
+    "called_by": '_collect_body_parts',
+}
+
+must_do = [
+    {"what": 'try 執行 `part = email.message_from_string(part_text)` 與 `payload = part.get_payload(decode=True)`，except Exception 回傳 None'},
+    {"what": '若 `not payload` 回傳 None'},
+    {"what": '`charset = part.get_content_charset() or "utf-8"`'},
+    {"what": 'try 回傳 `payload.decode(charset, errors="replace")`，except LookupError 回傳 `payload.decode("utf-8", errors="replace")`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import email; import email.header; import email.utils; import html; import re; from datetime import datetime, timezone. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

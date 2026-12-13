@@ -1,0 +1,75 @@
+{
+ "函式": "_parse_auth_status",
+ "題": [
+  {
+   "名字": "全部 pass",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "mx.example.com; spf=pass; dkim=pass"
+   ],
+   "預期": "pass"
+  },
+  {
+   "名字": "spf fail",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "mx.example.com; spf=fail"
+   ],
+   "預期": "fail"
+  },
+  {
+   "名字": "空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": "unknown"
+  },
+  {
+   "名字": "fail 優先於 pass",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "spf=pass; dkim=fail"
+   ],
+   "預期": "fail"
+  },
+  {
+   "名字": "dmarc fail",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "dmarc=fail"
+   ],
+   "預期": "fail"
+  },
+  {
+   "名字": "無匹配",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "something else"
+   ],
+   "預期": "unknown"
+  },
+  {
+   "名字": "大小寫不敏感 pass",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "SPF=PASS"
+   ],
+   "預期": "pass"
+  }
+ ]
+}
