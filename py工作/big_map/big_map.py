@@ -38,7 +38,7 @@ def _bucket_a(labels, domain):
 
 
 def _bucket_b(labels, domain, has_unsub, subject):
-    if re.search(r'bank|cathay|fubon|esunbank|sinopac|yuanta|bok\.com\.tw', domain):
+    if re.search(r'(?<!soft)bank|cathay|fubon|esunbank|sinopac|yuanta|bok\.com\.tw', domain):
         return "FinanceRelated"
     if domain in DEV_DOMAINS:
         return "SystemDevNotice"
@@ -226,9 +226,11 @@ def build_subscriptions_summary(rows):
         addr = str(r.get("from_addr", "")).lower()
         url = str(r.get("unsubscribe_url", ""))
         dom = str(r.get("from_domain", ""))
-        entry = groups.setdefault((addr, url), {"from_addr": addr, "from_domain": dom, "count": 0})
+        entry = groups.setdefault(addr, {"from_addr": addr, "from_domain": dom, "count": 0, "url": ""})
         entry["count"] += 1
-    return [{"from_addr": g["from_addr"], "from_domain": g["from_domain"], "count": g["count"], "dual_purpose_warning": _dual_prefix(g["from_addr"]), "unsubscribe_url": url, "requires_check_before_auto_archive": True} for (addr, url), g in sorted(groups.items(), key=lambda kv: (-kv[1]["count"], kv[0][0], kv[0][1]))]
+        if url:
+            entry["url"] = url
+    return [{"from_addr": g["from_addr"], "from_domain": g["from_domain"], "count": g["count"], "dual_purpose_warning": _dual_prefix(g["from_addr"]), "unsubscribe_url": g["url"], "requires_check_before_auto_archive": True} for _, g in sorted(groups.items(), key=lambda kv: (-kv[1]["count"], kv[0]))]
 
 
 def render_subscriptions_markdown(subs):

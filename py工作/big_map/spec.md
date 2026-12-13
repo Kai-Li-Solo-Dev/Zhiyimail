@@ -33,7 +33,7 @@
      - (b) `from_domain` 結尾為 `.gov`、`.gov.tw` 或包含 `.gov.` → `"FinanceImportant(Gov)"`
      - (c) `"CATEGORY_SOCIAL"` 在 `labels` 或 `from_domain` 屬於 `{"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}` → `"Social"`
      - (d) `from_domain` 屬於 `{"104.com.tw", "1111.com.tw"}` → `"HR"`
-     - (e) `from_domain` 包含任一銀行／券商關鍵片段（`bank`, `cathay`, `fubon`, `esunbank`, `sinopac`, `yuanta`, `bok.com.tw`）→ `"FinanceRelated"`
+     - (e) `from_domain` 包含任一銀行／券商關鍵片段（`bank`, `cathay`, `fubon`, `esunbank`, `sinopac`, `yuanta`, `bok.com.tw`），但排除 `softbank` → `"FinanceRelated"`
      - (f) `from_domain` 屬於 `{"github.com", "gitlab.com", "pypi.org", "crates.io"}` → `"SystemDevNotice"`
      - (g) `has_list_unsubscribe` 為真或 `"CATEGORY_PROMOTIONS"` 在 `labels`：若主旨（不區分大小寫）含促銷字（`優惠`, `折扣`, `特賣`, `sale`, `% off`, `promo`, `deal`）→ `"PromoNewsletter"`，否則 `"ContentNewsletter"`
      - (h) 其餘 → `"HumanOrOther"`
@@ -48,7 +48,7 @@
 
 5. **訂閱清單彙整與報表渲染（`build_subscriptions_summary`, `render_subscriptions_markdown`）**：
    - `build_subscriptions_summary(rows: list[dict]) -> list[dict]`：
-     - 僅納入 `has_list_unsubscribe` 為真的列，依 `(from_addr.lower(), unsubscribe_url)` 分組，依 `(-count, from_addr, unsubscribe_url)` 排序。
+     - 僅納入 `has_list_unsubscribe` 為真的列，**依 `from_addr.lower()` 分組**（同寄件人每封信即使帶不同單次 token 的退訂連結亦合併計數，保留最後一筆非空 `unsubscribe_url`），依 `(-count, from_addr)` 排序。
      - 每筆輸出：`from_addr`, `from_domain`, `count`, `dual_purpose_warning`（local-part 屬通用通知前綴則 `True`）, `unsubscribe_url`, `requires_check_before_auto_archive`（固定為 `True`，提醒必須先跑 `check` 才能設定整域自動封存）。
    - `render_subscriptions_markdown(subs: list[dict]) -> str`：
      - 輸出 `SUBS.md` Markdown 表格，明確標示「整域封存前須先對該網域執行 `zhiyimail check`」與共用前綴警示 `⚠️`。

@@ -1,37 +1,38 @@
-[PASS] kp-audit big_map (106.8s)
+[PASS] kp-audit big_map (107.0s)
 
 0. Spec Self-Contradictions & Precision Traps:
 - No internal contradictions found.
-- `is_domain_scope_complete` correctly handles the `scan_complete is not True` requirement (ensuring `1` or `None` returns `False`).
-- `classify_metadata_row` correctly implements the `int(year) > 0` check before calculating `is_old_2y`.
-- `rough_bucket` priority is strictly maintained by the sequential execution of `_bucket_a` then `_bucket_b`.
+- Float precision: `share_pct` uses `round(..., 1)`, which is safe for display.
+- Boundary rules: `is_domain_scope_complete` correctly handles `scan_complete` as a strict `is True` check. `_year_counts` correctly handles truthy values for years.
+- `structure_map.md` `## 0. Usage` confirms `map` is `MAP_ONLY` and `can_generate_cleanup_plan=false`, which is strictly enforced in `spec.md` REQ-4.
 
 1. Field / Naming / Spec Drift:
-- No drift detected. All fields in `build_big_map_summary`, `build_subscriptions_summary`, and `render_rescue_markdown` match the `spec.md` definitions.
+- No drift detected. `classify_metadata_row` output keys align with `build_big_map_summary` and `build_subscriptions_summary` requirements.
 
 2. Redundancy or Over-Engineering:
-- The use of `_bucket_a` and `_bucket_b` is a clean way to manage the 8-bucket priority without creating a massive nested `if-else` block.
+- Logic is modular. `_bucket_a` and `_bucket_b` correctly decompose the `rough_bucket` logic to maintain CC limits.
 
 3. Business Logic / Mutual-Exclusion Bugs:
-- `compute_pending_ids`: Correctly preserves order and handles de-duplication of the input list while excluding `done_ids`.
-- `_domain_stats`: Correctly handles `(unknown)` for missing domains and `dual` prefix detection.
-- `_top_domains`: Correctly handles `share_pct` division by zero and `year_span` formatting for 0, 1, and >1 years.
-- `build_subscriptions_summary`: Correctly groups by `(from_addr, unsubscribe_url)` and sorts by `-count` then alphabetical order.
+- `compute_pending_ids` correctly uses a `seen` set to maintain order while ensuring uniqueness.
+- `is_domain_scope_complete` correctly implements the Fail-Closed logic for partial scans.
+- `_top_domains` handles `total=0` to avoid division by zero.
+- `render_rescue_markdown` correctly distinguishes between `review` (rule-based) and `phish` (auth-fail based) as per `structure_map.md` P2.
 
 4. Missing Critical Edge-Case Tests:
-- `compute_pending_ids`: Test with `all_ids` containing duplicates not in `done_ids` (should keep first).
-- `is_domain_scope_complete`: Test with `scan_complete=1` (should return `False`).
-- `classify_metadata_row`: Test with `year` as a non-numeric string (should default to 0).
-- `build_big_map_summary`: Test with `target_total=0` (should result in `complete=True`).
-- `render_rescue_markdown`: Test with `records` containing `phishing_suspect=1` (should be ignored as it requires `True`).
+- `compute_pending_ids` covers `None` inputs and duplicates.
+- `is_domain_scope_complete` covers `None` query and non-boolean `scan_complete`.
+- `classify_metadata_row` covers non-integer years and missing labels.
+- `build_big_map_summary` covers `target_total=0` and `top_n=0`.
+- `build_subscriptions_summary` covers `None` rows and mixed `has_list_unsubscribe` states.
+- `render_rescue_markdown` covers `None` records and `None` origin folders.
 
 5. Requirement-by-Requirement Audit:
-REQ-1: PASS - `compute_pending_ids` in `design.md` preserves order, excludes `done_ids`, and de-duplicates `all_ids`.
-REQ-2: PASS - `is_domain_scope_complete` in `design.md` implements `scan_complete is not True` check and keyword scanning.
-REQ-3: PASS - `classify_metadata_row` in `design.md` implements `_parse_from_addr`, `is_old_2y` logic, and 8-bucket priority.
-REQ-4: PASS - `build_big_map_summary` and `render_big_map_markdown` in `design.md` implement `MAP_ONLY`, stats, and Markdown rendering.
-REQ-5: PASS - `build_subscriptions_summary` and `render_subscriptions_markdown` in `design.md` implement filtering, grouping, and `dual_purpose_warning`.
-REQ-6: PASS - `render_rescue_markdown` in `design.md` implements sorting, 3-zone stats, and specific labels.
+REQ-1: PASS - `compute_pending_ids` implements order preservation, `done` exclusion, and `seen` de-duplication.
+REQ-2: PASS - `is_domain_scope_complete` enforces `scan_complete is True` and checks for 4 specific time-truncation keywords.
+REQ-3: PASS - `classify_metadata_row` correctly parses addresses, calculates `is_old_2y` (year > 0 and diff >= 2), and uses the 8-bucket priority logic.
+REQ-4: PASS - `build_big_map_summary` enforces `MAP_ONLY` and `can_generate_cleanup_plan=False`, calculates all required stats, and `render_big_map_markdown` includes all required headers and ⚠️ warnings.
+REQ-5: PASS - `build_subscriptions_summary` filters by `has_list_unsubscribe`, groups by `from_addr`, and sets `requires_check_before_auto_archive=True`.
+REQ-6: PASS - `render_rescue_markdown` sorts by `message_id`, filters into 3 categories, and correctly maps `[SPAM]/[TRASH]` and `auth=fail`.
 
 VERDICT: PASS
 

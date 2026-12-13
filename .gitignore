@@ -5,8 +5,9 @@ __pycache__/
 *.py[cod]
 .ruff_cache/
 
-# Gmail OAuth credentials & tokens (NEVER commit)
+# Gmail OAuth credentials, IMAP secrets & tokens (NEVER commit)
 credentials.json
+.env.local
 token.json
 token_readonly.json
 token_modify.json

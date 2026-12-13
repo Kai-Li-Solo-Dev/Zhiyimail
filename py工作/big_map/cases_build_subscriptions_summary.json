@@ -74,7 +74,7 @@
    ]
   },
   {
-   "名字": "同封數時依 (from_addr, unsubscribe_url) 字典序排序",
+   "名字": "同寄件人帶不同單次 token 連結應合併計數並保留最後一筆非空連結",
    "reqs": [
     5
    ],
@@ -104,17 +104,9 @@
     {
      "from_addr": "a@x.com",
      "from_domain": "x.com",
-     "count": 1,
+     "count": 2,
      "dual_purpose_warning": false,
      "unsubscribe_url": "u1",
-     "requires_check_before_auto_archive": true
-    },
-    {
-     "from_addr": "a@x.com",
-     "from_domain": "x.com",
-     "count": 1,
-     "dual_purpose_warning": false,
-     "unsubscribe_url": "u9",
      "requires_check_before_auto_archive": true
     },
     {

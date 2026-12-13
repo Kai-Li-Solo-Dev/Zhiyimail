@@ -10,9 +10,10 @@ must_do = [
     {"what": '`groups = {}`'},
     {"what": '`for r in (rows or [])`：若 `not r.get("has_list_unsubscribe")` 則 `continue`'},
     {"what": '`addr = str(r.get("from_addr", "")).lower()`、`url = str(r.get("unsubscribe_url", ""))`、`dom = str(r.get("from_domain", ""))`'},
-    {"what": '`entry = groups.setdefault((addr, url), {"from_addr": addr, "from_domain": dom, "count": 0})`'},
+    {"what": '`entry = groups.setdefault(addr, {"from_addr": addr, "from_domain": dom, "count": 0, "url": ""})`'},
     {"what": '`entry["count"] += 1`'},
-    {"what": '回傳 `[{"from_addr": g["from_addr"], "from_domain": g["from_domain"], "count": g["count"], "dual_purpose_warning": _dual_prefix(g["from_addr"]), "unsubscribe_url": url, "requires_check_before_auto_archive": True} for (addr, url), g in sorted(groups.items(), key=lambda kv: (-kv[1]["count"], kv[0][0], kv[0][1]))]`。'},
+    {"what": '若 `url` 則 `entry["url"] = url`'},
+    {"what": '回傳 `[{"from_addr": g["from_addr"], "from_domain": g["from_domain"], "count": g["count"], "dual_purpose_warning": _dual_prefix(g["from_addr"]), "unsubscribe_url": g["url"], "requires_check_before_auto_archive": True} for _, g in sorted(groups.items(), key=lambda kv: (-kv[1]["count"], kv[0]))]`。'},
 ]
 
 terms = {

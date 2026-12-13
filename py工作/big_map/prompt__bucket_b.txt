@@ -7,10 +7,10 @@ task = {
 }
 
 must_do = [
-    {"what": r'''依序做 early-return：若 `re.search(r'bank|cathay|fubon|esunbank|sinopac|yuanta|bok\.com\.tw', domain)` 回 `"FinanceRelated"`'''},
+    {"what": r'''依序做 early-return：若 `re.search(r'(?<!soft)bank|cathay|fubon|esunbank|sinopac|yuanta|bok\.com\.tw', domain)` 回 `"FinanceRelated"`'''},
     {"what": '若 `domain in DEV_DOMAINS` 回 `"SystemDevNotice"`'},
     {"what": '若 `has_unsub or "CATEGORY_PROMOTIONS" in labels`，則內層再判 `re.search(r\'優惠|折扣|特賣|sale|% off|promo|deal\', subject.lower())` 成立回 `"PromoNewsletter"`，否則回 `"ContentNewsletter"`'},
-    {"what": '若不屬於訂閱/促銷分支則回 `""`。'},
+    {"what": '否則回 `""`。'},
 ]
 
 terms = {

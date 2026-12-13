@@ -41,7 +41,7 @@
 ### _bucket_b
 - 拿到：labels: list[str], domain: str, has_unsub: bool, subject: str
 - 交出：str（空字串代表未命中此段）
-- 要做的事：依序做 early-return：若 `re.search(r'bank|cathay|fubon|esunbank|sinopac|yuanta|bok\.com\.tw', domain)` 回 `"FinanceRelated"`；若 `domain in DEV_DOMAINS` 回 `"SystemDevNotice"`；**REQ-7**：若 `has_unsub or "CATEGORY_PROMOTIONS" in labels`（即 `has_list_unsubscribe` 為真或 `"CATEGORY_PROMOTIONS"` 在 `labels`），則內層再判 `re.search(r'優惠|折扣|特賣|sale|% off|promo|deal', subject.lower())`（主旨不區分大小寫）成立回 `"PromoNewsletter"`，否則回 `"ContentNewsletter"`；若不屬於訂閱/促銷分支則回 `""`（交由外層往 REQ-8 的 `"HumanOrOther"` 落底）。
+- 要做的事：依序做 early-return：若 `re.search(r'(?<!soft)bank|cathay|fubon|esunbank|sinopac|yuanta|bok\.com\.tw', domain)` 回 `"FinanceRelated"`；若 `domain in DEV_DOMAINS` 回 `"SystemDevNotice"`；若 `has_unsub or "CATEGORY_PROMOTIONS" in labels`，則內層再判 `re.search(r'優惠|折扣|特賣|sale|% off|promo|deal', subject.lower())` 成立回 `"PromoNewsletter"`，否則回 `"ContentNewsletter"`；否則回 `""`。
 - 例子：
   - `_bucket_b([], "mybank.com", False, "x")` → `"FinanceRelated"`
   - `_bucket_b([], "github.com", False, "x")` → `"SystemDevNotice"`
@@ -157,7 +157,7 @@
 ### build_subscriptions_summary
 - 拿到：rows: list[dict] | None
 - 交出：list[dict]
-- 要做的事：`groups = {}`；`for r in (rows or [])`：若 `not r.get("has_list_unsubscribe")` 則 `continue`；`addr = str(r.get("from_addr", "")).lower()`、`url = str(r.get("unsubscribe_url", ""))`、`dom = str(r.get("from_domain", ""))`；`entry = groups.setdefault((addr, url), {"from_addr": addr, "from_domain": dom, "count": 0})`；`entry["count"] += 1`；回傳 `[{"from_addr": g["from_addr"], "from_domain": g["from_domain"], "count": g["count"], "dual_purpose_warning": _dual_prefix(g["from_addr"]), "unsubscribe_url": url, "requires_check_before_auto_archive": True} for (addr, url), g in sorted(groups.items(), key=lambda kv: (-kv[1]["count"], kv[0][0], kv[0][1]))]`。
+- 要做的事：`groups = {}`；`for r in (rows or [])`：若 `not r.get("has_list_unsubscribe")` 則 `continue`；`addr = str(r.get("from_addr", "")).lower()`、`url = str(r.get("unsubscribe_url", ""))`、`dom = str(r.get("from_domain", ""))`；`entry = groups.setdefault(addr, {"from_addr": addr, "from_domain": dom, "count": 0, "url": ""})`；`entry["count"] += 1`；若 `url` 則 `entry["url"] = url`；回傳 `[{"from_addr": g["from_addr"], "from_domain": g["from_domain"], "count": g["count"], "dual_purpose_warning": _dual_prefix(g["from_addr"]), "unsubscribe_url": g["url"], "requires_check_before_auto_archive": True} for _, g in sorted(groups.items(), key=lambda kv: (-kv[1]["count"], kv[0]))]`。
 - 例子：
   - `build_subscriptions_summary([{"from_addr": "notice@x.com", "from_domain": "x.com", "has_list_unsubscribe": True, "unsubscribe_url": "u1"}, {"from_addr": "notice@x.com", "from_domain": "x.com", "has_list_unsubscribe": True, "unsubscribe_url": "u1"}, {"from_addr": "a@y.com", "from_domain": "y.com", "has_list_unsubscribe": False, "unsubscribe_url": "u2"}])` → `[{"from_addr": "notice@x.com", "from_domain": "x.com", "count": 2, "dual_purpose_warning": True, "unsubscribe_url": "u1", "requires_check_before_auto_archive": True}]`
   - `build_subscriptions_summary(None)` → `[]`
