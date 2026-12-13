@@ -7,7 +7,7 @@
 
 **給人類與 AI Agent 共用的本機 Fail-Closed 信箱安全護欄** —— 零雲端、純本機 Rust + Python 引擎，專為 10,000～200,000+ 封大型 Gmail／IMAP 收件匣設計，寧可漏清、絕不誤殺。
 
-![Zhiyimail 兩層安全防護架構](docs/images/how-it-works.jpg)
+![Zhiyimail 兩層安全防護架構](docs/images/how-it-works.zh-TW.jpg)
 
 ## 為什麼需要 Zhiyimail？
 
@@ -20,7 +20,7 @@
 
 ## 30 秒快速設定
 
-![30 秒快速設定圖解](docs/images/how-to-setup.jpg)
+![30 秒快速設定圖解](docs/images/how-to-setup.zh-TW.jpg)
 
 ### 步驟 1：安裝
 ```bash
@@ -90,7 +90,7 @@ python3 adapters/gmail_local_adapter.py map --query "in:inbox" --max-messages 50
 
 ```bash
 cargo build --release
-python3 -m unittest discover -s tests -v   # 24/24 E2E 端對端驗收
+python3 -m unittest discover -s tests -v   # 26/26 E2E 端對端驗收
 ```
 
 ## License

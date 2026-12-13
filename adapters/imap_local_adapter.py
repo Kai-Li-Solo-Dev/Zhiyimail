@@ -50,7 +50,7 @@ def resolve_core_binary(explicit_path: str | None) -> str:
     if explicit_path:
         path = Path(explicit_path).expanduser().resolve()
         if not path.is_file():
-            raise FileNotFoundError(f"找不到 zhiyimail-core 執行檔：{path}")
+            raise FileNotFoundError(f"zhiyimail-core binary not found: {path}")
         return str(path)
     for cand in (ROOT / "target" / "release" / "zhiyimail-core.exe", ROOT / "target" / "release" / "zhiyimail-core"):
         if cand.is_file():
@@ -58,7 +58,7 @@ def resolve_core_binary(explicit_path: str | None) -> str:
     in_path = shutil.which("zhiyimail-core")
     if in_path:
         return in_path
-    raise FileNotFoundError("尚未安裝 zhiyimail-core，請執行 `cargo install zhiyimail-core` 或 `cargo build --release`")
+    raise FileNotFoundError("zhiyimail-core is not installed. Run `cargo install zhiyimail-core` or `cargo build --release`.")
 
 
 def load_imap_credentials() -> tuple[str, str, str]:
@@ -77,14 +77,14 @@ def load_imap_credentials() -> tuple[str, str, str]:
         or os.environ.get("IMAP_USER")
         or file_env.get("GMAIL_USER")
         or file_env.get("IMAP_USER")
-        or input("Gmail / IMAP 帳號（含 @gmail.com）：").strip()
+        or input("Gmail / IMAP account (including @gmail.com): ").strip()
     )
     pw = (
         os.environ.get("GMAIL_APP_PASSWORD")
         or os.environ.get("IMAP_PASSWORD")
         or file_env.get("GMAIL_APP_PASSWORD")
         or file_env.get("IMAP_PASSWORD")
-        or getpass.getpass("16 碼應用程式密碼（輸入時不顯示）：").strip()
+        or getpass.getpass("16-char App Password (hidden): ").strip()
     )
     return host, user, pw.replace(" ", "")
 
@@ -188,21 +188,21 @@ def _append_wal(wal_path: Path, record: dict[str, Any]) -> None:
 
 def cmd_login(args: argparse.Namespace) -> int:
     host = (args.host or "imap.gmail.com").strip()
-    user = (args.user or "").strip() or input("Gmail / IMAP 帳號（含 @gmail.com）：").strip()
-    password = getpass.getpass("16 碼應用程式密碼（輸入時不顯示）：").strip().replace(" ", "")
-    print(f"正在驗證 {user} @ {host} ...")
+    user = (args.user or "").strip() or input("Gmail / IMAP account (including @gmail.com): ").strip()
+    password = getpass.getpass("16-char App Password (hidden): ").strip().replace(" ", "")
+    print(f"Verifying {user} @ {host} ...")
     try:
         with _imap_session(host, user, password) as conn:
             conn.select("INBOX", readonly=True)
     except Exception as exc:
-        print(f"登入失敗：{exc}", file=sys.stderr)
+        print(f"Login failed: {exc}", file=sys.stderr)
         return 1
     CREDENTIALS_FILE.parent.mkdir(parents=True, exist_ok=True)
     CREDENTIALS_FILE.write_text(
         f"IMAP_HOST={host}\nGMAIL_USER={user}\nGMAIL_APP_PASSWORD={password}\n", encoding="utf-8",
     )
     os.chmod(CREDENTIALS_FILE, 0o600)
-    print(f"登入成功！已安全儲存憑證至 {CREDENTIALS_FILE}（權限 600）。")
+    print(f"Login succeeded! Credentials saved to {CREDENTIALS_FILE} (chmod 600).")
     return 0
 
 
@@ -212,13 +212,13 @@ def cmd_map(args: argparse.Namespace) -> int:
     slices_file, ckpt_file = out_dir / "map_metadata.jsonl", out_dir / "map_checkpoint.json"
     host, user, password = load_imap_credentials()
     is_gmail = "gmail" in host.lower()
-    print(f"[1/2] 連線 IMAP（{host}，唯讀），建立 Big Map 查詢：{args.query}")
+    print(f"[1/2] Connecting to IMAP ({host}, read-only), Big Map query: {args.query}")
     with _imap_session(host, user, password) as conn:
         conn.select("INBOX", readonly=True)
         all_uids = list(reversed(_search_uids(conn, args.query, is_gmail)))[: args.max_messages]
         done_ids = json.loads(ckpt_file.read_text(encoding="utf-8")).get("done_ids", []) if ckpt_file.is_file() else []
         pending = bm.compute_pending_ids(all_uids, done_ids)
-        print(f"  共 {len(all_uids)} 封（已完成 {len(done_ids)} 封，本次待掃 {len(pending)} 封）...")
+        print(f"  Total {len(all_uids)} messages ({len(done_ids)} cached, {len(pending)} pending)...")
         now_utc, done_set = datetime.now(timezone.utc), set(done_ids)
         spec = (
             f"(UID FLAGS X-GM-THRID X-GM-LABELS BODY.PEEK[HEADER.FIELDS ({HEADER_FETCH_FIELDS})])"
@@ -228,7 +228,7 @@ def cmd_map(args: argparse.Namespace) -> int:
             for start in range(0, len(pending), args.slice_size):
                 st, resp = conn.uid("FETCH", ",".join(pending[start : start + args.slice_size]), spec)
                 if st != "OK":
-                    print("[WARN] IMAP FETCH 失敗（已存 checkpoint，重跑可續掃）", file=sys.stderr)
+                    print("[WARN] IMAP FETCH interrupted (checkpoint saved; re-run to resume)", file=sys.stderr)
                     break
                 for item in resp:
                     if not isinstance(item, tuple) or len(item) < 2:
@@ -241,11 +241,11 @@ def cmd_map(args: argparse.Namespace) -> int:
                     done_set.add(uid)
                 fh.flush()
                 ckpt_file.write_text(json.dumps({"done_ids": sorted(done_set), "total": len(all_uids)}, ensure_ascii=False), encoding="utf-8")
-                print(f"  Big Map 進度：{len(done_set)}/{len(all_uids)} 封...")
+                print(f"  Big Map progress: {len(done_set)}/{len(all_uids)} messages...")
     summary = bm.build_big_map_summary(_read_jsonl(slices_file), len(all_uids), args.top_n)
     (out_dir / "big_map.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "BIG_MAP.md").write_text(bm.render_big_map_markdown(summary), encoding="utf-8")
-    print(f"[2/2] Big Map 完成（MAP_ONLY，絕不刪信）：{out_dir / 'BIG_MAP.md'}")
+    print(f"[2/2] Big Map complete (MAP_ONLY, zero deletions): {out_dir / 'BIG_MAP.md'}")
     return 0
 
 
@@ -253,12 +253,12 @@ def cmd_subs(args: argparse.Namespace) -> int:
     out_dir = Path(args.out_dir).expanduser().resolve()
     slices_file = out_dir / "map_metadata.jsonl"
     if not slices_file.is_file():
-        print(f"錯誤：找不到 {slices_file}，請先執行 `map`。", file=sys.stderr)
+        print(f"Error: {slices_file} not found. Run `zhiyimail map` first.", file=sys.stderr)
         return 1
     subs = bm.build_subscriptions_summary(_read_jsonl(slices_file))
     (out_dir / "subs.json").write_text(json.dumps(subs, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "SUBS.md").write_text(bm.render_subscriptions_markdown(subs), encoding="utf-8")
-    print(f"已產出訂閱清單（共 {len(subs)} 筆）：{out_dir / 'SUBS.md'}")
+    print(f"Subscriptions report written ({len(subs)} senders): {out_dir / 'SUBS.md'}")
     return 0
 
 
@@ -268,7 +268,7 @@ def cmd_rescue(args: argparse.Namespace) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     host, user, password = load_imap_credentials()
     is_gmail, now_utc = "gmail" in host.lower(), datetime.now(timezone.utc)
-    print(f"[1/2] 連線 IMAP（{host}，唯讀），救援掃描 SPAM{' + TRASH' if args.include_trash else ''}...")
+    print(f"[1/2] Connecting to IMAP ({host}, read-only), scanning SPAM{' + TRASH' if args.include_trash else ''}...")
     core_emails: list[dict[str, Any]] = []
     origin_folders: dict[str, str] = {}
     seen_ids: set[str] = set()
@@ -285,7 +285,7 @@ def cmd_rescue(args: argparse.Namespace) -> int:
             if st != "OK" or not data or not data[0]:
                 continue
             uids = list(reversed([tok.decode("ascii") for tok in data[0].split()]))[: args.max_messages]
-            print(f"  掃描 {picked}（{len(uids)} 封）...")
+            print(f"  Scanning {picked} ({len(uids)} messages)...")
             for start in range(0, len(uids), 50):
                 fst, resp = conn.uid("FETCH", ",".join(uids[start : start + 50]), spec)
                 if fst != "OK":
@@ -304,12 +304,12 @@ def cmd_rescue(args: argparse.Namespace) -> int:
                     core_emails.append(rec)
     if not core_emails:
         (out_dir / "RESCUE.md").write_text(bm.render_rescue_markdown([], {}), encoding="utf-8")
-        print(f"[2/2] 查無垃圾信／垃圾桶信件：{out_dir / 'RESCUE.md'}")
+        print(f"[2/2] No messages found in SPAM/TRASH: {out_dir / 'RESCUE.md'}")
         return 0
     res = ms.invoke_rust_core(core_bin, ms.build_core_payload([core_emails], [], True, 30))
     (out_dir / "rescue_result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "RESCUE.md").write_text(bm.render_rescue_markdown(res["records"], origin_folders), encoding="utf-8")
-    print(f"[2/2] 救援報表已輸出：{out_dir / 'RESCUE.md'}")
+    print(f"[2/2] Rescue report written: {out_dir / 'RESCUE.md'}")
     return 0
 
 
@@ -319,16 +319,16 @@ def cmd_check(args: argparse.Namespace) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     host, user, password = load_imap_credentials()
     is_gmail, now_utc = "gmail" in host.lower(), datetime.now(timezone.utc)
-    print(f"[1/4] 連線 IMAP（{host}，唯讀），下鑽查詢：{args.query}")
+    print(f"[1/4] Connecting to IMAP ({host}, read-only), drill-down query: {args.query}")
     slices: list[list[dict[str, Any]]] = []
     with _imap_session(host, user, password) as conn:
         sent_threads = _collect_sent_threads_imap(conn, args.max_sent_threads) if is_gmail else set()
-        print(f"[2/4] 已保護 {len(sent_threads)} 個曾回覆討論串。")
+        print(f"[2/4] Protected {len(sent_threads)} replied thread anchor(s) from SENT.")
         conn.select("INBOX", readonly=True)
         uids = list(reversed(_search_uids(conn, args.query, is_gmail)))[: args.max_messages]
-        print(f"[3/4] 找到 {len(uids)} 封，分批拉取全文（BODY.PEEK[]）...")
+        print(f"[3/4] Found {len(uids)} message(s); fetching full bodies (BODY.PEEK[])...")
         if not uids:
-            print("查無符合條件的信件。")
+            print("No matching messages found.")
             return 0
         spec = "(UID FLAGS X-GM-THRID X-GM-LABELS BODY.PEEK[])" if is_gmail else "(UID FLAGS BODY.PEEK[])"
         for start in range(0, len(uids), args.slice_size):
@@ -342,8 +342,8 @@ def cmd_check(args: argparse.Namespace) -> int:
             ]
             if cur:
                 slices.append(cur)
-            print(f"  已讀取 {min(start + args.slice_size, len(uids))}/{len(uids)} 封...")
-    print("[4/4] 呼叫 zhiyimail-core（Rust）與 hygiene_rules（Python）...")
+            print(f"  Fetched {min(start + args.slice_size, len(uids))}/{len(uids)} messages...")
+    print("[4/4] Running zhiyimail-core (Rust) and hygiene_rules (Python)...")
     t0 = time.perf_counter()
     res = ms.invoke_rust_core(core_bin, ms.build_core_payload(slices, [], args.scan_complete, args.min_age_days))
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
@@ -357,20 +357,20 @@ def cmd_check(args: argparse.Namespace) -> int:
         (out_dir / fname).write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding="utf-8")
     kinds = Counter(r["kind"] for r in res["records"])
     lines = [
-        "# zhiyimail 下鑽嚴查與決策卡片（DECISIONS.md）", "",
-        f"- **下鑽查詢**：`{args.query}`（整域規則封口：`{dom_ok}`）",
-        f"- **檢查總數**：{len(res['records'])} 封（Rust 核心耗時 {elapsed_ms:.1f} ms）",
-        f"- **最終判定**：`Block`={kinds.get('Block', 0)} ｜ `Pass`={kinds.get('Pass', 0)} ｜ `Undecided`={kinds.get('Undecided', 0)}",
-        f"- **決策卡片總數**：{len(cards)} 張", "",
-        "| 卡片 | 層級 | 分類 | 寄件人 | 封數 | 雙用途警示 | 樣本主旨 |",
+        "# Zhiyimail Drill-Down Decision Cards (DECISIONS.md)", "",
+        f"- **Query**: `{args.query}` (domain scope complete: `{dom_ok}`)",
+        f"- **Scanned**: {len(res['records'])} messages (Rust core: {elapsed_ms:.1f} ms)",
+        f"- **Verdicts**: `Block`={kinds.get('Block', 0)} | `Pass`={kinds.get('Pass', 0)} | `Undecided`={kinds.get('Undecided', 0)}",
+        f"- **Decision Cards**: {len(cards)}", "",
+        "| Card | Tier | Category | Sender | Count | Dual-Purpose | Sample Subject |",
         "| :--- | :--- | :--- | :--- | ---: | :---: | :--- |",
     ]
     for c in cards[:30]:
         warn = "⚠️" if c.get("dual_purpose_warning") else ""
-        sample = (c.get("sample_subjects") or [""])[0].replace("|", "／")[:60]
+        sample = (c.get("sample_subjects") or [""])[0].replace("|", "/")[:60]
         lines.append(f"| {c['card_id']} | {c['review_tier']} | {c['category']} | `{c['sender']}` | {c['count']} | {warn} | {sample} |")
     (out_dir / "DECISIONS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"完成！已輸出：{out_dir / 'DECISIONS.md'}")
+    print(f"Done! Written: {out_dir / 'DECISIONS.md'}")
     return 0
 
 
@@ -384,7 +384,7 @@ def cmd_overview(args: argparse.Namespace) -> int:
         if rc != 0:
             return rc
     out_dir = Path(args.out_dir).expanduser().resolve()
-    print(f"\n=== Overview 完成（完全唯讀）===\n  1. {out_dir / 'BIG_MAP.md'}\n  2. {out_dir / 'SUBS.md'}\n  3. {out_dir / 'RESCUE.md'}")
+    print(f"\n=== Overview complete (read-only) ===\n  1. {out_dir / 'BIG_MAP.md'}\n  2. {out_dir / 'SUBS.md'}\n  3. {out_dir / 'RESCUE.md'}")
     return 0
 
 
@@ -397,7 +397,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
     plan = hr.build_cleanup_plan(res["stage"], res["scan_complete"], res["records"], msg_ids)
     plan_path = out_dir / "cleanup_plan.json"
     plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"已產出清理計畫：{plan_path}（status={plan['status']} | ops={plan['operation_count']} | hash={plan['plan_hash'][:16]}...）")
+    print(f"Cleanup plan written: {plan_path} (status={plan['status']} | ops={plan['operation_count']} | hash={plan['plan_hash'][:16]}...)")
     return 0
 
 
@@ -405,10 +405,10 @@ def cmd_apply(args: argparse.Namespace) -> int:
     plan_path = Path(args.plan).expanduser().resolve()
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
     if not hr.verify_plan_hash(plan) or not ms.verify_plan_ready(plan):
-        print("錯誤：清理計畫未封口或 Hash 校驗失敗，已中止。", file=sys.stderr)
+        print("Error: cleanup plan is not READY or failed SHA-256 verification. Aborted.", file=sys.stderr)
         return 1
     ops = plan.get("operations") or []
-    print(f"計畫校驗通過：{len(ops)} 筆操作（dry_run={args.dry_run}）。")
+    print(f"Plan verified: {len(ops)} operation(s) (dry_run={args.dry_run}).")
     if args.dry_run:
         for op in ops[:10]:
             print(f"  [DRY-RUN] {op['message_id']} +{op['add_labels']} -{op['remove_labels']}")
@@ -429,11 +429,11 @@ def cmd_apply(args: argparse.Namespace) -> int:
                 conn.uid("STORE", uid, "+FLAGS.SILENT", "(\\Deleted)")
             except Exception as exc:
                 _append_wal(wal_path, gs.make_wal_record(plan_hash, op["message_id"], [target_lbl], ["INBOX"], "FAILED", str(exc)))
-                print(f"錯誤：第 {idx}/{len(ops)} 筆失敗：{exc}（WAL：{wal_path}）", file=sys.stderr)
+                print(f"Error on op {idx}/{len(ops)}: {exc} (WAL: {wal_path})", file=sys.stderr)
                 return 1
             _append_wal(wal_path, gs.make_wal_record(plan_hash, op["message_id"], [target_lbl], ["INBOX"], "APPLIED", ""))
             applied += 1
-    print(f"套用完成（{applied} 筆，永不永久刪除）！WAL：{wal_path}")
+    print(f"Applied {applied} operation(s) (no permanent deletion). WAL: {wal_path}")
     return 0
 
 
@@ -441,7 +441,7 @@ def cmd_undo(args: argparse.Namespace) -> int:
     wal_path = Path(args.wal).expanduser().resolve()
     actions = gs.compute_rollback_actions(wal_path.read_text(encoding="utf-8").splitlines())
     if not actions:
-        print("WAL 中無待還原項目。")
+        print("No pending rollback actions in WAL.")
         return 0
     host, user, password = load_imap_credentials()
     with _imap_session(host, user, password) as conn:
@@ -453,23 +453,23 @@ def cmd_undo(args: argparse.Namespace) -> int:
             if conn.select(src_lbl, readonly=False)[0] == "OK":
                 conn.uid("COPY", uid, "INBOX")
             _append_wal(wal_path, gs.make_wal_record("", act["message_id"], act["add_labels"], act["remove_labels"], "ROLLED_BACK", ""))
-    print(f"WAL 還原完成（{len(actions)} 筆）。")
+    print(f"WAL rollback complete ({len(actions)} message(s) restored).")
     return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="zhiyimail — Fail-Closed Gmail/IMAP CLI")
+    parser = argparse.ArgumentParser(description="zhiyimail — Fail-Closed Local Gmail/IMAP Guardrail CLI")
     sub = parser.add_subparsers(dest="mode", required=True)
     specs = {
-        "login": ("一次登入 IMAP 並安全儲存憑證", [("--user", {"default": ""}), ("--host", {"default": "imap.gmail.com"})]),
-        "overview": ("一鍵唯讀總覽：map + subs + rescue", [("--query", {"default": "in:inbox"}), ("--max-messages", {"type": int, "default": 500}), ("--rescue-max", {"type": int, "default": 100}), ("--slice-size", {"type": int, "default": 100}), ("--top-n", {"type": int, "default": 30}), ("--core-bin", {"default": None}), ("--out-dir", {"default": DEFAULT_OUT_DIR})]),
-        "map": ("Layer 1：唯讀 metadata 斷點續掃畫 Big Map", [("--query", {"default": "in:inbox"}), ("--max-messages", {"type": int, "default": 500}), ("--slice-size", {"type": int, "default": 100}), ("--top-n", {"type": int, "default": 30}), ("--out-dir", {"default": DEFAULT_OUT_DIR})]),
-        "subs": ("從 Big Map 產出訂閱電子報清單（SUBS.md）", [("--out-dir", {"default": DEFAULT_OUT_DIR})]),
-        "rescue": ("唯讀掃描 SPAM（與可選 TRASH）撈出誤刪重要信", [("--max-messages", {"type": int, "default": 200}), ("--include-trash", {"action": "store_true"}), ("--core-bin", {"default": None}), ("--out-dir", {"default": DEFAULT_OUT_DIR})]),
-        "check": ("Layer 2：下鑽區塊拉全文跑 Rust 四道硬保護", [("query_pos", {"nargs": "?", "default": None}), ("--query", {"default": None}), ("--max-messages", {"type": int, "default": 300}), ("--max-sent-threads", {"type": int, "default": 5000}), ("--slice-size", {"type": int, "default": 50}), ("--min-age-days", {"type": int, "default": 30}), ("--scan-complete", {"action": "store_true", "default": True}), ("--core-bin", {"default": None}), ("--out-dir", {"default": DEFAULT_OUT_DIR})]),
-        "plan": ("離線合併 Pass 與人工核准卡片產出 SHA-256 清理計畫", [("--out-dir", {"default": DEFAULT_OUT_DIR}), ("--approve-cards", {"default": ""})]),
-        "apply": ("依計畫執行差量貼標籤（永不永久刪除）", [("--plan", {"default": str(ROOT / "out" / "cleanup_plan.json")}), ("--dry-run", {"action": "store_true"})]),
-        "undo": ("依 JSONL WAL 還原日誌逆向復原標籤", [("--wal", {"default": str(ROOT / "out" / "cleanup_plan.wal.jsonl")})]),
+        "login": ("Authenticate IMAP once and save chmod-600 credentials", [("--user", {"default": ""}), ("--host", {"default": "imap.gmail.com"})]),
+        "overview": ("One-command read-only overview: map + subs + rescue", [("--query", {"default": "in:inbox"}), ("--max-messages", {"type": int, "default": 500}), ("--rescue-max", {"type": int, "default": 100}), ("--slice-size", {"type": int, "default": 100}), ("--top-n", {"type": int, "default": 30}), ("--core-bin", {"default": None}), ("--out-dir", {"default": DEFAULT_OUT_DIR})]),
+        "map": ("Layer 1: read-only resumable header Big Map (MAP_ONLY)", [("--query", {"default": "in:inbox"}), ("--max-messages", {"type": int, "default": 500}), ("--slice-size", {"type": int, "default": 100}), ("--top-n", {"type": int, "default": 30}), ("--out-dir", {"default": DEFAULT_OUT_DIR})]),
+        "subs": ("Build deduplicated subscriptions report (SUBS.md)", [("--out-dir", {"default": DEFAULT_OUT_DIR})]),
+        "rescue": ("Scan SPAM (+ optional TRASH) for false-positive important mail", [("--max-messages", {"type": int, "default": 200}), ("--include-trash", {"action": "store_true"}), ("--core-bin", {"default": None}), ("--out-dir", {"default": DEFAULT_OUT_DIR})]),
+        "check": ("Layer 2: full-body drill-down through Rust 4-gate core", [("query_pos", {"nargs": "?", "default": None}), ("--query", {"default": None}), ("--max-messages", {"type": int, "default": 300}), ("--max-sent-threads", {"type": int, "default": 5000}), ("--slice-size", {"type": int, "default": 50}), ("--min-age-days", {"type": int, "default": 30}), ("--scan-complete", {"action": "store_true", "default": True}), ("--core-bin", {"default": None}), ("--out-dir", {"default": DEFAULT_OUT_DIR})]),
+        "plan": ("Build SHA-256 cleanup plan (Pass + approved cards, 0 Block overlap)", [("--out-dir", {"default": DEFAULT_OUT_DIR}), ("--approve-cards", {"default": ""})]),
+        "apply": ("Apply delta labels from plan (never permanently deletes)", [("--plan", {"default": str(ROOT / "out" / "cleanup_plan.json")}), ("--dry-run", {"action": "store_true"})]),
+        "undo": ("Roll back applied labels in reverse order from JSONL WAL", [("--wal", {"default": str(ROOT / "out" / "cleanup_plan.wal.jsonl")})]),
     }
     for name, (help_txt, arg_defs) in specs.items():
         p = sub.add_parser(name, help=help_txt)
