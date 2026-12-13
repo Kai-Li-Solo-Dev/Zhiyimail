@@ -1,0 +1,19 @@
+task = {
+    "def": 'def parse_copyuid_response(resp_texts)',
+    "gets": 'resp_texts: list[str]',
+    "returns": 'dict（keys: ok, uidvalidity, src_uid, dst_uid）',
+    "example": 'parse_copyuid_response(["[COPYUID 123 45 678] COPY completed"]) -> {"ok": True, "uidvalidity": "123", "src_uid": "45", "dst_uid": "678"}；parse_copyuid_response(["[COPYUID 123 45:46 678:679]"]) -> {"ok": False, "uidvalidity": "", "src_uid": "", "dst_uid": ""}；parse_copyuid_response([]) -> {"ok": False, "uidvalidity": "", "src_uid": "", "dst_uid": ""}',
+    "called_by": '_split_query_terms',
+}
+
+must_do = [
+    {"what": r'逐一走訪 `resp_texts` 得 `text`：用 `m = re.search(r"\[COPYUID\s+(\d+)\s+(\d+)\s+(\d+)\]", text, flags=re.IGNORECASE)` 搜尋'},
+    {"what": '若 `m is not None` 立即回傳 `{"ok": True, "uidvalidity": m.group(1), "src_uid": m.group(2), "dst_uid": m.group(3)}`'},
+    {"what": '迴圈結束仍無命中則回傳 `{"ok": False, "uidvalidity": "", "src_uid": "", "dst_uid": ""}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import date, timedelta; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

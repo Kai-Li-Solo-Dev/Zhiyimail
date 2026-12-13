@@ -121,5 +121,34 @@
       "結構圖.md"
     ],
     "kai討論決議": "與 Kai 討論後決議走 zhiyi 正式流程重構收斂：將原手寫於 adapters/imap_local_adapter.py 的 RFC 2047/6154/822 解析抽出為受管單元 py工作/imap_seam（18 函式、123 題冷審與 build-unit 全過），將薄殼壓回 493 行（<500）、run_e2e_acceptance.py 拆分為小函式並補齊 26/26 端對端驗收，且通過 zhiyienv（aligned=6, drift=0）與 zhiyi audit-product（0 ghosts/0 gaps）後封口 v0.1.0。"
+  },
+  "version": "0.1.1",
+  "v0_1_1_zhiyi_refactor": {
+    "date": "2026-12-13",
+    "kp1_gate_map": "PASS",
+    "kp2_architect": {
+      "unit": "py工作/imap_protocol",
+      "functions": 12,
+      "cases": 110,
+      "check_design": "PASS"
+    },
+    "kp2b_cold_auditor": {
+      "round_1": "FLAG (caught REQ-4 wire-quoting mismatch, relative-date overflow, REQ-6 unused inbox_uid)",
+      "human_owner_decisions": [
+        "REQ-4: unify wire-ready quoted tokens for both gmail_ext (X-GM-RAW) and standard IMAP (FROM/SUBJECT)",
+        "REQ-6: keep inbox_uid and strictly enforce copyuid['src_uid'] == inbox_uid in standard_uidplus mode (Fail-Closed)"
+      ],
+      "round_2": "PASS (REQ-1..REQ-7 all PASS)"
+    },
+    "kp3_blind_builder": {
+      "cases_passed": "110/110",
+      "complexity_gate": "12/12 PASS (CC<=6, nesting<=3, lines<=25, over=[])"
+    },
+    "kp4_packaging_and_e2e": {
+      "wheel": "dist/zhiyimail-0.1.1-py3-none-any.whl",
+      "e2e_checks": "29/29 PASS",
+      "unittest": "3/3 PASS",
+      "audit_product": "PASS (contract_ghosts=0, ast_ghosts=0, one_sided_boundaries=0, engine_dead_classes=0, e2e_gaps=0)"
+    }
   }
 }

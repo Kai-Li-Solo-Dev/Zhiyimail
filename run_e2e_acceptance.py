@@ -3,6 +3,7 @@
 
 import base64
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -354,16 +355,91 @@ def _run_v010_imap_checks() -> dict[str, bool]:
     }
 
 
+
+def _run_v011_checks() -> dict[str, bool]:
+    from zhiyimail.units import imap_protocol as ip
+    from zhiyimail.adapters import imap_local_adapter as ila
+    import subprocess, tempfile, zipfile
+
+    # 1) imap_protocol capability / search / apply guard / WAL ref roundtrip
+    c_gm = ip.detect_imap_capabilities("* CAPABILITY IMAP4rev1 UIDPLUS X-GM-EXT-1")
+    c_up = ip.detect_imap_capabilities("* CAPABILITY IMAP4rev1 UIDPLUS")
+    c_ba = ip.detect_imap_capabilities("* CAPABILITY IMAP4rev1")
+    s_gm = ip.translate_imap_search("from:a@b.com", "gmail_ext", "2026-12-14")
+    s_std = ip.translate_imap_search("from:news@a.com older_than:30d", "standard_uidplus", "2026-12-14")
+    s_bad = ip.translate_imap_search("has:attachment", "standard_uidplus", "2026-12-14")
+    g_gm = ip.plan_imap_apply_guard("gmail_ext")
+    g_up = ip.plan_imap_apply_guard("standard_uidplus")
+    g_ba = ip.plan_imap_apply_guard("standard_basic")
+    w_gm = ip.build_imap_wal_ref("gmail_ext", "101", "1278455344230334865", None)
+    p_gm = ip.parse_imap_wal_ref(w_gm)
+    cu = ip.parse_copyuid_response(["[COPYUID 99 101 505] COPY completed"])
+    w_up = ip.build_imap_wal_ref("standard_uidplus", "101", "", cu)
+    p_up = ip.parse_imap_wal_ref(w_up)
+    w_bad_src = ip.build_imap_wal_ref("standard_uidplus", "999", "", cu)
+    ok_proto = (
+        c_gm["provider_mode"] == "gmail_ext"
+        and c_up["provider_mode"] == "standard_uidplus"
+        and c_ba["provider_mode"] == "standard_basic"
+        and s_gm == {"ok": True, "mode": "gm_raw", "tokens": ["X-GM-RAW", '"from:a@b.com"'], "error": ""}
+        and s_std == {"ok": True, "mode": "standard", "tokens": ["FROM", '"news@a.com"', "BEFORE", "14-Nov-2026"], "error": ""}
+        and s_bad["ok"] is False and s_bad["tokens"] == []
+        and g_gm["allowed"] is True and g_up["allowed"] is True and g_ba["allowed"] is False
+        and w_gm == "gm:1278455344230334865" and p_gm["kind"] == "gmail_msgid" and p_gm["gm_msgid"] == "1278455344230334865"
+        and w_up == "uidplus:99:505" and p_up["kind"] == "uidplus" and p_up["uidvalidity"] == "99" and p_up["dst_uid"] == "505"
+        and w_bad_src == ""
+    )
+
+    # 2) SSOT sync check: zhiyimail/units/*.py == py工作/<unit>/<unit>.py
+    units = ["big_map", "gmail_seam", "hygiene_rules", "imap_seam", "imap_protocol", "mail_shell"]
+    ok_ssot = all(
+        (ROOT / "zhiyimail" / "units" / f"{u}.py").read_bytes() == (ROOT / "py工作" / u / f"{u}.py").read_bytes()
+        for u in units
+    )
+
+    # 3) Clean-env outside-repo wheel smoke test (uses built dist/zhiyimail-*.whl if present)
+    wheels = sorted((ROOT / "dist").glob("zhiyimail-*.whl"))
+    ok_wheel = False
+    if wheels:
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            site_dir = td_path / "site"
+            work_dir = td_path / "workdir"
+            site_dir.mkdir()
+            work_dir.mkdir()
+            with zipfile.ZipFile(wheels[-1]) as zf:
+                zf.extractall(site_dir)
+            env = {**os.environ, "PYTHONPATH": str(site_dir)}
+            probe = (
+                "from pathlib import Path; "
+                "from zhiyimail.units import big_map, gmail_seam, hygiene_rules, imap_seam, imap_protocol, mail_shell; "
+                "from zhiyimail.adapters import core_locator, imap_io, imap_local_adapter, gmail_local_adapter; "
+                "out = Path(imap_local_adapter.default_out_dir()).resolve(); "
+                "assert out == (Path.cwd().resolve() / 'out'), out; "
+                "import sys; sys.argv=['zhiyimail', '--help']; imap_local_adapter.main()"
+            )
+            r = subprocess.run([sys.executable, "-c", probe], cwd=work_dir, env=env, capture_output=True, text=True)
+            ok_wheel = (r.returncode == 0 and "usage" in r.stdout.lower())
+
+    return {
+        "v011_imap_protocol_capability_search_and_wal_refs": ok_proto,
+        "v011_package_units_ssot_sync": ok_ssot,
+        "v011_wheel_clean_env_outside_repo_smoke": ok_wheel,
+    }
+
+
 def main() -> int:
     checks, info = _run_core_fixture_checks()
     v12_checks, seam_core_emails, res_seam = _run_v12_seam_checks()
     v13_checks, rescue_count = _run_v13_big_map_checks(seam_core_emails, res_seam)
     v010_checks = _run_v010_imap_checks()
+    v011_checks = _run_v011_checks()
     checks.update(v12_checks)
     checks.update(v13_checks)
     checks.update(v010_checks)
+    checks.update(v011_checks)
 
-    print(f"zhiyimail v0.1.0 E2E acceptance ({info['core_count']} + {len(seam_core_emails)} seam + {rescue_count} rescue + 1 imap emails) completed in {info['elapsed_ms']:.1f} ms")
+    print(f"zhiyimail v0.1.1 E2E acceptance ({info['core_count']} + {len(seam_core_emails)} seam + {rescue_count} rescue + 1 imap emails) completed in {info['elapsed_ms']:.1f} ms")
     for k, v in checks.items():
         print(f"  [{'PASS' if v else 'FAIL'}] {k}")
     rec_full, plan_full = info["rec_full"], info["plan_full"]

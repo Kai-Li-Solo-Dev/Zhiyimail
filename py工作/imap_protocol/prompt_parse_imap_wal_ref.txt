@@ -1,0 +1,19 @@
+task = {
+    "def": 'def parse_imap_wal_ref(ref_str)',
+    "gets": 'ref_str: str',
+    "returns": 'dict（keys: kind, gm_msgid, uidvalidity, dst_uid）',
+    "example": 'parse_imap_wal_ref("gm:1278455344230334865") -> {"kind": "gmail_msgid", "gm_msgid": "1278455344230334865", "uidvalidity": "", "dst_uid": ""}；parse_imap_wal_ref("uidplus:99:505") -> {"kind": "uidplus", "gm_msgid": "", "uidvalidity": "99", "dst_uid": "505"}；parse_imap_wal_ref("101") -> {"kind": "invalid", "gm_msgid": "", "uidvalidity": "", "dst_uid": ""}',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '用 `m_gm = re.fullmatch(r"gm:([0-9]+)", ref_str)` 比對，若命中回傳 `{"kind": "gmail_msgid", "gm_msgid": m_gm.group(1), "uidvalidity": "", "dst_uid": ""}`'},
+    {"what": '用 `m_up = re.fullmatch(r"uidplus:([0-9]+):([0-9]+)", ref_str)` 比對，若命中回傳 `{"kind": "uidplus", "gm_msgid": "", "uidvalidity": m_up.group(1), "dst_uid": m_up.group(2)}`'},
+    {"what": '否則回傳 `{"kind": "invalid", "gm_msgid": "", "uidvalidity": "", "dst_uid": ""}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import date, timedelta; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

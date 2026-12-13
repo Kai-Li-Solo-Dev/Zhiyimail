@@ -1,0 +1,21 @@
+task = {
+    "def": 'def translate_imap_search(query, provider_mode, today_iso)',
+    "gets": 'query: str, provider_mode: str, today_iso: str',
+    "returns": 'dict（keys: ok, mode, tokens, error）',
+    "example": r'''translate_imap_search("", "standard_uidplus", "2026-12-14") -> {"ok": True, "mode": "all", "tokens": ["ALL"], "error": ""}；translate_imap_search('subject:"a\\b"', "gmail_ext", "2026-12-14") -> {"ok": True, "mode": "gm_raw", "tokens": ["X-GM-RAW", '"subject:\\"a\\\\b\\""'], "error": ""}；translate_imap_search('subject:"Security alert"', "standard_uidplus", "2026-12-14") -> {"ok": True, "mode": "standard", "tokens": ["SUBJECT", '"Security alert"'], "error": ""}；translate_imap_search("has:attachment", "standard_uidplus", "2026-12-14") -> {"ok": False, "mode": "error", "tokens": [], "error": "unsupported_standard_imap_query:has:attachment"}''',
+    "called_by": 'plan_imap_apply_guard',
+}
+
+must_do = [
+    {"what": '`cleaned = query.strip()`'},
+    {"what": '若 `cleaned.lower() in ("", "all", "in:inbox")` 回傳 `{"ok": True, "mode": "all", "tokens": ["ALL"], "error": ""}`'},
+    {"what": r'''若 `provider_mode == "gmail_ext"`：`escaped = cleaned.replace("\\", "\\\\").replace('"', '\\"')`，回傳 `{"ok": True, "mode": "gm_raw", "tokens": ["X-GM-RAW", f'"{escaped}"'], "error": ""}`'''},
+    {"what": '否則呼叫並回傳 `_translate_standard_terms(cleaned, today_iso)`（`FROM`、`SUBJECT` 值亦統一做 wire-ready 轉義並加雙引號）。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import date, timedelta; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _translate_standard_terms(cleaned, today_iso)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

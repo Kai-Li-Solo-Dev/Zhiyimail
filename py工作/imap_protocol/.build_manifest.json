@@ -1,0 +1,8 @@
+{
+  "unit": "imap_protocol",
+  "file": "imap_protocol.py",
+  "sha256": "c7c14304a2b51f6873e6df5921f802802b0f646fe34f67ffe0701db4e848c103",
+  "cases_passed": 110,
+  "cases_total": 110,
+  "complexity_ok": true
+}

@@ -4,6 +4,9 @@ target/
 __pycache__/
 *.py[cod]
 .ruff_cache/
+dist/
+build/
+*.egg-info/
 
 # Gmail OAuth credentials, IMAP secrets & tokens (NEVER commit)
 credentials.json

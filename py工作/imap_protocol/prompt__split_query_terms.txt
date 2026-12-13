@@ -1,0 +1,20 @@
+task = {
+    "def": 'def _split_query_terms(query)',
+    "gets": 'query: str',
+    "returns": 'list [ok: bool, terms: list[str]]',
+    "example": '_split_query_terms(\'from:a@b.com subject:"Security alert"\') -> [True, ["from:a@b.com", "subject:Security alert"]]；_split_query_terms(\'subject:"unclosed\') -> [False, []]',
+    "called_by": '_parse_relative_days',
+}
+
+must_do = [
+    {"what": '若 `query.count(\'"\') % 2 != 0` 回傳 `[False, []]`'},
+    {"what": r'''用 `raw_terms = re.findall(r'(?:[^\s"]+|"[^"]*")+', query)` 切出各條件（保留雙引號內空白）'''},
+    {"what": '將每個元素移除雙引號得 `terms = [t.replace(\'"\', "") for t in raw_terms]`'},
+    {"what": '回傳 `[True, terms]`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import date, timedelta; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

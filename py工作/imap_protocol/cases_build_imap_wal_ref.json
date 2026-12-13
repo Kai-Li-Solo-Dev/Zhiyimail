@@ -1,0 +1,196 @@
+{
+ "函式": "build_imap_wal_ref",
+ "題": [
+  {
+   "名字": "gmail_ext 有效 gm_msgid 編碼為 gm:<id>",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "gmail_ext",
+    "101",
+    "1278455344230334865",
+    {}
+   ],
+   "預期": "gm:1278455344230334865"
+  },
+  {
+   "名字": "gmail_ext 缺少 gm_msgid 回傳空字串",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "gmail_ext",
+    "101",
+    "",
+    {}
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "gmail_ext 非純數字 gm_msgid 回傳空字串",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "gmail_ext",
+    "101",
+    "abc123",
+    {}
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "standard_uidplus 有效 copyuid 且 src_uid==inbox_uid 編碼為 uidplus:<uv>:<dst>",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "standard_uidplus",
+    "101",
+    "",
+    {
+     "ok": true,
+     "uidvalidity": "99",
+     "src_uid": "101",
+     "dst_uid": "505"
+    }
+   ],
+   "預期": "uidplus:99:505"
+  },
+  {
+   "名字": "standard_uidplus copyuid.ok=False 回傳空字串",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "standard_uidplus",
+    "101",
+    "",
+    {
+     "ok": false,
+     "uidvalidity": "99",
+     "src_uid": "101",
+     "dst_uid": "505"
+    }
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "standard_uidplus copyuid=None 回傳空字串",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "standard_uidplus",
+    "101",
+    "",
+    null
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "standard_uidplus copyuid.ok=1 非嚴格布林 True 回傳空字串",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "standard_uidplus",
+    "101",
+    "",
+    {
+     "ok": 1,
+     "uidvalidity": "99",
+     "src_uid": "101",
+     "dst_uid": "505"
+    }
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "standard_uidplus src_uid 與 inbox_uid 不符回傳空字串",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "standard_uidplus",
+    "101",
+    "",
+    {
+     "ok": true,
+     "uidvalidity": "99",
+     "src_uid": "999",
+     "dst_uid": "505"
+    }
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "standard_uidplus 缺少 dst_uid 回傳空字串",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "standard_uidplus",
+    "101",
+    "",
+    {
+     "ok": true,
+     "uidvalidity": "99",
+     "src_uid": "101",
+     "dst_uid": ""
+    }
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "standard_uidplus 非純數字 uidvalidity 回傳空字串",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "standard_uidplus",
+    "101",
+    "",
+    {
+     "ok": true,
+     "uidvalidity": "bad",
+     "src_uid": "101",
+     "dst_uid": "505"
+    }
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "standard_basic 一律回傳空字串",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "standard_basic",
+    "101",
+    "1278455344230334865",
+    {
+     "ok": true,
+     "uidvalidity": "99",
+     "src_uid": "101",
+     "dst_uid": "505"
+    }
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "未知 provider_mode 一律回傳空字串",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "unknown",
+    "101",
+    "123",
+    {}
+   ],
+   "預期": ""
+  }
+ ]
+}

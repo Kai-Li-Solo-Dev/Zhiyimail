@@ -1,0 +1,94 @@
+{
+ "函式": "_split_query_terms",
+ "題": [
+  {
+   "名字": "空白切分多條件",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "from:news@a.com older_than:30d"
+   ],
+   "預期": [
+    true,
+    [
+     "from:news@a.com",
+     "older_than:30d"
+    ]
+   ]
+  },
+  {
+   "名字": "雙引號包住含空白的值",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "subject:\"Security alert\""
+   ],
+   "預期": [
+    true,
+    [
+     "subject:Security alert"
+    ]
+   ]
+  },
+  {
+   "名字": "混合引號與一般條件",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "from:a@b.com subject:\"Security alert\" older_than:30d"
+   ],
+   "預期": [
+    true,
+    [
+     "from:a@b.com",
+     "subject:Security alert",
+     "older_than:30d"
+    ]
+   ]
+  },
+  {
+   "名字": "未閉合雙引號回傳 False",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "subject:\"Security alert"
+   ],
+   "預期": [
+    false,
+    []
+   ]
+  },
+  {
+   "名字": "空字串回傳空清單",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": [
+    true,
+    []
+   ]
+  },
+  {
+   "名字": "空雙引號值保留前綴交由下游檢查",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "subject:\"\""
+   ],
+   "預期": [
+    true,
+    [
+     "subject:"
+    ]
+   ]
+  }
+ ]
+}

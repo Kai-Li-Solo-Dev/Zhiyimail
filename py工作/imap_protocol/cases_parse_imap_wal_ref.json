@@ -1,0 +1,125 @@
+{
+ "函式": "parse_imap_wal_ref",
+ "題": [
+  {
+   "名字": "有效 gm:<id> 解碼為 gmail_msgid",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "gm:1278455344230334865"
+   ],
+   "預期": {
+    "kind": "gmail_msgid",
+    "gm_msgid": "1278455344230334865",
+    "uidvalidity": "",
+    "dst_uid": ""
+   }
+  },
+  {
+   "名字": "有效 uidplus:<uv>:<dst> 解碼為 uidplus",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "uidplus:99:505"
+   ],
+   "預期": {
+    "kind": "uidplus",
+    "gm_msgid": "",
+    "uidvalidity": "99",
+    "dst_uid": "505"
+   }
+  },
+  {
+   "名字": "空字串回傳 invalid",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": {
+    "kind": "invalid",
+    "gm_msgid": "",
+    "uidvalidity": "",
+    "dst_uid": ""
+   }
+  },
+  {
+   "名字": "舊版裸 UID 回傳 invalid",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "101"
+   ],
+   "預期": {
+    "kind": "invalid",
+    "gm_msgid": "",
+    "uidvalidity": "",
+    "dst_uid": ""
+   }
+  },
+  {
+   "名字": "gm 非純數字回傳 invalid",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "gm:abc"
+   ],
+   "預期": {
+    "kind": "invalid",
+    "gm_msgid": "",
+    "uidvalidity": "",
+    "dst_uid": ""
+   }
+  },
+  {
+   "名字": "uidplus 缺少 dst_uid 回傳 invalid",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "uidplus:99"
+   ],
+   "預期": {
+    "kind": "invalid",
+    "gm_msgid": "",
+    "uidvalidity": "",
+    "dst_uid": ""
+   }
+  },
+  {
+   "名字": "uidplus 多餘欄位回傳 invalid",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "uidplus:99:505:1"
+   ],
+   "預期": {
+    "kind": "invalid",
+    "gm_msgid": "",
+    "uidvalidity": "",
+    "dst_uid": ""
+   }
+  },
+  {
+   "名字": "uidplus 非純數字回傳 invalid",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "uidplus:99:abc"
+   ],
+   "預期": {
+    "kind": "invalid",
+    "gm_msgid": "",
+    "uidvalidity": "",
+    "dst_uid": ""
+   }
+  }
+ ]
+}

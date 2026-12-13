@@ -90,7 +90,7 @@ python3 adapters/gmail_local_adapter.py map --query "in:inbox" --max-messages 50
 
 ```bash
 cargo build --release
-python3 -m unittest discover -s tests -v   # 26/26 E2E 端對端驗收
+python3 -m unittest discover -s tests -v   # 29/29 E2E 端對端驗收（需先建置 Wheel：python -m build --wheel --outdir dist）
 ```
 
 ## License

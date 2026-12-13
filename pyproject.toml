@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zhiyimail"
-version = "0.1.0"
+version = "0.1.1"
 description = "Fail-closed local Gmail/IMAP guardrail for humans and AI agents"
 readme = "README.md"
 license = "Apache-2.0"
@@ -39,8 +39,8 @@ Repository = "https://github.com/Kai-Li-Solo-Dev/Zhiyimail"
 Issues = "https://github.com/Kai-Li-Solo-Dev/Zhiyimail/issues"
 
 [project.scripts]
-zhiyimail = "adapters.imap_local_adapter:main"
+zhiyimail = "zhiyimail.adapters.imap_local_adapter:main"
 
 [tool.setuptools]
 py-modules = []
-packages = ["adapters"]
+packages = ["zhiyimail", "zhiyimail.units", "zhiyimail.adapters"]

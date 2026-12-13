@@ -1,0 +1,18 @@
+task = {
+    "def": 'def extract_gm_msgid(meta_text)',
+    "gets": 'meta_text: str',
+    "returns": 'str',
+    "example": 'extract_gm_msgid("1 (UID 123 X-GM-MSGID 1278455344230334865)") -> "1278455344230334865"；extract_gm_msgid("1 (UID 123)") -> ""',
+    "called_by": 'parse_copyuid_response',
+}
+
+must_do = [
+    {"what": r'用 `m = re.search(r"\bX-GM-MSGID\s+(\d+)\b", meta_text, flags=re.IGNORECASE)` 搜尋'},
+    {"what": '若 `m is not None` 回傳 `m.group(1)`，否則回傳 `""`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import date, timedelta; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

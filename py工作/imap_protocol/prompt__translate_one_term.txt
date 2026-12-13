@@ -1,0 +1,24 @@
+task = {
+    "def": 'def _translate_one_term(term, today_iso)',
+    "gets": 'term: str, today_iso: str',
+    "returns": 'list [ok: bool, tokens: list[str], error: str]',
+    "example": '_translate_one_term("from:news@a.com", "2026-12-14") -> [True, ["FROM", \'"news@a.com"\'], ""]；_translate_one_term("subject:Security alert", "2026-12-14") -> [True, ["SUBJECT", \'"Security alert"\'], ""]；_translate_one_term("older_than:30d", "2026-12-14") -> [True, ["BEFORE", "14-Nov-2026"], ""]；_translate_one_term("has:attachment", "2026-12-14") -> [False, [], "unsupported_standard_imap_query:has:attachment"]',
+    "called_by": '_translate_standard_terms',
+}
+
+must_do = [
+    {"what": '定義 `text_ops = {"from": "FROM", "subject": "SUBJECT"}` 與 `date_ops = {"older_than": "BEFORE", "newer_than": "SINCE"}`'},
+    {"what": '`key, sep, val = term.partition(":")`'},
+    {"what": '`key_low, val_clean = key.lower(), val.strip()`'},
+    {"what": '若 `not all([sep, val_clean])` 回傳 `[False, [], f"unsupported_standard_imap_query:{term}"]`'},
+    {"what": r'''若 `key_low in text_ops`：做 wire-ready 轉義 `escaped = val_clean.replace("\\", "\\\\").replace('"', '\\"')`，回傳 `[True, [text_ops[key_low], f'"{escaped}"'], ""]`'''},
+    {"what": '若 `key_low in date_ops`：呼叫 `imap_date = _compute_imap_date(today_iso, val_clean)`，若 `imap_date` 非空回傳 `[True, [date_ops[key_low], imap_date], ""]`'},
+    {"what": '其餘回傳 `[False, [], f"unsupported_standard_imap_query:{term}"]`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import date, timedelta; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _compute_imap_date(today_iso, amount_str)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

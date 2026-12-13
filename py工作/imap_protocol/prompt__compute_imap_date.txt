@@ -1,0 +1,22 @@
+task = {
+    "def": 'def _compute_imap_date(today_iso, amount_str)',
+    "gets": 'today_iso: str, amount_str: str',
+    "returns": 'str',
+    "example": '_compute_imap_date("2026-12-14", "30d") -> "14-Nov-2026"；_compute_imap_date("2026-12-14", "2y") -> "14-Dec-2024"；_compute_imap_date("2026-12-14", "3000y") -> ""；_compute_imap_date("bad-date", "30d") -> ""',
+    "called_by": '_translate_one_term',
+}
+
+must_do = [
+    {"what": '定義固定英文三字月名表 `months = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")`'},
+    {"what": '`days = _parse_relative_days(amount_str)`'},
+    {"what": r'若 `not all([days > 0, bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", today_iso))])` 回傳 `""`'},
+    {"what": '在 `try` 區塊內執行 `target = date.fromisoformat(today_iso) - timedelta(days=days)`，若拋出 `(ValueError, OverflowError)` 回傳 `""`'},
+    {"what": '回傳 `f"{target.day:02d}-{months[target.month - 1]}-{target.year:04d}"`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import date, timedelta; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _parse_relative_days(amount_str)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

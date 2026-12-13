@@ -1,0 +1,70 @@
+{
+ "函式": "plan_imap_apply_guard",
+ "題": [
+  {
+   "名字": "gmail_ext 允許執行 apply",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "gmail_ext"
+   ],
+   "預期": {
+    "allowed": true,
+    "reason": ""
+   }
+  },
+  {
+   "名字": "standard_uidplus 允許執行 apply",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "standard_uidplus"
+   ],
+   "預期": {
+    "allowed": true,
+    "reason": ""
+   }
+  },
+  {
+   "名字": "standard_basic Fail-Closed 拒絕",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "standard_basic"
+   ],
+   "預期": {
+    "allowed": false,
+    "reason": "server_lacks_uidplus_or_gm_ext"
+   }
+  },
+  {
+   "名字": "未知模式 Fail-Closed 拒絕",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "unknown"
+   ],
+   "預期": {
+    "allowed": false,
+    "reason": "server_lacks_uidplus_or_gm_ext"
+   }
+  },
+  {
+   "名字": "空字串模式 Fail-Closed 拒絕",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": {
+    "allowed": false,
+    "reason": "server_lacks_uidplus_or_gm_ext"
+   }
+  }
+ ]
+}

@@ -1,0 +1,423 @@
+{
+ "函式": "translate_imap_search",
+ "題": [
+  {
+   "名字": "gmail_ext 空查詢回傳 ALL",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "   ",
+    "gmail_ext",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "all",
+    "tokens": [
+     "ALL"
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "standard_uidplus 空查詢回傳 ALL",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "all",
+    "tokens": [
+     "ALL"
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "gmail_ext 查詢 all 回傳 ALL",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "ALL",
+    "gmail_ext",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "all",
+    "tokens": [
+     "ALL"
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "standard_uidplus 查詢 in:inbox 回傳 ALL",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "  IN:INBOX ",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "all",
+    "tokens": [
+     "ALL"
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "gmail_ext 一般查詢回傳 X-GM-RAW",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "from:news@a.com has:attachment",
+    "gmail_ext",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "gm_raw",
+    "tokens": [
+     "X-GM-RAW",
+     "\"from:news@a.com has:attachment\""
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "gmail_ext 正確轉義反斜線與雙引號",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "subject:\"a\\b\"",
+    "gmail_ext",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "gm_raw",
+    "tokens": [
+     "X-GM-RAW",
+     "\"subject:\\\"a\\\\b\\\"\""
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "標準 IMAP from 查詢回傳 wire-quoted FROM",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "from:news@a.com",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "standard",
+    "tokens": [
+     "FROM",
+     "\"news@a.com\""
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "標準 IMAP 雙引號 subject 查詢回傳 wire-quoted SUBJECT",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "subject:\"Security alert\"",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "standard",
+    "tokens": [
+     "SUBJECT",
+     "\"Security alert\""
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "標準 IMAP subject 含反斜線正確 wire 轉義",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "subject:a\\b",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "standard",
+    "tokens": [
+     "SUBJECT",
+     "\"a\\\\b\""
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "標準 IMAP older_than:30d",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "older_than:30d",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "standard",
+    "tokens": [
+     "BEFORE",
+     "14-Nov-2026"
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "標準 IMAP older_than:2y",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "older_than:2y",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "standard",
+    "tokens": [
+     "BEFORE",
+     "14-Dec-2024"
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "標準 IMAP newer_than:7d",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "newer_than:7d",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "standard",
+    "tokens": [
+     "SINCE",
+     "07-Dec-2026"
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "標準 IMAP 多條件組合 AND 串接",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "from:news@a.com subject:\"Security alert\" older_than:30d newer_than:2y",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "standard",
+    "tokens": [
+     "FROM",
+     "\"news@a.com\"",
+     "SUBJECT",
+     "\"Security alert\"",
+     "BEFORE",
+     "14-Nov-2026",
+     "SINCE",
+     "14-Dec-2024"
+    ],
+    "error": ""
+   }
+  },
+  {
+   "名字": "標準 IMAP 未閉合雙引號 Fail-Closed",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "subject:\"Security alert",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": false,
+    "mode": "error",
+    "tokens": [],
+    "error": "unsupported_standard_imap_query:unclosed_quote"
+   }
+  },
+  {
+   "名字": "標準 IMAP 不支援 has:attachment 拒絕而非退回 ALL",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "has:attachment",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": false,
+    "mode": "error",
+    "tokens": [],
+    "error": "unsupported_standard_imap_query:has:attachment"
+   }
+  },
+  {
+   "名字": "標準 IMAP 不支援 OR 拒絕",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "from:a@b.com OR from:c@d.com",
+    "standard_basic",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": false,
+    "mode": "error",
+    "tokens": [],
+    "error": "unsupported_standard_imap_query:OR"
+   }
+  },
+  {
+   "名字": "標準 IMAP 不支援 label:foo 拒絕",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "label:foo",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": false,
+    "mode": "error",
+    "tokens": [],
+    "error": "unsupported_standard_imap_query:label:foo"
+   }
+  },
+  {
+   "名字": "標準 IMAP older_than:0d 拒絕",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "older_than:0d",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": false,
+    "mode": "error",
+    "tokens": [],
+    "error": "unsupported_standard_imap_query:older_than:0d"
+   }
+  },
+  {
+   "名字": "標準 IMAP bad today_iso 遇相對日期拒絕",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "older_than:30d",
+    "standard_uidplus",
+    "2026-99-99"
+   ],
+   "預期": {
+    "ok": false,
+    "mode": "error",
+    "tokens": [],
+    "error": "unsupported_standard_imap_query:older_than:30d"
+   }
+  },
+  {
+   "名字": "標準 IMAP older_than:3000y 日期下溢 Fail-Closed 拒絕",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "older_than:3000y",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": false,
+    "mode": "error",
+    "tokens": [],
+    "error": "unsupported_standard_imap_query:older_than:3000y"
+   }
+  },
+  {
+   "名字": "標準 IMAP newer_than:9999999999d 天數溢位 Fail-Closed 拒絕",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "newer_than:9999999999d",
+    "standard_uidplus",
+    "2026-12-14"
+   ],
+   "預期": {
+    "ok": false,
+    "mode": "error",
+    "tokens": [],
+    "error": "unsupported_standard_imap_query:newer_than:9999999999d"
+   }
+  },
+  {
+   "名字": "標準 IMAP 未使用相對日期時不受 bad today_iso 影響",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "from:a@b.com",
+    "standard_uidplus",
+    "bad-date"
+   ],
+   "預期": {
+    "ok": true,
+    "mode": "standard",
+    "tokens": [
+     "FROM",
+     "\"a@b.com\""
+    ],
+    "error": ""
+   }
+  }
+ ]
+}

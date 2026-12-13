@@ -1,0 +1,22 @@
+task = {
+    "def": 'def _translate_standard_terms(cleaned, today_iso)',
+    "gets": 'cleaned: str, today_iso: str',
+    "returns": 'dict（keys: ok, mode, tokens, error）',
+    "example": '_translate_standard_terms(\'from:news@a.com older_than:30d\', "2026-12-14") -> {"ok": True, "mode": "standard", "tokens": ["FROM", \'"news@a.com"\', "BEFORE", "14-Nov-2026"], "error": ""}；_translate_standard_terms(\'subject:"unclosed\', "2026-12-14") -> {"ok": False, "mode": "error", "tokens": [], "error": "unsupported_standard_imap_query:unclosed_quote"}',
+    "called_by": 'translate_imap_search',
+}
+
+must_do = [
+    {"what": '呼叫 `split_ok, terms = _split_query_terms(cleaned)`'},
+    {"what": '若 `not split_ok` 回傳 `{"ok": False, "mode": "error", "tokens": [], "error": "unsupported_standard_imap_query:unclosed_quote"}`'},
+    {"what": '`tokens = []`'},
+    {"what": '逐一走訪 `terms` 得 `term`：呼叫 `ok, part, err = _translate_one_term(term, today_iso)`，若 `not ok` 回傳 `{"ok": False, "mode": "error", "tokens": [], "error": err}`，否則 `tokens.extend(part)`'},
+    {"what": '迴圈結束回傳 `{"ok": True, "mode": "standard", "tokens": tokens, "error": ""}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import date, timedelta; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _split_query_terms(query); def _translate_one_term(term, today_iso)',
+}
+
+# job: write the Python function in task. Do each item in must_do.
