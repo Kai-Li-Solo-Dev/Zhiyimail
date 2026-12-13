@@ -1,0 +1,26 @@
+task = {
+    "def": 'def _parse_year_and_age(msg, now_utc_iso)',
+    "gets": 'msg: dict, now_utc_iso: str',
+    "returns": 'list [year: int, age_days: int]',
+    "example": '`({"internalDate":"1704067200000"}, "2024-01-02T00:00:00Z")` → `[2024, 1]`',
+    "called_by": '_normalize_flags',
+}
+
+must_do = [
+    {"what": 'now = datetime.fromisoformat(now_utc_iso.replace("Z","+00:00"))'},
+    {"what": 'dt = None'},
+    {"what": 'internal = msg.get("internalDate")'},
+    {"what": '若 internal 非空：try dt = datetime.fromtimestamp(int(internal)/1000, tz=timezone.utc)'},
+    {"what": 'except Exception: dt = None'},
+    {"what": '若 dt is None：iso = _parse_date_header(_get_headers(msg))'},
+    {"what": '若 iso 非 None：dt = datetime.fromisoformat(iso)'},
+    {"what": '若 dt is None 回傳 [now.year, 0]'},
+    {"what": '回傳 [dt.year, max(0, (now - dt).days)]。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _get_headers(msg); def _parse_date_header(headers)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

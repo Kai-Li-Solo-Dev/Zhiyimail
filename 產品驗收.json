@@ -1,5 +1,5 @@
 {
-  "案例": "zhiyimail v1.1 端對端實跑驗收（Rust core_verdict＋mail_triage（13正交分類）＋zhiyimail-core＋Python hygiene_rules（決策卡片＋雙用途寄件人護欄＋零Block重疊）＋mail_shell，37 筆邊界與真實Gmail案例＋流式切片封口＋SPAM獨立通道＋差量冪等回寫與WAL還原）",
+  "案例": "zhiyimail v1.2 端對端實跑驗收（Rust core_verdict＋mail_triage（13正交分類）＋zhiyimail-core＋Python hygiene_rules＋gmail_seam（HTML fallback／誠實截斷／sent_thread_ids／唯一權威 JSONL WAL 與全自訂標籤映射）＋mail_shell，含 16 筆 v1.1 核心邊界＋4 筆 v1.2 Gmail 接縫與 429 中斷還原案例）",
   "方式": "實跑",
   "預期": {
     "m001_promo_pass": true,
@@ -17,7 +17,11 @@
     "v11_dual_purpose_sender_guard": true,
     "v11_zero_block_overlap_human_merge": true,
     "partial_slice_blocks_domain_filters": true,
-    "delta_rollback_preserves_user_labels": true
+    "delta_rollback_preserves_user_labels": true,
+    "v12_html_only_invoice_block": true,
+    "v12_over_64kb_honest_truncated_undecided": true,
+    "v12_inbox_replied_thread_block": true,
+    "v12_true_wal_429_rollback_with_spam_label": true
   },
   "交付": {
     "m001_promo_pass": true,
@@ -35,6 +39,10 @@
     "v11_dual_purpose_sender_guard": true,
     "v11_zero_block_overlap_human_merge": true,
     "partial_slice_blocks_domain_filters": true,
-    "delta_rollback_preserves_user_labels": true
+    "delta_rollback_preserves_user_labels": true,
+    "v12_html_only_invoice_block": true,
+    "v12_over_64kb_honest_truncated_undecided": true,
+    "v12_inbox_replied_thread_block": true,
+    "v12_true_wal_429_rollback_with_spam_label": true
   }
 }

@@ -1,0 +1,21 @@
+task = {
+    "def": 'def extract_body_and_attachments(payload)',
+    "gets": 'payload: dict',
+    "returns": 'list [body_text: str, attachment_exts: list[str], body_extraction_failed: bool]',
+    "example": '`{"mimeType":"text/plain","body":{"data":"SGVsbG8"}}` → `["Hello", [], False]`',
+    "called_by": '_is_safe_unsub_target',
+}
+
+must_do = [
+    {"what": '呼叫 _collect_parts_data(_flatten_parts(payload)) 得 exts, plain, htmls, failed'},
+    {"what": '用 list(filter(None, plain)) 與 list(filter(None, htmls)) 過濾非空字串'},
+    {"what": r'body = "\n".join(plain) if plain else "\n".join(map(html_to_plain_text, htmls))'},
+    {"what": '回傳 [body, exts, failed]。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def html_to_plain_text(html_text); def _flatten_parts(payload); def _collect_parts_data(parts)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

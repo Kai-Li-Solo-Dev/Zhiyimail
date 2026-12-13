@@ -1,0 +1,136 @@
+{
+ "函式": "_get_headers",
+ "題": [
+  {
+   "名字": "空訊息回傳空字典",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {}
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "無 payload 回傳空字典",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "id": "m1"
+    }
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "標頭名稱轉小寫",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "payload": {
+      "headers": [
+       {
+        "name": "From",
+        "value": "a@b"
+       }
+      ]
+     }
+    }
+   ],
+   "預期": {
+    "from": "a@b"
+   }
+  },
+  {
+   "名字": "多個標頭皆轉小寫",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "payload": {
+      "headers": [
+       {
+        "name": "Subject",
+        "value": "Hi"
+       },
+       {
+        "name": "List-Unsubscribe",
+        "value": "<https://x.com/u>"
+       }
+      ]
+     }
+    }
+   ],
+   "預期": {
+    "subject": "Hi",
+    "list-unsubscribe": "<https://x.com/u>"
+   }
+  },
+  {
+   "名字": "缺少 name 與 value 使用空字串預設",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "payload": {
+      "headers": [
+       {
+        "name": "From",
+        "value": "a@b"
+       },
+       {}
+      ]
+     }
+    }
+   ],
+   "預期": {
+    "from": "a@b",
+    "": ""
+   }
+  },
+  {
+   "名字": "重複標頭名稱後者覆蓋",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "payload": {
+      "headers": [
+       {
+        "name": "From",
+        "value": "a@b"
+       },
+       {
+        "name": "from",
+        "value": "c@d"
+       }
+      ]
+     }
+    }
+   ],
+   "預期": {
+    "from": "c@d"
+   }
+  },
+  {
+   "名字": "headers 為 None 回傳空字典",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "payload": {
+      "headers": null
+     }
+    }
+   ],
+   "預期": {}
+  }
+ ]
+}

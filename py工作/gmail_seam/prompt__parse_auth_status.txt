@@ -1,0 +1,21 @@
+task = {
+    "def": 'def _parse_auth_status(auth_results)',
+    "gets": 'auth_results: str',
+    "returns": 'str',
+    "example": '`"spf=fail dkim=pass"` → `"fail"`',
+    "called_by": '_parse_date_header',
+}
+
+must_do = [
+    {"what": '若 auth_results 為空回傳 "unknown"'},
+    {"what": 'lower = auth_results.lower()'},
+    {"what": '若 "spf=fail" in lower 或 "dkim=fail" in lower 或 "dmarc=fail" in lower 回傳 "fail"'},
+    {"what": '若 "=pass" in lower 回傳 "pass"'},
+    {"what": '否則回傳 "unknown"。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

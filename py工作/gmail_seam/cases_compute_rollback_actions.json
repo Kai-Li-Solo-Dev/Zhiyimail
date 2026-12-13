@@ -1,0 +1,317 @@
+{
+ "函式": "compute_rollback_actions",
+ "題": [
+  {
+   "名字": "空清單回傳空清單",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "僅空白行全部忽略",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "",
+     "   ",
+     "\n",
+     "\t"
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "單筆 APPLIED 逆轉差量",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[\"B\"],\"status\":\"APPLIED\"}"
+    ]
+   ],
+   "預期": [
+    {
+     "message_id": "m1",
+     "add_labels": [
+      "B"
+     ],
+     "remove_labels": [
+      "A"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "單筆 PENDING 視為待還原",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"PENDING\"}"
+    ]
+   ],
+   "預期": [
+    {
+     "message_id": "m1",
+     "add_labels": [],
+     "remove_labels": [
+      "A"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "單筆 FAILED 不需還原",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"FAILED\"}"
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "單筆 ROLLED_BACK 不需還原",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"ROLLED_BACK\"}"
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "同訊息 FAILED 後 APPLIED 以最新 APPLIED 還原",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"FAILED\"}",
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[\"B\"],\"status\":\"APPLIED\"}"
+    ]
+   ],
+   "預期": [
+    {
+     "message_id": "m1",
+     "add_labels": [
+      "B"
+     ],
+     "remove_labels": [
+      "A"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "同訊息 APPLIED 後 FAILED 以最新 FAILED 不還原",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"APPLIED\"}",
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"FAILED\"}"
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "同訊息 APPLIED 後 ROLLED_BACK 不還原",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"APPLIED\"}",
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"ROLLED_BACK\"}"
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "同訊息 PENDING 後 FAILED 不還原",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"PENDING\"}",
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"FAILED\"}"
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "同訊息 PENDING 後 APPLIED 僅還原一次",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"PENDING\"}",
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[\"B\"],\"status\":\"APPLIED\"}"
+    ]
+   ],
+   "預期": [
+    {
+     "message_id": "m1",
+     "add_labels": [
+      "B"
+     ],
+     "remove_labels": [
+      "A"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "同訊息三筆 APPLIED FAILED APPLIED 以最新 APPLIED 還原",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"APPLIED\"}",
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"FAILED\"}",
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[\"B\"],\"status\":\"APPLIED\"}"
+    ]
+   ],
+   "預期": [
+    {
+     "message_id": "m1",
+     "add_labels": [
+      "B"
+     ],
+     "remove_labels": [
+      "A"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "多訊息依 WAL 逆序輸出",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"APPLIED\"}",
+     "{\"message_id\":\"m2\",\"added\":[\"C\"],\"removed\":[\"D\"],\"status\":\"APPLIED\"}"
+    ]
+   ],
+   "預期": [
+    {
+     "message_id": "m2",
+     "add_labels": [
+      "D"
+     ],
+     "remove_labels": [
+      "C"
+     ]
+    },
+    {
+     "message_id": "m1",
+     "add_labels": [],
+     "remove_labels": [
+      "A"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "三訊息逆序且含 FAILED 過濾",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"APPLIED\"}",
+     "{\"message_id\":\"m2\",\"added\":[\"B\"],\"removed\":[],\"status\":\"FAILED\"}",
+     "{\"message_id\":\"m3\",\"added\":[\"C\"],\"removed\":[\"D\"],\"status\":\"PENDING\"}"
+    ]
+   ],
+   "預期": [
+    {
+     "message_id": "m3",
+     "add_labels": [
+      "D"
+     ],
+     "remove_labels": [
+      "C"
+     ]
+    },
+    {
+     "message_id": "m1",
+     "add_labels": [],
+     "remove_labels": [
+      "A"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "缺少 added 與 removed 欄位回退空清單",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "{\"message_id\":\"m1\",\"status\":\"APPLIED\"}"
+    ]
+   ],
+   "預期": [
+    {
+     "message_id": "m1",
+     "add_labels": [],
+     "remove_labels": []
+    }
+   ]
+  },
+  {
+   "名字": "空白行穿插不影響解析與逆序",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "",
+     "{\"message_id\":\"m1\",\"added\":[\"A\"],\"removed\":[],\"status\":\"APPLIED\"}",
+     "   ",
+     "{\"message_id\":\"m2\",\"added\":[\"B\"],\"removed\":[\"C\"],\"status\":\"APPLIED\"}",
+     "\n"
+    ]
+   ],
+   "預期": [
+    {
+     "message_id": "m2",
+     "add_labels": [
+      "C"
+     ],
+     "remove_labels": [
+      "B"
+     ]
+    },
+    {
+     "message_id": "m1",
+     "add_labels": [],
+     "remove_labels": [
+      "A"
+     ]
+    }
+   ]
+  }
+ ]
+}

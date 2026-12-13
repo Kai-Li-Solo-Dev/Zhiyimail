@@ -1,0 +1,19 @@
+task = {
+    "def": 'def _flatten_parts(payload)',
+    "gets": 'payload: dict',
+    "returns": 'list[dict]',
+    "example": '`{"mimeType":"text/plain"}` → `[{"mimeType":"text/plain"}]`',
+    "called_by": '_collect_parts_data',
+}
+
+must_do = [
+    {"what": 'result = [payload]'},
+    {"what": '對 payload.get("parts") or [] 中每個 part 遞迴呼叫 _flatten_parts(part) 並 extend 到 result'},
+    {"what": '回傳 result。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

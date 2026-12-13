@@ -1,0 +1,22 @@
+task = {
+    "def": 'def pick_unsubscribe_url(list_unsubscribe_raw)',
+    "gets": 'list_unsubscribe_raw: str',
+    "returns": 'str',
+    "example": '`"<http://a>, <https://b.com/x>"` → `"https://b.com/x"`',
+    "called_by": '_get_headers',
+}
+
+must_do = [
+    {"what": '若 raw 為空回傳 ""'},
+    {"what": "用 re.findall(r'<([^>]*)>', raw) 取 candidates"},
+    {"what": '若 candidates 非空：依序對每個 c 呼叫 _is_safe_unsub_target(c)，第一個 True 則回傳 c'},
+    {"what": '若無安全候選回傳 candidates[0]'},
+    {"what": '若無角括號回傳 raw.strip()。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _is_safe_unsub_target(s)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

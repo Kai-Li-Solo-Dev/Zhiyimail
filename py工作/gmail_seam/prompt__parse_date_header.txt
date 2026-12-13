@@ -1,0 +1,22 @@
+task = {
+    "def": 'def _parse_date_header(headers)',
+    "gets": 'headers: dict',
+    "returns": 'str | None',
+    "example": '`{"date":"Mon, 01 Jan 2024 00:00:00 +0000"}` → `"2024-01-01T00:00:00+00:00"`',
+    "called_by": '_parse_year_and_age',
+}
+
+must_do = [
+    {"what": 'date_hdr = headers.get("date","")'},
+    {"what": '若空回傳 None'},
+    {"what": 'try dt = email.utils.parsedate_to_datetime(date_hdr)'},
+    {"what": 'except Exception 回傳 None'},
+    {"what": '若 dt.tzinfo is None 則 dt = dt.replace(tzinfo=timezone.utc)'},
+    {"what": '回傳 dt.isoformat()。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,22 @@
+task = {
+    "def": 'def _collect_parts_data(parts)',
+    "gets": 'parts: list[dict]',
+    "returns": 'list [exts: list[str], plain: list[str], htmls: list[str], failed: bool]',
+    "example": '`[{"filename":"a.PDF","mimeType":"text/plain","body":{"data":"SGVsbG8"}}]` → `[[".pdf"], ["Hello"], [], False]`',
+    "called_by": 'extract_body_and_attachments',
+}
+
+must_do = [
+    {"what": '初始化 exts=set()、buckets={"text/plain": [], "text/html": []}、failed=False'},
+    {"what": '對 parts 中每個 part：取 fn = str(part.get("filename", ""))，若 "." in fn 則 exts.add("." + fn.rsplit(".", 1)[1].lower())'},
+    {"what": '取 bucket = buckets.get(part.get("mimeType", ""))、body = part.get("body") or {}、data = body.get("data", "")'},
+    {"what": '若 all([bucket is not None, bool(data)]) 則在 try 內 bucket.append(_decode_b64url(data))，except Exception 設 failed=True'},
+    {"what": '回傳 [sorted(exts), buckets["text/plain"], buckets["text/html"], failed]。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _decode_b64url(data)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

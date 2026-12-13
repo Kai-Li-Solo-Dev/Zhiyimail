@@ -1,0 +1,23 @@
+task = {
+    "def": 'def compute_rollback_actions(wal_lines)',
+    "gets": 'wal_lines: list[str]',
+    "returns": 'list[dict]',
+    "example": '`[\'{"message_id":"m","added":["A"],"removed":[],"status":"APPLIED"}\']` → `[{"message_id":"m","add_labels":[],"remove_labels":["A"]}]`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'records = list(map(json.loads, filter(str.strip, wal_lines)))'},
+    {"what": 'seen, actions = set(), []'},
+    {"what": '對 reversed(records) 中每個 rec：mid = rec.get("message_id")'},
+    {"what": '若 mid in seen 則 continue'},
+    {"what": 'seen.add(mid)'},
+    {"what": '若 rec.get("status") in ("APPLIED", "PENDING") 則 actions.append({"message_id": mid, "add_labels": list(rec.get("removed") or []), "remove_labels": list(rec.get("added") or [])})'},
+    {"what": '回傳 actions。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

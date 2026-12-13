@@ -1,0 +1,7 @@
+{
+  "unit": "gmail_seam",
+  "file": "gmail_seam.py",
+  "sha256": "7d4f161c1c287492ec3dfa977d4e313a68150f5658f7cd044f3cd687a310cbb5",
+  "audit_verdict": "PASS",
+  "built_at": "2026-12-13 19:02:13"
+}

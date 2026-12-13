@@ -1,0 +1,95 @@
+{
+ "函式": "_parse_auth_status",
+ "題": [
+  {
+   "名字": "空字串回傳 unknown",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": "unknown"
+  },
+  {
+   "名字": "spf fail 優先於 dkim pass 判 fail",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "spf=fail dkim=pass"
+   ],
+   "預期": "fail"
+  },
+  {
+   "名字": "dkim fail 判 fail",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "dkim=fail"
+   ],
+   "預期": "fail"
+  },
+  {
+   "名字": "dmarc fail 判 fail",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "dmarc=fail"
+   ],
+   "預期": "fail"
+  },
+  {
+   "名字": "全部 pass 判 pass",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "spf=pass dkim=pass"
+   ],
+   "預期": "pass"
+  },
+  {
+   "名字": "任一 =pass 判 pass",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "foo=pass"
+   ],
+   "預期": "pass"
+  },
+  {
+   "名字": "大寫 FAIL 仍判 fail",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "SPF=FAIL"
+   ],
+   "預期": "fail"
+  },
+  {
+   "名字": "無 fail 無 pass 判 unknown",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "spf=neutral"
+   ],
+   "預期": "unknown"
+  },
+  {
+   "名字": "無關字串判 unknown",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "nothing here"
+   ],
+   "預期": "unknown"
+  }
+ ]
+}

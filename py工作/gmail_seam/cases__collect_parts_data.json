@@ -1,0 +1,122 @@
+{
+ "函式": "_collect_parts_data",
+ "題": [
+  {
+   "名字": "單一文字 part 與副檔名正規化",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "filename": "a.PDF",
+      "mimeType": "text/plain",
+      "body": {
+       "data": "SGVsbG8"
+      }
+     }
+    ]
+   ],
+   "預期": [
+    [
+     ".pdf"
+    ],
+    [
+     "Hello"
+    ],
+    [],
+    false
+   ]
+  },
+  {
+   "名字": "多副檔名去重排序、HTML 收集與解碼失敗標記",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "filename": "a.PDF",
+      "mimeType": "text/plain",
+      "body": {
+       "data": "!!!!"
+      }
+     },
+     {
+      "filename": "b.TXT",
+      "mimeType": "text/html",
+      "body": {
+       "data": "SGVsbG8"
+      }
+     },
+     {
+      "filename": "noext",
+      "mimeType": "text/plain",
+      "body": {}
+     }
+    ]
+   ],
+   "預期": [
+    [
+     ".pdf",
+     ".txt"
+    ],
+    [],
+    [
+     "Hello"
+    ],
+    true
+   ]
+  },
+  {
+   "名字": "空 parts 清單",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    []
+   ],
+   "預期": [
+    [],
+    [],
+    [],
+    false
+   ]
+  },
+  {
+   "名字": "重複副檔名去重與多個 plain 內容",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "filename": "x.PDF",
+      "mimeType": "text/plain",
+      "body": {
+       "data": "SGVsbG8"
+      }
+     },
+     {
+      "filename": "y.pdf",
+      "mimeType": "text/plain",
+      "body": {
+       "data": "V29ybGQ"
+      }
+     }
+    ]
+   ],
+   "預期": [
+    [
+     ".pdf"
+    ],
+    [
+     "Hello",
+     "World"
+    ],
+    [],
+    false
+   ]
+  }
+ ]
+}

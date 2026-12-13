@@ -1,0 +1,24 @@
+task = {
+    "def": 'def _decode_b64url(data)',
+    "gets": 'data: str',
+    "returns": 'str',
+    "example": '`"SGVsbG8"` → `"Hello"`',
+    "called_by": '_flatten_parts',
+}
+
+must_do = [
+    {"what": '計算 padding = (-len(data)) % 4'},
+    {"what": 'padded = (data + "=" * padding).replace("-", "+").replace("_", "/")'},
+    {"what": '在 try 內用 base64.b64decode(padded, validate=True) 嚴格解碼並以 .decode("utf-8", errors="replace") 轉字串回傳'},
+    {"what": 'except Exception as exc 則 raise ValueError(str(exc)) from exc。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   _flatten_parts(payload): gets payload: dict; returns list[dict]
+#     e.g. `{"mimeType":"text/plain"}` → `[{"mimeType":"text/plain"}]`
+
+# job: write the Python function in task. Do each item in must_do.

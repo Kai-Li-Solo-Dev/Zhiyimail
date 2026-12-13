@@ -1,9 +1,11 @@
-# zhiyimail v1.1（Fail-Closed 收件匣清理與決策卡片引擎）
+# zhiyimail v1.2（Fail-Closed 收件匣清理與決策卡片引擎）
 
-`zhiyimail` 是一套專為大型 Gmail 收件匣（10,000～200,000+ 封信）設計的 **Fail-Closed（寧可漏清、絕不誤殺）** 清理引擎：
+`zhiyimail` 是一套專為大型 Gmail 收件匣（10,000～200,000+ 封信）設計的 **Fail-Closed（寧可漏清、絕不誤殺）** 清理引擎（Apache-2.0 授權）：
 - **Rust 核心（`zhiyimail-core`）**：零外部套件（純 `std`），負責 4 道安全防線（政府網域、銀行／發票／驗證碼硬保護、13 類正交語意分流與跨切片對帳）。
-- **Python 衛生與外殼層（`hygiene_rules` + `mail_shell`）**：把 `Undecided` 信件整理成三層人機協作決策卡片（`CARD-01`...），攔截共用寄件前綴（`notice@`、`service@` 等），並以 SHA-256 計畫雜湊與 WAL 還原日誌保護每一步操作。
-- **本機 Gmail API 轉接器（`adapters/gmail_local_adapter.py`）**：預設只用 `gmail.readonly` 唯讀權限掃描；實際套用時只做「加 `Zhiyi-ToDelete` 標籤＋移出 `INBOX`」，**永遠不直接永久刪除信件**。
+- **Python 衛生、接縫與外殼層（`hygiene_rules` + `gmail_seam` + `mail_shell`）**：
+  - `hygiene_rules`：把 `Undecided` 信件整理成三層人機協作決策卡片（`CARD-01`...），攔截共用寄件前綴（`notice@`、`service@` 等），並以 SHA-256 計畫雜湊保護清理計畫。
+  - `gmail_seam`（v1.2 新增受管單元）：負責純 HTML 可見文字回退、禁止上游靜默截斷、`sent_thread_ids` 跨討論串回覆錨點、動態全自訂標籤收集（涵蓋 `Zhiyi-ToDelete` 與 `Zhiyi-SpamTrash`），以及全產品唯一權威的逐筆 JSONL Write-Ahead Log 還原狀態機。
+- **本機 Gmail API 轉接器（`adapters/gmail_local_adapter.py`）**：預設只用 `gmail.readonly` 唯讀權限掃描；實際套用時只做差量貼標籤與逐筆 `fsync` JSONL WAL，**永遠不直接永久刪除信件**。
 
 ## 1. 本機環境準備（Windows / macOS / Linux，適用 Antigravity）
 
@@ -17,7 +19,7 @@
 # 1. 編譯 Rust 核心（產生 target/release/zhiyimail-core）
 cargo build --release
 
-# 2. 跑一次端對端驗收確認環境正常（應看到 16/16 PASS）
+# 2. 跑一次端對端驗收確認環境正常（應看到 20/20 PASS）
 python3 -m unittest discover -s tests
 
 # 3. 安裝 Gmail API 相依套件
@@ -67,14 +69,14 @@ python3 adapters/gmail_local_adapter.py plan \
 # 預演（不碰 Gmail）
 python3 adapters/gmail_local_adapter.py apply --plan out/cleanup_plan.json --dry-run
 
-# 正式套用（只會加上 Zhiyi-ToDelete 標籤並移出 INBOX，同時寫入 cleanup_plan.wal.json）
+# 正式套用（只會差量貼標籤並移出 INBOX，同時逐筆 fsync 寫入 cleanup_plan.wal.jsonl）
 python3 adapters/gmail_local_adapter.py apply --plan out/cleanup_plan.json
 ```
 
-### 步驟 D：如果後悔了，一鍵 WAL 還原
+### 步驟 D：如果後悔了（或中途撞 429 中斷），一鍵 WAL 還原
 
 ```bash
-python3 adapters/gmail_local_adapter.py rollback --wal out/cleanup_plan.wal.json
+python3 adapters/gmail_local_adapter.py rollback --wal out/cleanup_plan.wal.jsonl
 ```
 
 確認 `Zhiyi-ToDelete` 裡的信都沒問題後，再到 Gmail 網頁版搜尋 `label:Zhiyi-ToDelete` 自行決定封存或清空即可。

@@ -1,0 +1,12 @@
+import re
+import html
+import base64
+import json
+import email.utils
+from datetime import datetime, timezone
+
+SYSTEM_LABELS = {
+    "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",
+    "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",
+    "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",
+}

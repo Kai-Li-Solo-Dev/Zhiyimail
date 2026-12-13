@@ -1,0 +1,24 @@
+task = {
+    "def": 'def collect_custom_label_names(operations)',
+    "gets": 'operations: list[dict]',
+    "returns": 'list[str]',
+    "example": '`[{"add_labels":["Zhiyi-ToDelete","INBOX"]}]` → `["Zhiyi-ToDelete"]`',
+    "called_by": 'make_wal_record',
+}
+
+must_do = [
+    {"what": 'names = set()'},
+    {"what": '對 operations 中每個 op：labels = (op.get("add_labels") or []) + (op.get("remove_labels") or [])'},
+    {"what": 'names.update(set(labels) - SYSTEM_LABELS)'},
+    {"what": '回傳 sorted(names)。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   make_wal_record(plan_hash, message_id, added, removed, status, error): gets plan_hash: str, message_id: str, added: list[str], removed: list[str], status: str, error: str = ""; returns dict
+#     e.g. `("h","m",["A"],[],"APPLIED")` → `{"plan_hash":"h","message_id":"m","added":["A"],"removed":[],"status":"APPLIED"}`
+
+# job: write the Python function in task. Do each item in must_do.

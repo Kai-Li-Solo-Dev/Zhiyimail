@@ -1,0 +1,129 @@
+{
+ "函式": "make_wal_record",
+ "題": [
+  {
+   "名字": "設計範例 APPLIED",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "h",
+    "m",
+    [
+     "A"
+    ],
+    [],
+    "APPLIED",
+    ""
+   ],
+   "預期": {
+    "plan_hash": "h",
+    "message_id": "m",
+    "added": [
+     "A"
+    ],
+    "removed": [],
+    "status": "APPLIED"
+   }
+  },
+  {
+   "名字": "FAILED 附帶 error",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "h",
+    "m",
+    [
+     "A"
+    ],
+    [
+     "B"
+    ],
+    "FAILED",
+    "boom"
+   ],
+   "預期": {
+    "plan_hash": "h",
+    "message_id": "m",
+    "added": [
+     "A"
+    ],
+    "removed": [
+     "B"
+    ],
+    "status": "FAILED",
+    "error": "boom"
+   }
+  },
+  {
+   "名字": "PENDING 無 error 不附鍵",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "h",
+    "m",
+    [],
+    [
+     "B"
+    ],
+    "PENDING",
+    ""
+   ],
+   "預期": {
+    "plan_hash": "h",
+    "message_id": "m",
+    "added": [],
+    "removed": [
+     "B"
+    ],
+    "status": "PENDING"
+   }
+  },
+  {
+   "名字": "ROLLED_BACK 合法狀態",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "h",
+    "m",
+    [
+     "A"
+    ],
+    [],
+    "ROLLED_BACK",
+    ""
+   ],
+   "預期": {
+    "plan_hash": "h",
+    "message_id": "m",
+    "added": [
+     "A"
+    ],
+    "removed": [],
+    "status": "ROLLED_BACK"
+   }
+  },
+  {
+   "名字": "非法狀態拋 ValueError",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "h",
+    "m",
+    [],
+    [
+     "B"
+    ],
+    "INVALID",
+    ""
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  }
+ ]
+}

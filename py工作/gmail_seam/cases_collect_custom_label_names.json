@@ -1,0 +1,112 @@
+{
+ "函式": "collect_custom_label_names",
+ "題": [
+  {
+   "名字": "設計範例過濾系統標籤",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    [
+     {
+      "add_labels": [
+       "Zhiyi-ToDelete",
+       "INBOX"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "Zhiyi-ToDelete"
+   ]
+  },
+  {
+   "名字": "多操作 add/remove 去重排序",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    [
+     {
+      "add_labels": [
+       "Zhiyi-SpamTrash",
+       "STARRED"
+      ],
+      "remove_labels": [
+       "Zhiyi-ToDelete",
+       "INBOX"
+      ]
+     },
+     {
+      "add_labels": [
+       "Zhiyi-ToDelete"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "Zhiyi-SpamTrash",
+    "Zhiyi-ToDelete"
+   ]
+  },
+  {
+   "名字": "空操作清單",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "全為系統標籤",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    [
+     {
+      "add_labels": [
+       "INBOX",
+       "SPAM",
+       "TRASH",
+       "UNREAD",
+       "STARRED",
+       "IMPORTANT",
+       "SENT",
+       "DRAFT",
+       "CATEGORY_PERSONAL",
+       "CATEGORY_SOCIAL",
+       "CATEGORY_PROMOTIONS",
+       "CATEGORY_UPDATES",
+       "CATEGORY_FORUMS"
+      ]
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "缺鍵與 None 值",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    [
+     {
+      "add_labels": null
+     },
+     {
+      "remove_labels": [
+       "Custom"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "Custom"
+   ]
+  }
+ ]
+}

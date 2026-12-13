@@ -1,0 +1,463 @@
+{
+ "函式": "normalize_gmail_message",
+ "題": [
+  {
+   "名字": "設計範例完整輸出",
+   "reqs": [
+    4,
+    2,
+    3
+   ],
+   "參數": [
+    {
+     "id": "m1",
+     "threadId": "t1",
+     "labelIds": [
+      "INBOX"
+     ],
+     "internalDate": "1704067200000",
+     "snippet": "snip",
+     "payload": {
+      "mimeType": "text/plain",
+      "headers": [
+       {
+        "name": "From",
+        "value": "a@b.com"
+       },
+       {
+        "name": "Subject",
+        "value": "Hi"
+       },
+       {
+        "name": "List-Unsubscribe",
+        "value": "<https://x.com/u>"
+       },
+       {
+        "name": "Authentication-Results",
+        "value": "spf=pass"
+       }
+      ],
+      "body": {
+       "data": "SGVsbG8"
+      }
+     }
+    },
+    "2024-01-02T00:00:00Z",
+    []
+   ],
+   "預期": {
+    "message_id": "m1",
+    "thread_id": "t1",
+    "from_raw": "a@b.com",
+    "subject": "Hi",
+    "body_raw": "Hello",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "age_days": 1,
+    "parse_error": false,
+    "body_extraction_failed": false,
+    "year": 2024,
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": true,
+    "is_bulk_auto": true,
+    "auth_status": "pass",
+    "unsubscribe_url": "https://x.com/u"
+   }
+  },
+  {
+   "名字": "解碼失敗不靜默回退 snippet",
+   "reqs": [
+    4,
+    2
+   ],
+   "參數": [
+    {
+     "id": "m2",
+     "threadId": "t2",
+     "labelIds": [],
+     "internalDate": "1704067200000",
+     "snippet": "snip",
+     "payload": {
+      "mimeType": "text/plain",
+      "headers": [],
+      "body": {
+       "data": "!!!"
+      }
+     }
+    },
+    "2024-01-02T00:00:00Z",
+    []
+   ],
+   "預期": {
+    "message_id": "m2",
+    "thread_id": "t2",
+    "from_raw": "",
+    "subject": "",
+    "body_raw": "",
+    "labels": [],
+    "attachment_exts": [],
+    "age_days": 1,
+    "parse_error": false,
+    "body_extraction_failed": true,
+    "year": 2024,
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "sent_thread_ids 觸發 user_replied",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "id": "m3",
+     "threadId": "t3",
+     "labelIds": [
+      "INBOX"
+     ],
+     "internalDate": "1704067200000",
+     "snippet": "",
+     "payload": {
+      "mimeType": "text/plain",
+      "headers": [],
+      "body": {
+       "data": "SGVsbG8"
+      }
+     }
+    },
+    "2024-01-02T00:00:00Z",
+    [
+     "t3"
+    ]
+   ],
+   "預期": {
+    "message_id": "m3",
+    "thread_id": "t3",
+    "from_raw": "",
+    "subject": "",
+    "body_raw": "Hello",
+    "labels": [
+     "INBOX"
+    ],
+    "attachment_exts": [],
+    "age_days": 1,
+    "parse_error": false,
+    "body_extraction_failed": false,
+    "year": 2024,
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": true,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "auth fail 與 precedence bulk 與 SPAM/STARRED",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "id": "m4",
+     "threadId": "t4",
+     "labelIds": [
+      "SPAM",
+      "STARRED"
+     ],
+     "internalDate": "1704067200000",
+     "snippet": "",
+     "payload": {
+      "mimeType": "text/plain",
+      "headers": [
+       {
+        "name": "Authentication-Results",
+        "value": "spf=fail dkim=pass"
+       },
+       {
+        "name": "Precedence",
+        "value": "bulk"
+       }
+      ],
+      "body": {
+       "data": "SGVsbG8"
+      }
+     }
+    },
+    "2024-01-02T00:00:00Z",
+    []
+   ],
+   "預期": {
+    "message_id": "m4",
+    "thread_id": "t4",
+    "from_raw": "",
+    "subject": "",
+    "body_raw": "Hello",
+    "labels": [
+     "SPAM",
+     "STARRED"
+    ],
+    "attachment_exts": [],
+    "age_days": 1,
+    "parse_error": false,
+    "body_extraction_failed": false,
+    "year": 2024,
+    "in_spam": true,
+    "is_starred": true,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": true,
+    "auth_status": "fail",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "空內文回退 snippet",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "id": "m5",
+     "threadId": "t5",
+     "labelIds": [],
+     "internalDate": "1704067200000",
+     "snippet": "snip",
+     "payload": {
+      "mimeType": "text/plain",
+      "headers": [],
+      "body": {}
+     }
+    },
+    "2024-01-02T00:00:00Z",
+    []
+   ],
+   "預期": {
+    "message_id": "m5",
+    "thread_id": "t5",
+    "from_raw": "",
+    "subject": "",
+    "body_raw": "snip",
+    "labels": [],
+    "attachment_exts": [],
+    "age_days": 1,
+    "parse_error": false,
+    "body_extraction_failed": false,
+    "year": 2024,
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "HTML 回退轉純文字",
+   "reqs": [
+    4,
+    1
+   ],
+   "參數": [
+    {
+     "id": "m6",
+     "threadId": "t6",
+     "labelIds": [],
+     "internalDate": "1704067200000",
+     "snippet": "",
+     "payload": {
+      "mimeType": "text/html",
+      "headers": [],
+      "body": {
+       "data": "PHA+SGk8L3A+"
+      }
+     }
+    },
+    "2024-01-02T00:00:00Z",
+    []
+   ],
+   "預期": {
+    "message_id": "m6",
+    "thread_id": "t6",
+    "from_raw": "",
+    "subject": "",
+    "body_raw": "\nHi\n",
+    "labels": [],
+    "attachment_exts": [],
+    "age_days": 1,
+    "parse_error": false,
+    "body_extraction_failed": false,
+    "year": 2024,
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "無 internalDate 改用 Date 標頭",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "id": "m7",
+     "threadId": "t7",
+     "labelIds": [],
+     "snippet": "",
+     "payload": {
+      "mimeType": "text/plain",
+      "headers": [
+       {
+        "name": "Date",
+        "value": "Mon, 01 Jan 2024 00:00:00 +0000"
+       }
+      ],
+      "body": {
+       "data": "SGVsbG8"
+      }
+     }
+    },
+    "2024-01-02T00:00:00Z",
+    []
+   ],
+   "預期": {
+    "message_id": "m7",
+    "thread_id": "t7",
+    "from_raw": "",
+    "subject": "",
+    "body_raw": "Hello",
+    "labels": [],
+    "attachment_exts": [],
+    "age_days": 1,
+    "parse_error": false,
+    "body_extraction_failed": false,
+    "year": 2024,
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "日期解析失敗回退 now.year 與 0",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "id": "m8",
+     "threadId": "t8",
+     "labelIds": [],
+     "snippet": "",
+     "payload": {
+      "mimeType": "text/plain",
+      "headers": [],
+      "body": {
+       "data": "SGVsbG8"
+      }
+     }
+    },
+    "2025-06-01T00:00:00Z",
+    []
+   ],
+   "預期": {
+    "message_id": "m8",
+    "thread_id": "t8",
+    "from_raw": "",
+    "subject": "",
+    "body_raw": "Hello",
+    "labels": [],
+    "attachment_exts": [],
+    "age_days": 0,
+    "parse_error": false,
+    "body_extraction_failed": false,
+    "year": 2025,
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "巢狀 parts 收集附件副檔名",
+   "reqs": [
+    4,
+    2
+   ],
+   "參數": [
+    {
+     "id": "m9",
+     "threadId": "t9",
+     "labelIds": [],
+     "internalDate": "1704067200000",
+     "snippet": "",
+     "payload": {
+      "mimeType": "multipart/mixed",
+      "headers": [],
+      "parts": [
+       {
+        "filename": "a.PDF",
+        "mimeType": "application/pdf",
+        "body": {}
+       },
+       {
+        "filename": "b.txt",
+        "mimeType": "text/plain",
+        "body": {
+         "data": "SGVsbG8"
+        }
+       }
+      ]
+     }
+    },
+    "2024-01-02T00:00:00Z",
+    []
+   ],
+   "預期": {
+    "message_id": "m9",
+    "thread_id": "t9",
+    "from_raw": "",
+    "subject": "",
+    "body_raw": "Hello",
+    "labels": [],
+    "attachment_exts": [
+     ".pdf",
+     ".txt"
+    ],
+    "age_days": 1,
+    "parse_error": false,
+    "body_extraction_failed": false,
+    "year": 2024,
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  }
+ ]
+}

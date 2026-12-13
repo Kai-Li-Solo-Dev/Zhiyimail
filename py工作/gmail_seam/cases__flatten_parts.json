@@ -1,0 +1,145 @@
+{
+ "函式": "_flatten_parts",
+ "題": [
+  {
+   "名字": "單一part無巢狀",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "mimeType": "text/plain"
+    }
+   ],
+   "預期": [
+    {
+     "mimeType": "text/plain"
+    }
+   ]
+  },
+  {
+   "名字": "兩層parts展開",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "mimeType": "multipart/mixed",
+     "parts": [
+      {
+       "mimeType": "text/plain"
+      },
+      {
+       "mimeType": "text/html"
+      }
+     ]
+    }
+   ],
+   "預期": [
+    {
+     "mimeType": "multipart/mixed",
+     "parts": [
+      {
+       "mimeType": "text/plain"
+      },
+      {
+       "mimeType": "text/html"
+      }
+     ]
+    },
+    {
+     "mimeType": "text/plain"
+    },
+    {
+     "mimeType": "text/html"
+    }
+   ]
+  },
+  {
+   "名字": "三層巢狀展開",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "parts": [
+      {
+       "parts": [
+        {
+         "a": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "預期": [
+    {
+     "parts": [
+      {
+       "parts": [
+        {
+         "a": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "a": 1
+      }
+     ]
+    },
+    {
+     "a": 1
+    }
+   ]
+  },
+  {
+   "名字": "空parts陣列",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "parts": []
+    }
+   ],
+   "預期": [
+    {
+     "parts": []
+    }
+   ]
+  },
+  {
+   "名字": "parts為None",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "parts": null
+    }
+   ],
+   "預期": [
+    {
+     "parts": null
+    }
+   ]
+  },
+  {
+   "名字": "空dict",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {}
+   ],
+   "預期": [
+    {}
+   ]
+  }
+ ]
+}

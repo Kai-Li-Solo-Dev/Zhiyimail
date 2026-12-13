@@ -1,0 +1,26 @@
+task = {
+    "def": 'def normalize_gmail_message(msg, now_utc_iso, sent_thread_ids)',
+    "gets": 'msg: dict, now_utc_iso: str, sent_thread_ids: list[str]',
+    "returns": 'dict',
+    "example": '`({"id":"m1","threadId":"t1","labelIds":["INBOX"],"internalDate":"1704067200000","snippet":"snip","payload":{"mimeType":"text/plain","headers":[{"name":"From","value":"a@b.com"},{"name":"Subject","value":"Hi"},{"name":"List-Unsubscribe","value":"<https://x.com/u>"},{"name":"Authentication-Results","value":"spf=pass"}],"body":{"data":"SGVsbG8"}}}, "2024-01-02T00:00:00Z", [])` → `{"message_id":"m1","thread_id":"t1","from_raw":"a@b.com","subject":"Hi","body_raw":"Hello","labels":["INBOX"],"attachment_exts":[],"age_days":1,"parse_error":False,"body_extraction_failed":False,"year":2024,"in_spam":False,"is_starred":False,"user_replied":False,"has_list_unsubscribe":True,"is_bulk_auto":True,"auth_status":"pass","unsubscribe_url":"https://x.com/u"}`',
+    "called_by": 'collect_custom_label_names',
+}
+
+must_do = [
+    {"what": 'headers = _get_headers(msg)'},
+    {"what": 'labels = msg.get("labelIds") or []'},
+    {"what": 'thread_id = msg.get("threadId","")'},
+    {"what": 'body, exts, failed = extract_body_and_attachments(msg.get("payload") or {})'},
+    {"what": '若 body 為空且 failed 為 False 則 body = msg.get("snippet","") or ""'},
+    {"what": 'year, age_days = _parse_year_and_age(msg, now_utc_iso)'},
+    {"what": 'out = dict 含 message_id=msg.get("id","")、thread_id、from_raw=headers.get("from","")、subject=headers.get("subject","")、body_raw=body、labels、attachment_exts=exts、age_days、parse_error=False、body_extraction_failed=failed、year'},
+    {"what": 'out.update(_normalize_flags(msg, headers, labels, thread_id, sent_thread_ids))'},
+    {"what": '回傳 out。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def extract_body_and_attachments(payload); def _get_headers(msg); def _parse_year_and_age(msg, now_utc_iso); def _normalize_flags(msg, headers, labels, thread_id, sent_thread_ids)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

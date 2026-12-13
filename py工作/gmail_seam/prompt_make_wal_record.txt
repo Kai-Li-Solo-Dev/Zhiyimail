@@ -1,0 +1,21 @@
+task = {
+    "def": 'def make_wal_record(plan_hash, message_id, added, removed, status, error="")',
+    "gets": 'plan_hash: str, message_id: str, added: list[str], removed: list[str], status: str, error: str = ""',
+    "returns": 'dict',
+    "example": '`("h","m",["A"],[],"APPLIED")` → `{"plan_hash":"h","message_id":"m","added":["A"],"removed":[],"status":"APPLIED"}`',
+    "called_by": 'compute_rollback_actions',
+}
+
+must_do = [
+    {"what": 'VALID = {"PENDING","APPLIED","FAILED","ROLLED_BACK"}'},
+    {"what": '若 status not in VALID 則 raise ValueError(f"invalid status: {status}")'},
+    {"what": 'rec = {"plan_hash": plan_hash, "message_id": message_id, "added": list(added), "removed": list(removed), "status": status}'},
+    {"what": '若 error 非空則 rec["error"] = error'},
+    {"what": '回傳 rec。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

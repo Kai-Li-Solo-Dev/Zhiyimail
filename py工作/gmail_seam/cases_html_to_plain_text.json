@@ -1,0 +1,125 @@
+{
+ "函式": "html_to_plain_text",
+ "題": [
+  {
+   "名字": "空字串回傳空字串",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "僅空白字元回傳空字串",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "   \n\t  "
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "設計範例_p與script",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "<p>Hello</p><script>x</script>World"
+   ],
+   "預期": "\nHello\nWorld"
+  },
+  {
+   "名字": "大寫SCRIPT區塊移除",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "<SCRIPT>alert(1)</SCRIPT>Hi"
+   ],
+   "預期": "Hi"
+  },
+  {
+   "名字": "style區塊移除",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "<style>.a{color:red}</style>Text"
+   ],
+   "預期": "Text"
+  },
+  {
+   "名字": "noscript區塊移除",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "<noscript>fallback</noscript>Visible"
+   ],
+   "預期": "Visible"
+  },
+  {
+   "名字": "跨行script區塊移除",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "<script>\nvar x=1;\n</script>ok"
+   ],
+   "預期": "ok"
+  },
+  {
+   "名字": "br轉換行",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "a<br>b"
+   ],
+   "預期": "a\nb"
+  },
+  {
+   "名字": "h1轉換行",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "<h1>Title</h1>Body"
+   ],
+   "預期": "\nTitle\nBody"
+  },
+  {
+   "名字": "tr標籤轉換行並移除td",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "<tr><td>a</td></tr>"
+   ],
+   "預期": "\na\n"
+  },
+  {
+   "名字": "巢狀div與p",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "<div><p>Hi</p></div>"
+   ],
+   "預期": "\n\nHi\n\n"
+  },
+  {
+   "名字": "HTML實體還原",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "a &amp; b &lt; c"
+   ],
+   "預期": "a & b < c"
+  }
+ ]
+}

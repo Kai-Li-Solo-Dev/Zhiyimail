@@ -1,0 +1,27 @@
+task = {
+    "def": 'def _normalize_flags(msg, headers, labels, thread_id, sent_thread_ids)',
+    "gets": 'msg: dict, headers: dict, labels: list[str], thread_id: str, sent_thread_ids: list[str]',
+    "returns": 'dict',
+    "example": '`({}, {"list-unsubscribe":"<https://x.com/u>"}, [], "", [])` → `{"in_spam":False,"is_starred":False,"user_replied":False,"has_list_unsubscribe":True,"is_bulk_auto":True,"auth_status":"unknown","unsubscribe_url":"https://x.com/u"}`',
+    "called_by": 'normalize_gmail_message',
+}
+
+must_do = [
+    {"what": 'unsub_raw = headers.get("list-unsubscribe","")'},
+    {"what": 'sent_set = set(sent_thread_ids)'},
+    {"what": 'precedence = headers.get("precedence","").lower()'},
+    {"what": '回傳 dict 含 in_spam = "SPAM" in labels、is_starred = "STARRED" in labels、user_replied = ("SENT" in labels) or (bool(thread_id) and thread_id in sent_set)、has_list_unsubscribe = bool(unsub_raw)、is_bulk_auto = bool(unsub_raw) or "list-id" in headers or precedence in ("bulk","list","junk")、auth_status = _parse_auth_status(headers.get("authentication-results",""))、unsubscribe_url = pick_unsubscribe_url(unsub_raw)。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def pick_unsubscribe_url(list_unsubscribe_raw); def _parse_auth_status(auth_results)',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   pick_unsubscribe_url(list_unsubscribe_raw): gets list_unsubscribe_raw: str; returns str
+#     e.g. `"<http://a>, <https://b.com/x>"` → `"https://b.com/x"`
+#   _parse_auth_status(auth_results): gets auth_results: str; returns str
+#     e.g. `"spf=fail dkim=pass"` → `"fail"`
+
+# job: write the Python function in task. Do each item in must_do.

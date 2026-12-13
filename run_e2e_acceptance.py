@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""End-to-end acceptance runner for zhiyimail v1.1 (all 4 Zhiyi units + zhiyimail-core binary)."""
+"""End-to-end acceptance runner for zhiyimail v1.2 (all 5 Zhiyi units + zhiyimail-core binary)."""
 
+import base64
 import json
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "py工作" / "gmail_seam"))
 sys.path.insert(0, str(ROOT / "py工作" / "hygiene_rules"))
 sys.path.insert(0, str(ROOT / "py工作" / "mail_shell"))
 
+import gmail_seam as gs  # noqa: E402
 import hygiene_rules as hr  # noqa: E402
 import mail_shell as ms  # noqa: E402
 
@@ -242,7 +245,96 @@ def main() -> int:
         ),
     }
 
-    print(f"zhiyimail v1.1 E2E acceptance ({len(core_emails)} emails, 2 slices) completed in {elapsed_ms:.1f} ms")
+    # --- v1.2 Gmail Seam E2E Verification (managed `gmail_seam` -> real Rust `zhiyimail-core`) ---
+    def _b64(s: str) -> str:
+        return base64.urlsafe_b64encode(s.encode("utf-8")).decode("ascii")
+
+    def _raw_gmail(mid: str, tid: str, from_hdr: str, subject: str, labels: list[str], payload: dict, snippet: str = "", unsub: str = "<https://unsub.shop.example.com/optout>") -> dict:
+        hdrs = [
+            {"name": "From", "value": from_hdr},
+            {"name": "Subject", "value": subject},
+            {"name": "Authentication-Results", "value": "mx.google.com; spf=pass; dkim=pass; dmarc=pass"},
+        ]
+        if unsub:
+            hdrs.append({"name": "List-Unsubscribe", "value": unsub})
+        p = dict(payload)
+        p["headers"] = hdrs
+        return {
+            "id": mid,
+            "threadId": tid,
+            "labelIds": labels,
+            "internalDate": "1717200000000",
+            "snippet": snippet,
+            "payload": p,
+        }
+
+    html_invoice = (
+        "<html><head><style>.x{color:red}</style></head><body>"
+        "<div>限時優惠活動感謝參與</div>"
+        + ("<p>活動詳情說明段落。</p>" * 25)
+        + "<p>本次消費已開立電子發票，實際支付 NT$ 1,280 刷卡消費成功。</p>"
+        "</body></html>"
+    )
+    huge_text = ("限時特賣全館折扣！\n" * 4000) + "\n附註：年度報稅憑證與合約條款。"
+    seam_raw_msgs = [
+        _raw_gmail("g001_html_invoice", "gt1", "Shop <promo@mall.example.com>", "限時優惠！會員好禮", ["INBOX", "CATEGORY_PROMOTIONS"], {"mimeType": "text/html", "body": {"data": _b64(html_invoice)}}, snippet="限時優惠活動感謝參與..."),
+        _raw_gmail("g002_huge_64kb", "gt2", "Mega <deals@mega.example.com>", "年度限時折扣 50% off", ["INBOX", "CATEGORY_PROMOTIONS"], {"mimeType": "text/plain", "body": {"data": _b64(huge_text)}}),
+        _raw_gmail("g003_replied", "gt_replied", "Vendor <campaign@vendor.example.com>", "會員限時優惠專案", ["INBOX", "CATEGORY_PROMOTIONS"], {"mimeType": "text/plain", "body": {"data": _b64("限時優惠折價活動。")}}),
+        _raw_gmail("g004_pure_promo", "gt4", "Pure <deals@purepromo.example.com>", "週末限定優惠 30% off", ["INBOX", "CATEGORY_PROMOTIONS", "User/Promo"], {"mimeType": "text/plain", "body": {"data": _b64("全館免運折扣中。")}}),
+        _raw_gmail("g005_spam", "gt5", "Spam <x@spam.example.net>", "Win a free prize now", ["SPAM"], {"mimeType": "text/plain", "body": {"data": _b64("Click here to claim prize.")}}, unsub=""),
+    ]
+    seam_core_emails = [
+        gs.normalize_gmail_message(m, "2026-12-13T00:00:00Z", ["gt_replied"])
+        for m in seam_raw_msgs
+    ]
+    res_seam = ms.invoke_rust_core(CORE_BIN, ms.build_core_payload([seam_core_emails], [], True, 30))
+    seam_by_id = {r["message_id"]: r for r in res_seam["records"]}
+
+    extra_pass = dict(seam_by_id["g004_pure_promo"], message_id="g006_pure_promo_2")
+    plan_seam = hr.build_cleanup_plan(res_seam["stage"], res_seam["scan_complete"], res_seam["records"] + [extra_pass], [])
+    custom_labels = gs.collect_custom_label_names(plan_seam["operations"])
+    label_map = {name: f"Label_{i}_{name}" for i, name in enumerate(custom_labels, 1)}
+    sim_box = {
+        "g004_pure_promo": {"INBOX", "CATEGORY_PROMOTIONS", "User/Promo"},
+        "g005_spam": {"SPAM"},
+        "g006_pure_promo_2": {"INBOX", "User/KeepTag"},
+    }
+    sim_box_orig = {k: set(v) for k, v in sim_box.items()}
+    wal_lines: list[str] = []
+    for idx, op in enumerate(plan_seam["operations"], 1):
+        add_ids = [label_map.get(lb, lb) for lb in op["add_labels"]]
+        rem_ids = [label_map.get(lb, lb) for lb in op["remove_labels"]]
+        wal_lines.append(json.dumps(gs.make_wal_record(plan_seam["plan_hash"], op["message_id"], add_ids, rem_ids, "PENDING", "")))
+        if idx == 3:
+            wal_lines.append(json.dumps(gs.make_wal_record(plan_seam["plan_hash"], op["message_id"], add_ids, rem_ids, "FAILED", "HttpError 429")))
+            break
+        sim_box[op["message_id"]] = (sim_box[op["message_id"]] - set(rem_ids)) | set(add_ids)
+        wal_lines.append(json.dumps(gs.make_wal_record(plan_seam["plan_hash"], op["message_id"], add_ids, rem_ids, "APPLIED", "")))
+    rb_actions = gs.compute_rollback_actions(wal_lines)
+    for act in rb_actions:
+        sim_box[act["message_id"]] = (sim_box[act["message_id"]] - set(act["remove_labels"])) | set(act["add_labels"])
+
+    checks.update({
+        "v12_html_only_invoice_block": (
+            seam_by_id["g001_html_invoice"]["kind"] == "Block"
+            and seam_by_id["g001_html_invoice"]["rule_id"] == "hard.finance"
+        ),
+        "v12_over_64kb_honest_truncated_undecided": (
+            seam_by_id["g002_huge_64kb"]["kind"] == "Undecided"
+            and seam_by_id["g002_huge_64kb"]["rule_id"] == "integrity.body_truncated"
+        ),
+        "v12_inbox_replied_thread_block": (
+            seam_by_id["g003_replied"]["kind"] == "Block"
+            and seam_by_id["g003_replied"]["rule_id"] == "hard.user_replied"
+        ),
+        "v12_true_wal_429_rollback_with_spam_label": (
+            custom_labels == ["Zhiyi-SpamTrash", "Zhiyi-ToDelete"]
+            and len(rb_actions) == 2
+            and sim_box == sim_box_orig
+        ),
+    })
+
+    print(f"zhiyimail v1.2 E2E acceptance ({len(core_emails)} + {len(seam_core_emails)} seam emails) completed in {elapsed_ms:.1f} ms")
     for k, v in checks.items():
         print(f"  [{'PASS' if v else 'FAIL'}] {k}")
     print(f"Decision cards: {len(cards)} | Unsubscribe targets: {len(rec_full['unsubscribe_targets'])} | Domain filters: {auto_domains} | Spam rescues: {[c['message_id'] for c in rec_full['spam_rescue_candidates']]}")

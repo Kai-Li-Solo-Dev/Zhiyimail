@@ -1,0 +1,268 @@
+{
+ "函式": "_normalize_flags",
+ "題": [
+  {
+   "名字": "設計文件範例：List-Unsubscribe 安全目標",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    {
+     "list-unsubscribe": "<https://x.com/u>"
+    },
+    [],
+    "",
+    []
+   ],
+   "預期": {
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": true,
+    "is_bulk_auto": true,
+    "auth_status": "unknown",
+    "unsubscribe_url": "https://x.com/u"
+   }
+  },
+  {
+   "名字": "全空輸入所有旗標為 false",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    {},
+    [],
+    "",
+    []
+   ],
+   "預期": {
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "SENT 標籤使 user_replied 為 true",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    {},
+    [
+     "SENT"
+    ],
+    "t1",
+    []
+   ],
+   "預期": {
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": true,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "sent_thread_ids 命中使 user_replied 為 true",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    {},
+    [],
+    "t1",
+    [
+     "t1"
+    ]
+   ],
+   "預期": {
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": true,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "空 thread_id 即使 sent_thread_ids 含空字串仍為 false",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    {},
+    [],
+    "",
+    [
+     ""
+    ]
+   ],
+   "預期": {
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "SPAM 與 STARRED 標籤分別設定 in_spam 與 is_starred",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    {},
+    [
+     "SPAM",
+     "STARRED"
+    ],
+    "",
+    []
+   ],
+   "預期": {
+    "in_spam": true,
+    "is_starred": true,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "list-id 標頭使 is_bulk_auto 為 true 但 has_list_unsubscribe 為 false",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    {
+     "list-id": "x"
+    },
+    [],
+    "",
+    []
+   ],
+   "預期": {
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": true,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "precedence 為 Bulk 大小寫不敏感使 is_bulk_auto 為 true",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    {
+     "precedence": "Bulk"
+    },
+    [],
+    "",
+    []
+   ],
+   "預期": {
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": true,
+    "auth_status": "unknown",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "Authentication-Results 含 fail 優先判 fail",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    {
+     "authentication-results": "spf=fail dkim=pass"
+    },
+    [],
+    "",
+    []
+   ],
+   "預期": {
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "fail",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "Authentication-Results 含 pass 判 pass",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    {
+     "authentication-results": "spf=pass"
+    },
+    [],
+    "",
+    []
+   ],
+   "預期": {
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": false,
+    "is_bulk_auto": false,
+    "auth_status": "pass",
+    "unsubscribe_url": ""
+   }
+  },
+  {
+   "名字": "多目標 List-Unsubscribe 挑選安全候選",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    {
+     "list-unsubscribe": "<http://a>, <https://b.com/x>"
+    },
+    [],
+    "",
+    []
+   ],
+   "預期": {
+    "in_spam": false,
+    "is_starred": false,
+    "user_replied": false,
+    "has_list_unsubscribe": true,
+    "is_bulk_auto": true,
+    "auth_status": "unknown",
+    "unsubscribe_url": "https://b.com/x"
+   }
+  }
+ ]
+}

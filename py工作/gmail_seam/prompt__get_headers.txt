@@ -1,0 +1,20 @@
+task = {
+    "def": 'def _get_headers(msg)',
+    "gets": 'msg: dict',
+    "returns": 'dict',
+    "example": '`{"payload":{"headers":[{"name":"From","value":"a@b"}]}}` → `{"from":"a@b"}`',
+    "called_by": '_parse_auth_status',
+}
+
+must_do = [
+    {"what": 'headers = {}'},
+    {"what": '對 (msg.get("payload") or {}).get("headers") or [] 中每個 h：name = (h.get("name") or "").lower()'},
+    {"what": 'headers[name] = h.get("value") or ""（例如將 `From`、`Subject`、`List-Unsubscribe` 正規化為小寫鍵 `from`、`subject`、`list-unsubscribe`）'},
+    {"what": '回傳 headers。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import html; import base64; import json; import email.utils; from datetime import datetime, timezone; SYSTEM_LABELS = {; "INBOX", "SPAM", "TRASH", "UNREAD", "STARRED", "IMPORTANT",; "SENT", "DRAFT", "CATEGORY_PERSONAL", "CATEGORY_SOCIAL",; "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS",; }. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

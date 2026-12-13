@@ -1,0 +1,105 @@
+{
+ "函式": "_is_safe_unsub_target",
+ "題": [
+  {
+   "名字": "安全 https 目標",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "https://example.com/unsub"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "不安全 http 目標",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "http://x"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "安全 mailto 目標",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "mailto:a@example.com"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "mailto 網域無點",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "mailto:a@b"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "https 含空白",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "https://example.com/a b"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "空字串",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": false
+  },
+  {
+   "名字": "https 主機含點",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "https://example.com"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "mailto 多個 @",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "mailto:a@@b.com"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "https 含控制字元",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "https://example.com/\u0001"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "非 https 或 mailto 協定",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "ftp://example.com"
+   ],
+   "預期": false
+  }
+ ]
+}

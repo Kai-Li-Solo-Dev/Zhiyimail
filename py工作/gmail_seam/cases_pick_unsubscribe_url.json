@@ -1,0 +1,115 @@
+{
+ "函式": "pick_unsubscribe_url",
+ "題": [
+  {
+   "名字": "空字串回傳空字串",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "單一安全 https 候選",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "<https://example.com/unsub>"
+   ],
+   "預期": "https://example.com/unsub"
+  },
+  {
+   "名字": "多候選跳過不安全 http 取第一個安全 https",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "<http://insecure.example>, <https://safe.example/unsub>"
+   ],
+   "預期": "https://safe.example/unsub"
+  },
+  {
+   "名字": "多候選皆不安全回傳第一個去角括號字串",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "<http://a>, <http://b>"
+   ],
+   "預期": "http://a"
+  },
+  {
+   "名字": "無角括號回傳 strip 後原字串",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "  https://example.com/u  "
+   ],
+   "預期": "https://example.com/u"
+  },
+  {
+   "名字": "安全 mailto 候選",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "<mailto:unsub@example.com>"
+   ],
+   "預期": "mailto:unsub@example.com"
+  },
+  {
+   "名字": "mailto 含多個 @ 不安全回退第一候選",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "<mailto:a@b@c.com>"
+   ],
+   "預期": "mailto:a@b@c.com"
+  },
+  {
+   "名字": "https 主機無點不安全回退",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "<https://nodot/u>"
+   ],
+   "預期": "https://nodot/u"
+  },
+  {
+   "名字": "https 含空白字元不安全回退",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "<https://exa mple.com/u>"
+   ],
+   "預期": "https://exa mple.com/u"
+  },
+  {
+   "名字": "mailto 網域無點不安全回退",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "<mailto:user@nodot>"
+   ],
+   "預期": "mailto:user@nodot"
+  },
+  {
+   "名字": "第一個安全候選即回傳不取後續",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "<https://a.com/x>, <https://b.com/y>"
+   ],
+   "預期": "https://a.com/x"
+  }
+ ]
+}

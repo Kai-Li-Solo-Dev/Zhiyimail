@@ -1,0 +1,145 @@
+{
+ "函式": "extract_body_and_attachments",
+ "題": [
+  {
+   "名字": "純文字內文抽取",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "mimeType": "text/plain",
+     "body": {
+      "data": "SGVsbG8"
+     }
+    }
+   ],
+   "預期": [
+    "Hello",
+    [],
+    false
+   ]
+  },
+  {
+   "名字": "HTML 回退轉可見純文字",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "mimeType": "text/html",
+     "body": {
+      "data": "PHA+SGk8L3A+"
+     }
+    }
+   ],
+   "預期": [
+    "\nHi\n",
+    [],
+    false
+   ]
+  },
+  {
+   "名字": "Base64 解碼失敗標記",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "mimeType": "text/plain",
+     "body": {
+      "data": "!!!!"
+     }
+    }
+   ],
+   "預期": [
+    "",
+    [],
+    true
+   ]
+  },
+  {
+   "名字": "多個 plain part 以換行串接並收集副檔名",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "mimeType": "multipart/mixed",
+     "parts": [
+      {
+       "mimeType": "text/plain",
+       "body": {
+        "data": "SGVsbG8"
+       }
+      },
+      {
+       "mimeType": "text/plain",
+       "body": {
+        "data": "V29ybGQ"
+       }
+      },
+      {
+       "filename": "a.PDF",
+       "mimeType": "application/pdf",
+       "body": {
+        "data": "SGVsbG8"
+       }
+      }
+     ]
+    }
+   ],
+   "預期": [
+    "Hello\nWorld",
+    [
+     ".pdf"
+    ],
+    false
+   ]
+  },
+  {
+   "名字": "空 payload",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {}
+   ],
+   "預期": [
+    "",
+    [],
+    false
+   ]
+  },
+  {
+   "名字": "plain 優先於 html",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "mimeType": "multipart/alternative",
+     "parts": [
+      {
+       "mimeType": "text/plain",
+       "body": {
+        "data": "SGVsbG8"
+       }
+      },
+      {
+       "mimeType": "text/html",
+       "body": {
+        "data": "PHA+SGk8L3A+"
+       }
+      }
+     ]
+    }
+   ],
+   "預期": [
+    "Hello",
+    [],
+    false
+   ]
+  }
+ ]
+}
