@@ -1,0 +1,203 @@
+{
+  "函式": "build_decision_card",
+  "題": [
+    {
+      "名字": "builds_tier1_social_digest_card_with_year_span_and_sorted_ids",
+      "reqs": [
+        2,
+        6
+      ],
+      "參數": [
+        1,
+        "SocialDigest",
+        "groupupdates@facebookmail.com",
+        [
+          {
+            "message_id": "m2",
+            "from_domain": "FacebookMail.com",
+            "year": 2025,
+            "subject": "Post 2"
+          },
+          {
+            "message_id": "m1",
+            "from_domain": "facebookmail.com",
+            "year": 2021,
+            "subject": "Post 1"
+          },
+          {
+            "message_id": "m3",
+            "from_domain": "facebookmail.com",
+            "year": 2023,
+            "subject": "Post 2"
+          }
+        ],
+        []
+      ],
+      "預期": {
+        "card_id": "CARD-01",
+        "category": "SocialDigest",
+        "sender": "groupupdates@facebookmail.com",
+        "from_domain": "facebookmail.com",
+        "count": 3,
+        "year_span": "2021-2025",
+        "has_doc_attachment": false,
+        "dual_purpose_warning": false,
+        "review_tier": "TIER_1_BATCH_ARCHIVE",
+        "sample_subjects": [
+          "Post 2",
+          "Post 1"
+        ],
+        "message_ids": [
+          "m1",
+          "m2",
+          "m3"
+        ]
+      }
+    },
+    {
+      "名字": "flags_dual_purpose_from_generic_prefix_and_tier2_social_dm",
+      "reqs": [
+        2,
+        6
+      ],
+      "參數": [
+        2,
+        "SocialDm",
+        "notice@rutenmail.com.tw",
+        [
+          {
+            "message_id": "m1",
+            "from_domain": "",
+            "year": 2025,
+            "subject": "Msg 1",
+            "attachment_exts": [
+              "png"
+            ]
+          }
+        ],
+        []
+      ],
+      "預期": {
+        "card_id": "CARD-02",
+        "category": "SocialDm",
+        "sender": "notice@rutenmail.com.tw",
+        "from_domain": "rutenmail.com.tw",
+        "count": 1,
+        "year_span": "2025",
+        "has_doc_attachment": false,
+        "dual_purpose_warning": true,
+        "review_tier": "TIER_2_SEMANTIC_SPLIT",
+        "sample_subjects": [
+          "Msg 1"
+        ],
+        "message_ids": [
+          "m1"
+        ]
+      }
+    },
+    {
+      "名字": "flags_doc_attachment_and_blocked_domain_warning_for_tier3",
+      "reqs": [
+        2,
+        6
+      ],
+      "參數": [
+        3,
+        "BookingOrder",
+        "confirm@airline.com",
+        [
+          {
+            "message_id": "m1",
+            "from_domain": "airline.com",
+            "year": 2024,
+            "subject": "S1",
+            "attachment_exts": [
+              ".PDF"
+            ]
+          },
+          {
+            "message_id": "m2",
+            "from_domain": "airline.com",
+            "year": 2024,
+            "subject": "S2"
+          },
+          {
+            "message_id": "m3",
+            "from_domain": "airline.com",
+            "year": 2024,
+            "subject": "S3"
+          },
+          {
+            "message_id": "m4",
+            "from_domain": "airline.com",
+            "year": 2024,
+            "subject": "S4"
+          }
+        ],
+        [
+          "airline.com"
+        ]
+      ],
+      "預期": {
+        "card_id": "CARD-03",
+        "category": "BookingOrder",
+        "sender": "confirm@airline.com",
+        "from_domain": "airline.com",
+        "count": 4,
+        "year_span": "2024",
+        "has_doc_attachment": true,
+        "dual_purpose_warning": true,
+        "review_tier": "TIER_3_KEEP_OR_INSPECT",
+        "sample_subjects": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "message_ids": [
+          "m1",
+          "m2",
+          "m3",
+          "m4"
+        ]
+      }
+    },
+    {
+      "名字": "normalizes_uppercase_sender_and_empty_years",
+      "reqs": [
+        2,
+        6
+      ],
+      "參數": [
+        4,
+        "ContentNewsletter",
+        "Notice@RutenMail.COM.TW",
+        [
+          {
+            "message_id": "m9",
+            "from_domain": "",
+            "year": 0,
+            "subject": "Digest"
+          }
+        ],
+        []
+      ],
+      "預期": {
+        "card_id": "CARD-04",
+        "category": "ContentNewsletter",
+        "sender": "notice@rutenmail.com.tw",
+        "from_domain": "rutenmail.com.tw",
+        "count": 1,
+        "year_span": "",
+        "has_doc_attachment": false,
+        "dual_purpose_warning": true,
+        "review_tier": "TIER_1_BATCH_ARCHIVE",
+        "sample_subjects": [
+          "Digest"
+        ],
+        "message_ids": [
+          "m9"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+task = {
+    "def": 'pub fn has_ascii_word(haystack: &str, word: &str) -> bool',
+    "gets": '`haystack: &str`, `word: &str`',
+    "returns": '`bool`（Rust 布林值，回傳 `true` 或 `false`）',
+    "example": '`("Monthly invoice ready", "invoice")` → `true`；`("Two-factor recovery codes", "recovery codes")` → `true`；`("Syntax error", "tax")` → `false`。',
+    "called_by": 'domain_matches_any',
+}
+
+must_do = [
+    {"what": '將 `haystack` 與 `word` 以 `to_ascii_lowercase()` 轉小寫，取位元組切片 `hb`、`wb`'},
+    {"what": '若 `wb.is_empty() || wb.len() > hb.len()` 回傳 `false`。'},
+    {"what": "定義邊界閉包 `let is_boundary = |idx: usize| hb.get(idx).map_or(true, |b| !b.is_ascii_alphanumeric() && *b != b'_');`。"},
+    {"what": '回傳 `(0..=hb.len() - wb.len()).any(|i| &hb[i..i + wb.len()] == wb && (i == 0 || is_boundary(i - 1)) && is_boundary(i + wb.len()))`（同時支援單字與含空白的兩詞片語，例如 `"recovery codes"`）。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

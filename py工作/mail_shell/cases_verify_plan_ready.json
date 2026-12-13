@@ -1,0 +1,102 @@
+{
+  "函式": "verify_plan_ready",
+  "題": [
+    {
+      "名字": "valid_ready_plan_with_matching_hash",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        {
+          "status": "READY",
+          "plan_hash": "347f26494255ca6a3dcf60e5d2825fb41834b79c8dfca18c6caa8c312488cac3",
+          "operations": [
+            {
+              "op_type": "delta_labels",
+              "message_id": "m001",
+              "add_labels": [
+                "Zhiyi-ToDelete"
+              ],
+              "remove_labels": [
+                "INBOX"
+              ]
+            }
+          ]
+        }
+      ],
+      "預期": true
+    },
+    {
+      "名字": "valid_empty_ready_plan",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        {
+          "status": "READY",
+          "plan_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "operations": []
+        }
+      ],
+      "預期": true
+    },
+    {
+      "名字": "rejects_staged_only_plan",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        {
+          "status": "STAGED_ONLY",
+          "plan_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "operations": []
+        }
+      ],
+      "預期": false
+    },
+    {
+      "名字": "rejects_tampered_plan_hash",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        {
+          "status": "READY",
+          "plan_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "operations": [
+            {
+              "op_type": "delta_labels",
+              "message_id": "m001",
+              "add_labels": [
+                "Zhiyi-ToDelete"
+              ],
+              "remove_labels": [
+                "INBOX"
+              ]
+            }
+          ]
+        }
+      ],
+      "預期": false
+    },
+    {
+      "名字": "rejects_non_dict_or_empty_hash",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        {
+          "status": "READY",
+          "plan_hash": "",
+          "operations": []
+        }
+      ],
+      "預期": false
+    }
+  ]
+}

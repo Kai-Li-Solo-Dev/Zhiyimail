@@ -1,0 +1,75 @@
+{
+ "函式": "is_gov_domain",
+ "題": [
+  {
+   "名字": "us_gov_suffix",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"esta.cbp.dhs.gov\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "tw_gov_suffix",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"tax.gov.tw\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "uk_gov_infix",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"service.gov.uk\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "uppercase_and_spaces",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\" ESTA.CBP.DHS.GOV \""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "adversarial_mygov_com",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"mygov.com\""
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "adversarial_gov_prefix",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"gov.example.com\""
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "empty_domain",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"\""
+   ],
+   "預期": "false"
+  }
+ ]
+}

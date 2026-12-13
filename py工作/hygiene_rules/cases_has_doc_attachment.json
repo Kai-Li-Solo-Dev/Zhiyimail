@@ -1,0 +1,74 @@
+{
+  "函式": "has_doc_attachment",
+  "題": [
+    {
+      "名字": "detects_pdf_with_leading_dot_and_upper",
+      "reqs": [
+        2
+      ],
+      "參數": [
+        {
+          "attachment_exts": [
+            ".PDF"
+          ]
+        }
+      ],
+      "預期": true
+    },
+    {
+      "名字": "detects_docx_from_attachments_filename",
+      "reqs": [
+        2
+      ],
+      "參數": [
+        {
+          "attachments": [
+            "agreement.docx"
+          ]
+        }
+      ],
+      "預期": true
+    },
+    {
+      "名字": "detects_archive_zip_and_ics",
+      "reqs": [
+        2
+      ],
+      "參數": [
+        {
+          "attachment_exts": [
+            "png",
+            "ics"
+          ]
+        }
+      ],
+      "預期": true
+    },
+    {
+      "名字": "ignores_inline_images_only",
+      "reqs": [
+        2
+      ],
+      "參數": [
+        {
+          "attachment_exts": [
+            ".png",
+            "JPG",
+            "gif"
+          ]
+        }
+      ],
+      "預期": false
+    },
+    {
+      "名字": "returns_false_when_missing_keys",
+      "reqs": [
+        2
+      ],
+      "參數": [
+        {}
+      ],
+      "預期": false
+    }
+  ]
+}

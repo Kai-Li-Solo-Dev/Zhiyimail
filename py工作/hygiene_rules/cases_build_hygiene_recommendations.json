@@ -1,0 +1,606 @@
+{
+  "函式": "build_hygiene_recommendations",
+  "題": [
+    {
+      "名字": "staged_forces_empty_auto_archive_while_keeping_unsub_and_rescue",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        "Staged",
+        true,
+        [
+          {
+            "message_id": "m1",
+            "from_domain": "deals.shop.com",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://deals.shop.com/u",
+            "spam_rescue_review": false
+          },
+          {
+            "message_id": "m2",
+            "from_domain": "Bank.TW",
+            "from_addr": "bill@bank.tw",
+            "kind": "Block",
+            "channel": "SpamRescue",
+            "in_spam": true,
+            "auth_status": "pass",
+            "subject": "對帳單",
+            "rule_id": "hard.finance",
+            "matched_context": "對帳單",
+            "spam_rescue_review": true
+          }
+        ],
+        [
+          {
+            "from_domain": "Deals.Shop.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "gmail.com",
+            "pass_count": 10,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "Substack.COM",
+            "pass_count": 8,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "sendgrid.net",
+            "pass_count": 9,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasblock.com",
+            "pass_count": 6,
+            "block_count": 1,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasundec.com",
+            "pass_count": 6,
+            "block_count": 0,
+            "undecided_count": 1,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "lowpass.com",
+            "pass_count": 1,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasspam.com",
+            "pass_count": 7,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 1,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "badauth.com",
+            "pass_count": 7,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": false
+          },
+          {
+            "from_domain": "brand.io",
+            "pass_count": 2,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          }
+        ],
+        2
+      ],
+      "預期": {
+        "unsubscribe_targets": [
+          {
+            "from_domain": "deals.shop.com",
+            "unsubscribe_url": "https://deals.shop.com/u",
+            "message_count": 1,
+            "sample_message_ids": [
+              "m1"
+            ]
+          }
+        ],
+        "auto_archive_domain_filters": [],
+        "spam_rescue_candidates": [
+          {
+            "message_id": "m2",
+            "from_addr": "bill@bank.tw",
+            "from_domain": "bank.tw",
+            "subject": "對帳單",
+            "auth_status": "pass",
+            "rule_id": "hard.finance",
+            "matched_context": "對帳單",
+            "auto_allowlist": false
+          }
+        ]
+      }
+    },
+    {
+      "名字": "scan_incomplete_forces_empty_auto_archive",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        "Finalized",
+        false,
+        [
+          {
+            "message_id": "m1",
+            "from_domain": "deals.shop.com",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://deals.shop.com/u",
+            "spam_rescue_review": false
+          },
+          {
+            "message_id": "m2",
+            "from_domain": "Bank.TW",
+            "from_addr": "bill@bank.tw",
+            "kind": "Block",
+            "channel": "SpamRescue",
+            "in_spam": true,
+            "auth_status": "pass",
+            "subject": "對帳單",
+            "rule_id": "hard.finance",
+            "matched_context": "對帳單",
+            "spam_rescue_review": true
+          }
+        ],
+        [
+          {
+            "from_domain": "Deals.Shop.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "gmail.com",
+            "pass_count": 10,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "Substack.COM",
+            "pass_count": 8,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "sendgrid.net",
+            "pass_count": 9,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasblock.com",
+            "pass_count": 6,
+            "block_count": 1,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasundec.com",
+            "pass_count": 6,
+            "block_count": 0,
+            "undecided_count": 1,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "lowpass.com",
+            "pass_count": 1,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasspam.com",
+            "pass_count": 7,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 1,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "badauth.com",
+            "pass_count": 7,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": false
+          },
+          {
+            "from_domain": "brand.io",
+            "pass_count": 2,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          }
+        ],
+        2
+      ],
+      "預期": {
+        "unsubscribe_targets": [
+          {
+            "from_domain": "deals.shop.com",
+            "unsubscribe_url": "https://deals.shop.com/u",
+            "message_count": 1,
+            "sample_message_ids": [
+              "m1"
+            ]
+          }
+        ],
+        "auto_archive_domain_filters": [],
+        "spam_rescue_candidates": [
+          {
+            "message_id": "m2",
+            "from_addr": "bill@bank.tw",
+            "from_domain": "bank.tw",
+            "subject": "對帳單",
+            "auth_status": "pass",
+            "rule_id": "hard.finance",
+            "matched_context": "對帳單",
+            "auto_allowlist": false
+          }
+        ]
+      }
+    },
+    {
+      "名字": "finalized_complete_populates_all_three_and_excludes_spam_or_unauth_domains",
+      "reqs": [
+        4,
+        6
+      ],
+      "參數": [
+        "Finalized",
+        true,
+        [
+          {
+            "message_id": "m1",
+            "from_domain": "deals.shop.com",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://deals.shop.com/u",
+            "spam_rescue_review": false
+          },
+          {
+            "message_id": "m2",
+            "from_domain": "Bank.TW",
+            "from_addr": "bill@bank.tw",
+            "kind": "Block",
+            "channel": "SpamRescue",
+            "in_spam": true,
+            "auth_status": "pass",
+            "subject": "對帳單",
+            "rule_id": "hard.finance",
+            "matched_context": "對帳單",
+            "spam_rescue_review": true
+          }
+        ],
+        [
+          {
+            "from_domain": "Deals.Shop.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "gmail.com",
+            "pass_count": 10,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "Substack.COM",
+            "pass_count": 8,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "sendgrid.net",
+            "pass_count": 9,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasblock.com",
+            "pass_count": 6,
+            "block_count": 1,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasundec.com",
+            "pass_count": 6,
+            "block_count": 0,
+            "undecided_count": 1,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "lowpass.com",
+            "pass_count": 1,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasspam.com",
+            "pass_count": 7,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 1,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "badauth.com",
+            "pass_count": 7,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": false
+          },
+          {
+            "from_domain": "brand.io",
+            "pass_count": 2,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          }
+        ],
+        2
+      ],
+      "預期": {
+        "unsubscribe_targets": [
+          {
+            "from_domain": "deals.shop.com",
+            "unsubscribe_url": "https://deals.shop.com/u",
+            "message_count": 1,
+            "sample_message_ids": [
+              "m1"
+            ]
+          }
+        ],
+        "auto_archive_domain_filters": [
+          {
+            "from_domain": "deals.shop.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0
+          },
+          {
+            "from_domain": "brand.io",
+            "pass_count": 2,
+            "block_count": 0,
+            "undecided_count": 0
+          }
+        ],
+        "spam_rescue_candidates": [
+          {
+            "message_id": "m2",
+            "from_addr": "bill@bank.tw",
+            "from_domain": "bank.tw",
+            "subject": "對帳單",
+            "auth_status": "pass",
+            "rule_id": "hard.finance",
+            "matched_context": "對帳單",
+            "auto_allowlist": false
+          }
+        ]
+      }
+    },
+    {
+      "名字": "v1_1_generic_notice_sender_downgraded_to_unsubscribe_only",
+      "reqs": [
+        4,
+        6
+      ],
+      "參數": [
+        "Finalized",
+        true,
+        [
+          {
+            "message_id": "m_ruten_1",
+            "from_addr": "notice@rutenmail.com.tw",
+            "from_domain": "rutenmail.com.tw",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://rutenmail.com.tw/unsub",
+            "spam_rescue_review": false
+          },
+          {
+            "message_id": "m_ruten_2",
+            "from_addr": "notice@rutenmail.com.tw",
+            "from_domain": "rutenmail.com.tw",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://rutenmail.com.tw/unsub",
+            "spam_rescue_review": false
+          },
+          {
+            "message_id": "m_clean_1",
+            "from_addr": "deals@cleanpromo.com",
+            "from_domain": "cleanpromo.com",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://cleanpromo.com/unsub",
+            "spam_rescue_review": false
+          }
+        ],
+        [
+          {
+            "from_domain": "rutenmail.com.tw",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "cleanpromo.com",
+            "pass_count": 3,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          }
+        ],
+        2
+      ],
+      "預期": {
+        "unsubscribe_targets": [
+          {
+            "from_domain": "rutenmail.com.tw",
+            "unsubscribe_url": "https://rutenmail.com.tw/unsub",
+            "message_count": 2,
+            "sample_message_ids": [
+              "m_ruten_1",
+              "m_ruten_2"
+            ]
+          },
+          {
+            "from_domain": "cleanpromo.com",
+            "unsubscribe_url": "https://cleanpromo.com/unsub",
+            "message_count": 1,
+            "sample_message_ids": [
+              "m_clean_1"
+            ]
+          }
+        ],
+        "auto_archive_domain_filters": [
+          {
+            "from_domain": "cleanpromo.com",
+            "pass_count": 3,
+            "block_count": 0,
+            "undecided_count": 0
+          }
+        ],
+        "spam_rescue_candidates": []
+      }
+    },
+    {
+      "名字": "omitted_min_pass_count_defaults_to_two",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        "Finalized",
+        true,
+        [
+          {
+            "message_id": "m1",
+            "from_addr": "deals@cleanpromo.com",
+            "from_domain": "cleanpromo.com",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://cleanpromo.com/u",
+            "spam_rescue_review": false
+          }
+        ],
+        [
+          {
+            "from_domain": "cleanpromo.com",
+            "pass_count": 2,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "lowpass.com",
+            "pass_count": 1,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          }
+        ],
+        2
+      ],
+      "預期": {
+        "unsubscribe_targets": [
+          {
+            "from_domain": "cleanpromo.com",
+            "unsubscribe_url": "https://cleanpromo.com/u",
+            "message_count": 1,
+            "sample_message_ids": [
+              "m1"
+            ]
+          }
+        ],
+        "auto_archive_domain_filters": [
+          {
+            "from_domain": "cleanpromo.com",
+            "pass_count": 2,
+            "block_count": 0,
+            "undecided_count": 0
+          }
+        ],
+        "spam_rescue_candidates": []
+      }
+    }
+  ]
+}

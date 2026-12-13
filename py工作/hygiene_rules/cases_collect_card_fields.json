@@ -1,0 +1,82 @@
+{
+  "函式": "collect_card_fields",
+  "題": [
+    {
+      "名字": "aggregates_years_doc_attachment_unique_subjects_and_sorted_ids",
+      "reqs": [
+        2,
+        6
+      ],
+      "參數": [
+        [
+          {
+            "message_id": "m2",
+            "year": 2025,
+            "subject": "S1",
+            "attachment_exts": [
+              "png"
+            ]
+          },
+          {
+            "message_id": "m1",
+            "year": 2021,
+            "subject": "S2",
+            "attachment_exts": [
+              ".PDF"
+            ]
+          },
+          {
+            "message_id": "m3",
+            "year": 0,
+            "subject": "S1"
+          },
+          {
+            "message_id": "m2",
+            "year": 2023,
+            "subject": "S3"
+          },
+          {
+            "message_id": "m4",
+            "year": 2024,
+            "subject": "S4"
+          }
+        ]
+      ],
+      "預期": {
+        "years": [
+          2025,
+          2021,
+          2023,
+          2024
+        ],
+        "has_doc_attachment": true,
+        "sample_subjects": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "message_ids": [
+          "m1",
+          "m2",
+          "m3",
+          "m4"
+        ]
+      }
+    },
+    {
+      "名字": "handles_empty_records_list",
+      "reqs": [
+        2
+      ],
+      "參數": [
+        []
+      ],
+      "預期": {
+        "years": [],
+        "has_doc_attachment": false,
+        "sample_subjects": [],
+        "message_ids": []
+      }
+    }
+  ]
+}

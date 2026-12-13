@@ -1,0 +1,23 @@
+task = {
+    "def": 'def collect_auto_archive_filters(stage, scan_complete, domain_stats, min_pass_count, records=None)',
+    "gets": '`stage: str`, `scan_complete: bool`, `domain_stats: list[dict]`, `min_pass_count: int`, `records: list[dict] | None = None`',
+    "returns": '`list[dict]`',
+    "example": '`collect_auto_archive_filters("Staged", True, [...], 2)` -> `[]`；`collect_auto_archive_filters("Finalized", False, [...], 2)` -> `[]`；`collect_auto_archive_filters("Finalized", True, [{"from_domain": "rutenmail.com.tw", "pass_count": 5, "block_count": 0, "undecided_count": 0, "in_spam": 0, "auth_all_pass": True}], 2, [{"kind": "Pass", "from_addr": "notice@rutenmail.com.tw", "from_domain": "rutenmail.com.tw"}])` -> `[]`',
+    "called_by": 'build_hygiene_recommendations',
+}
+
+must_do = [
+    {"what": '`records` 預設值為 `None`'},
+    {"what": 'Fail-Closed 封口閘門：若 `stage != "Finalized"` 或 `scan_complete is not True`，立即回傳空清單 `[]`'},
+    {"what": '定義共享寄件網域集合 `shared = {"gmail.com", "googlemail.com", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com", "proton.me", "protonmail.com", "substack.com", "sendgrid.net", "mailchimp.com", "amazonses.com", "mailgun.org", "postmarkapp.com", "constantcontact.com"}`'},
+    {"what": '呼叫 `collect_generic_sender_domains(records)` 轉成集合 `generic`'},
+    {"what": '巡覽 `domain_stats`，取 `domain = str(st.get("from_domain", "")).lower()`，以 `all([bool(domain), domain not in shared, domain not in generic, st.get("block_count") == 0, st.get("undecided_count") == 0, st.get("in_spam") == 0, st.get("auth_all_pass") is True, "pass_count" in st, st.get("pass_count", -1) >= min_pass_count])` 嚴格 Fail-Closed 篩選（任一必備鍵缺失或屬於通用通知前綴帳號網域皆排除，即使該網域 0 `BLOCK` / 0 `UNDECIDED` 亦降級不進自動歸檔），符合者產出 `{"from_domain": domain, "pass_count": int(st["pass_count"]), "block_count": 0, "undecided_count": 0}`'},
+    {"what": '依 `(-item["pass_count"], item["from_domain"])` 排序回傳。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def collect_generic_sender_domains(records=None)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

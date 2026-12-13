@@ -1,0 +1,23 @@
+task = {
+    "def": 'pub fn triage_email(email: &RawEmail) -> TriageRecord',
+    "gets": '`email: &RawEmail`',
+    "returns": '`TriageRecord`',
+    "example": '將含偽造顯示名稱、文末免責聲明與促銷特徵的 `RawEmail` 正規化為單筆 `TriageRecord`。',
+    "called_by": 'tally_high_category',
+}
+
+must_do = [
+    {"what": '呼叫 `parse_from_address(&email.from_raw)` 取得 `(from_addr, from_domain)`。'},
+    {"what": '呼叫 `strip_trailing_disclaimer(&email.body_raw)` 取得 `(after_disclaimer, disclaimer_stripped)`。'},
+    {"what": '呼叫 `truncate_utf8_bytes(&after_disclaimer, 65536)` 取得 `(body_clean, body_truncated)`。'},
+    {"what": '呼叫 `extract_head_tail_snippets(&body_clean)` 取得 `(head_snippet, tail_snippet)`。'},
+    {"what": '呼叫 `classify_broad_category(email, &from_addr, &from_domain, &body_clean)` 取得 `category`。'},
+    {"what": '回傳組裝完成的 `TriageRecord`（保留 `email.message_id.clone()` 與 `email.thread_id.clone()`）。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn parse_from_address(from_raw: &str) -> (String, String); pub fn strip_trailing_disclaimer(body: &str) -> (String, bool); pub fn truncate_utf8_bytes(text: &str, max_bytes: usize) -> (String, bool); pub fn extract_head_tail_snippets(body: &str) -> (String, String); pub fn classify_broad_category(email: &RawEmail, from_addr: &str, from_domain: &str, body_clean: &str) -> BroadCategory',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

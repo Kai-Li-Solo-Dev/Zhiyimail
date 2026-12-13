@@ -1,0 +1,22 @@
+task = {
+    "def": 'def collect_blocked_domains(domain_stats=None)',
+    "gets": '`domain_stats: list[dict] | None = None`',
+    "returns": '`list[str]`',
+    "example": '`collect_blocked_domains()` -> `[]`；`collect_blocked_domains([{"from_domain": "Bank.TW", "block_count": 2}, {"from_domain": "shop.com", "block_count": 0}])` -> `["bank.tw"]`',
+    "called_by": 'collect_card_fields',
+}
+
+must_do = [
+    {"what": '`domain_stats` 預設值為 `None`'},
+    {"what": '若 `not domain_stats` 則回傳 `[]`'},
+    {"what": '建立空集合 `domains`'},
+    {"what": '巡覽 `domain_stats`，取 `d = str(st.get("from_domain", "")).strip().lower()`'},
+    {"what": '若 `all([bool(d), int(st.get("block_count", 0)) > 0])` 則將 `d` 加入 `domains`'},
+    {"what": '回傳 `sorted(domains)`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,19 @@
+task = {
+    "def": 'def invoke_rust_core(core_bin, payload)',
+    "gets": '`core_bin: str`, `payload: dict`',
+    "returns": '`dict`',
+    "example": '`invoke_rust_core("/bin/cat", {"stage": "Finalized", "evaluated": 2})` -> `{"stage": "Finalized", "evaluated": 2}`；`invoke_rust_core("/bin/false", {"stage": "Staged"})` -> 拋出 `RuntimeError`；`invoke_rust_core("/bin/true", {"stage": "Staged"})` -> 拋出 `RuntimeError`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '將 `payload` 以 `json.dumps(payload, ensure_ascii=False)` 序列化為 JSON 字串 `raw_in`，透過 `subprocess.run([core_bin], input=raw_in, text=True, capture_output=True, check=False)` 呼叫外部核心執行檔'},
+    {"what": '若發生 `OSError`、或 `proc.returncode != 0`、或以 `json.loads(proc.stdout)` 解析時發生 `json.JSONDecodeError`、或解析結果不是 `dict` 型別，一律拋出 `RuntimeError`'},
+    {"what": '成功時回傳解析後的字典（例如核心輸出含 `stage`、`evaluated` 等欄位之 JSON 物件）。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json; import subprocess. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

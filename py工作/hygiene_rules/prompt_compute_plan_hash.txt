@@ -1,0 +1,17 @@
+task = {
+    "def": 'def compute_plan_hash(operations)',
+    "gets": '`operations: list[dict]`',
+    "returns": '`str`',
+    "example": '`compute_plan_hash([])` -> `"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"`',
+    "called_by": 'record_to_delta_op',
+}
+
+must_do = [
+    {"what": '呼叫 `json.dumps(operations, sort_keys=True, separators=(",", ":"), ensure_ascii=False)` 產生確定性 JSON 字串，以 UTF-8 編碼後呼叫 `hashlib.sha256(...).hexdigest()` 回傳小寫十六進位 SHA-256 摘要字串。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

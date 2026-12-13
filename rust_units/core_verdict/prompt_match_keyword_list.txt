@@ -1,0 +1,20 @@
+task = {
+    "def": 'pub fn match_keyword_list(text: &str, ascii_words: &[&str], cjk_terms: &[&str]) -> Option<String>',
+    "gets": '`text: &str`, `ascii_words: &[&str]`, `cjk_terms: &[&str]`',
+    "returns": '`Option<String>`',
+    "example": '`("本月帳單已出", &["invoice"], &["帳單"])` → `Some("帳單")`；`("Salesforce news", &["sale"], &[])` → `None`。',
+    "called_by": 'find_digit_code_otp',
+}
+
+must_do = [
+    {"what": '依序檢查 `cjk_terms`，若 `text.contains(term)` 立即回傳 `Some(term.to_string())`。'},
+    {"what": '再依序檢查 `ascii_words`，若 `has_ascii_word(text, word)` 立即回傳 `Some(word.to_string())`。'},
+    {"what": '都未命中回傳 `None`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn has_ascii_word(haystack: &str, word: &str) -> bool',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

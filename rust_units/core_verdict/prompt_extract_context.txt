@@ -1,0 +1,24 @@
+task = {
+    "def": 'pub fn extract_context(text: &str, needle: &str) -> String',
+    "gets": '`text: &str`, `needle: &str`',
+    "returns": '`String`',
+    "example": '`("請見本月電子發票明細", "發票")` → `"請見本月電子發票明細"`；`("hello", "missing")` → `""`。',
+    "called_by": 'is_gov_domain',
+}
+
+must_do = [
+    {"what": '若 `text.is_empty()` 或 `needle.is_empty()` 回傳 `String::new()`。'},
+    {"what": '`let lower_text = text.to_ascii_lowercase();`'},
+    {"what": '`let lower_needle = needle.to_ascii_lowercase();`。'},
+    {"what": '以 `lower_text.find(&lower_needle)` 找首次命中的位元組索引 `pos`'},
+    {"what": '若為 `None` 回傳 `String::new()`。'},
+    {"what": '`let end = pos + lower_needle.len();`'},
+    {"what": '取 `text[..pos]` 末尾最多 16 個 UTF-8 字元作為 `before`（`text[..pos].chars().rev().take(16).collect::<Vec<_>>().into_iter().rev().collect::<String>()`）、`&text[pos..end]` 作為 `matched`、`text[end..].chars().take(16).collect::<String>()` 作為 `after`。'},
+    {"what": '回傳 `format!("{}{}{}", before, matched, after).trim().to_string()`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

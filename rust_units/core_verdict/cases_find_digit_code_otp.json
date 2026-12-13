@@ -1,0 +1,75 @@
+{
+ "函式": "find_digit_code_otp",
+ "題": [
+  {
+   "名字": "space_4_digit_code",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Your 4 Digit Code is 1234\""
+   ],
+   "預期": "Some(\"4 digit code\".to_string())"
+  },
+  {
+   "名字": "hyphen_6_digit_code",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Enter your 6-digit code: 654321\""
+   ],
+   "預期": "Some(\"6-digit code\".to_string())"
+  },
+  {
+   "名字": "hyphen_6_digit_codes_plural",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Use these 6-digit codes carefully\""
+   ],
+   "預期": "Some(\"6-digit codes\".to_string())"
+  },
+  {
+   "名字": "space_8_digit_codes_plural",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Your 8 digit codes expired\""
+   ],
+   "預期": "Some(\"8 digit codes\".to_string())"
+  },
+  {
+   "名字": "no_leading_digit",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Use a digit code today\""
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "adversarial_alnum_before_digit",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"ID A4-digit code\""
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "adversarial_right_boundary_coder",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"6-digit coder\""
+   ],
+   "預期": "None"
+  }
+ ]
+}

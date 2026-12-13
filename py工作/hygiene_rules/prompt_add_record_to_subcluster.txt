@@ -1,0 +1,22 @@
+task = {
+    "def": 'def add_record_to_subcluster(bucket, rec)',
+    "gets": '`bucket: dict`, `rec: dict`',
+    "returns": '`dict`',
+    "example": '`add_record_to_subcluster(entry, {"message_id": "m2", "kind": "Pass", "subject": "Sale"})` -> 保留 `subcluster_id`、`category`、`from_domain`、`year`、`has_list_unsubscribe`，`count` 變 1、`pass_count` 變 1、`sample_subjects` 含 `"Sale"`、`message_ids` 為 `["m2"]`',
+    "called_by": 'build_subclusters',
+}
+
+must_do = [
+    {"what": '建立 `bucket` 的淺拷貝（保留原鍵 `subcluster_id`、`category`、`from_domain`、`year`、`has_list_unsubscribe`）並複製 `sample_subjects` 與 `message_ids` 清單避免修改原輸入'},
+    {"what": '將 `count` 加 1'},
+    {"what": '依對照表 `{"Pass": "pass_count", "Block": "block_count", "Undecided": "undecided_count"}` 查詢 `rec.get("kind", "")`，若命中對應鍵則將該計數加 1'},
+    {"what": '取 `subj = str(rec.get("subject", ""))`，若 `subj` 非空且尚未在 `sample_subjects` 中且 `len(sample_subjects) < 3` 則附加至 `sample_subjects`'},
+    {"what": '將 `str(rec.get("message_id", ""))` 附加至 `message_ids` 並將 `message_ids` 依字典序排序'},
+    {"what": '回傳更新後的小分類字典。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

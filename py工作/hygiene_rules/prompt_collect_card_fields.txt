@@ -1,0 +1,23 @@
+task = {
+    "def": 'def collect_card_fields(recs)',
+    "gets": '`recs: list[dict]`',
+    "returns": '`dict`',
+    "example": '`collect_card_fields([{"message_id": "m2", "year": 2025, "subject": "S1", "attachment_exts": [".pdf"]}, {"message_id": "m1", "year": 2021, "subject": "S2"}])` -> `{"years": [2025, 2021], "has_doc_attachment": True, "sample_subjects": ["S1", "S2"], "message_ids": ["m1", "m2"]}`',
+    "called_by": 'build_decision_card',
+}
+
+must_do = [
+    {"what": '初始化 `years = []`、`subjects = []`、`mids = set()`、`has_doc = False`'},
+    {"what": '巡覽 `recs`：取 `y = int(rec.get("year", 0))`，若 `y > 0` 則附加至 `years`'},
+    {"what": '以 `has_doc = any([has_doc, has_doc_attachment(rec)])` 更新是否有文件附件'},
+    {"what": '取 `subj = str(rec.get("subject", ""))`，若 `all([bool(subj), subj not in subjects, len(subjects) < 3])` 則附加至 `subjects`'},
+    {"what": '取 `mid = str(rec.get("message_id", ""))`，若 `mid` 非空則加入 `mids`'},
+    {"what": '回傳字典 `{"years": years, "has_doc_attachment": has_doc, "sample_subjects": subjects, "message_ids": sorted(mids)}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def has_doc_attachment(rec)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

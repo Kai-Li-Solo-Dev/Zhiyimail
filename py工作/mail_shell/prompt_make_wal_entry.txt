@@ -1,0 +1,17 @@
+task = {
+    "def": 'def make_wal_entry(plan_hash, op)',
+    "gets": '`plan_hash: str`, `op: dict`',
+    "returns": '`dict`',
+    "example": '`make_wal_entry("abc123", {"op_type": "delta_labels", "message_id": "m001", "add_labels": ["Zhiyi-ToDelete"], "remove_labels": ["INBOX"]})` -> `{"plan_hash": "abc123", "message_id": "m001", "add_labels": ["Zhiyi-ToDelete"], "remove_labels": ["INBOX"], "action": "apply"}`',
+    "called_by": 'verify_plan_ready',
+}
+
+must_do = [
+    {"what": '建立單筆寫前日誌（WAL）字典，回傳 `{"plan_hash": str(plan_hash), "message_id": str(op.get("message_id", "")), "add_labels": list(op.get("add_labels", [])), "remove_labels": list(op.get("remove_labels", [])), "action": "apply"}`（複製清單避免外部參照被修改）。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json; import subprocess. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

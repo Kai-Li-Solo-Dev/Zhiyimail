@@ -1,0 +1,85 @@
+{
+ "函式": "is_finance_domain",
+ "題": [
+  {
+   "名字": "cathaybk_match",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"mail.cathaybk.com.tw\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "cathaysec_match",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"edm.cathaysec.com.tw\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "bok_tw_match",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"ebok.bok.com.tw\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "esunbank_uppercase",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"ESUNBANK.COM.TW\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "fubon_match",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"notice.fubon.com\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "generic_bank_match",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"alerts.mybank.org\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "non_finance_shop",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"shop.example.com\""
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "empty_domain",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"\""
+   ],
+   "預期": "false"
+  }
+ ]
+}

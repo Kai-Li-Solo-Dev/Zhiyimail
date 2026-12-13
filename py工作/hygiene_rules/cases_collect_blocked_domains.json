@@ -1,0 +1,50 @@
+{
+  "函式": "collect_blocked_domains",
+  "題": [
+    {
+      "名字": "default_omitted_arg_returns_empty",
+      "reqs": [
+        2
+      ],
+      "參數": [
+        null
+      ],
+      "預期": []
+    },
+    {
+      "名字": "collects_and_sorts_domains_with_positive_block_count",
+      "reqs": [
+        2,
+        6
+      ],
+      "參數": [
+        [
+          {
+            "from_domain": "Shop.TW",
+            "block_count": 2
+          },
+          {
+            "from_domain": "clean.com",
+            "block_count": 0
+          },
+          {
+            "from_domain": "Bank.TW",
+            "block_count": 1
+          },
+          {
+            "from_domain": "bank.tw",
+            "block_count": 3
+          },
+          {
+            "from_domain": "",
+            "block_count": 5
+          }
+        ]
+      ],
+      "預期": [
+        "bank.tw",
+        "shop.tw"
+      ]
+    }
+  ]
+}

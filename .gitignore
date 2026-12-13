@@ -1,0 +1,15 @@
+# Build & caches
+target/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# Gmail OAuth credentials & tokens (NEVER commit)
+credentials.json
+token.json
+token_readonly.json
+token_modify.json
+
+# Local scan & WAL outputs (contain personal inbox metadata)
+out/
+*.wal.json

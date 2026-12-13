@@ -1,0 +1,26 @@
+task = {
+    "def": 'pub fn classify_broad_category(email: &RawEmail, from_addr: &str, from_domain: &str, body_clean: &str) -> BroadCategory',
+    "gets": '`email: &RawEmail`, `from_addr: &str`, `from_domain: &str`, `body_clean: &str`',
+    "returns": '`BroadCategory`',
+    "example": '`in_spam=true` 且主旨含 `"發票"` → `BroadCategory::SpamFolder`；`messages@facebookmail.com` → `BroadCategory::SocialDm`；`automail@ms1.1111.com.tw` 配對簡式版 → `BroadCategory::HrMatchingDigest`；國泰證券非硬保護信 → `BroadCategory::FinanceRelatedNotice`；無折扣詞 edX 電子報 → `BroadCategory::ContentNewsletter`。',
+    "called_by": 'triage_email',
+}
+
+must_do = [
+    {"what": '嚴格依序判定 13 類正交優先順序：'},
+    {"what": '先呼叫 `classify_priority_high(email, from_addr, from_domain, body_clean)`（優先順序 1～5）'},
+    {"what": '若為 `Some(cat)`，直接回傳 `cat`。'},
+    {"what": '優先順序 6（金融／券商關聯通知）：令 `d = from_domain.trim().to_ascii_lowercase()`，若 `["bank", "cathay", "bok.com.tw", "sec.com.tw"].iter().any(|k| d.contains(k))` → 回傳 `BroadCategory::FinanceRelatedNotice`。'},
+    {"what": '優先順序 7（開發者／系統帳號通知）：若 `is_system_dev_notice(email, from_domain, body_clean)` → 回傳 `BroadCategory::SystemDevNotice`。'},
+    {"what": '優先順序 8（折扣促銷信）：若 `is_promo_newsletter(email)` → 回傳 `BroadCategory::PromoNewsletter`。'},
+    {"what": '優先順序 9（內容型電子報／訂閱動態）：若 `is_content_newsletter(email, from_addr, from_domain)` → 回傳 `BroadCategory::ContentNewsletter`。'},
+    {"what": '優先順序 10（人類對話）：若 `is_human_conversation(email, from_addr)` → 回傳 `BroadCategory::HumanConversation`。'},
+    {"what": '優先順序 11（其餘）：回傳 `BroadCategory::Other`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn is_system_dev_notice(email: &RawEmail, from_domain: &str, body_clean: &str) -> bool; pub fn is_promo_newsletter(email: &RawEmail) -> bool; pub fn is_content_newsletter(email: &RawEmail, from_addr: &str, from_domain: &str) -> bool; pub fn is_human_conversation(email: &RawEmail, from_addr: &str) -> bool; pub fn classify_priority_high(email: &RawEmail, from_addr: &str, from_domain: &str, body_clean: &str) -> Option<BroadCategory>',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

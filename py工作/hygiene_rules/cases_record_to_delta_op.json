@@ -1,0 +1,92 @@
+{
+  "函式": "record_to_delta_op",
+  "題": [
+    {
+      "名字": "block_never_overridden_by_approved_ids",
+      "reqs": [
+        5
+      ],
+      "參數": [
+        {
+          "message_id": "m_blk",
+          "kind": "Block",
+          "channel": "PromoMarketing"
+        },
+        [
+          "m_blk"
+        ]
+      ],
+      "預期": null
+    },
+    {
+      "名字": "undecided_not_approved_returns_none",
+      "reqs": [
+        5
+      ],
+      "參數": [
+        {
+          "message_id": "m_und",
+          "kind": "Undecided",
+          "channel": "Inbox"
+        },
+        []
+      ],
+      "預期": null
+    },
+    {
+      "名字": "undecided_approved_produces_inbox_delta_op",
+      "reqs": [
+        5
+      ],
+      "參數": [
+        {
+          "message_id": "m_und",
+          "kind": "Undecided",
+          "channel": "Inbox",
+          "old_labels": [
+            "STARRED",
+            "INBOX"
+          ]
+        },
+        [
+          "m_und"
+        ]
+      ],
+      "預期": {
+        "op_type": "delta_labels",
+        "message_id": "m_und",
+        "add_labels": [
+          "Zhiyi-ToDelete"
+        ],
+        "remove_labels": [
+          "INBOX"
+        ]
+      }
+    },
+    {
+      "名字": "spam_confirm_trash_produces_spam_delta_op",
+      "reqs": [
+        5,
+        6
+      ],
+      "參數": [
+        {
+          "message_id": "m_sp",
+          "kind": "Pass",
+          "channel": "SpamConfirmTrash"
+        },
+        []
+      ],
+      "預期": {
+        "op_type": "delta_labels",
+        "message_id": "m_sp",
+        "add_labels": [
+          "Zhiyi-SpamTrash"
+        ],
+        "remove_labels": [
+          "SPAM"
+        ]
+      }
+    }
+  ]
+}

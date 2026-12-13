@@ -1,0 +1,18 @@
+task = {
+    "def": 'pub fn tally_high_category(mut summary: CategorySummary, category: &BroadCategory) -> CategorySummary',
+    "gets": '`mut summary: CategorySummary`, `category: &BroadCategory`',
+    "returns": '`CategorySummary`',
+    "example": '傳入 `CategorySummary::default()` 與 `&BroadCategory::SocialDm` → `social_dm == 1`。',
+    "called_by": 'tally_low_category',
+}
+
+must_do = [
+    {"what": '依 `category` 累加高優先 6 類欄位（`SpamFolder` → `spam_folder += 1`、`FinanceImportant` → `finance_important += 1`、`SocialDm` → `social_dm += 1`、`SocialDigest` → `social_digest += 1`、`HrApplicantReply` → `hr_applicant_reply += 1`、`HrMatchingDigest` → `hr_matching_digest += 1`；其餘 `_ => {}`）。'},
+    {"what": '回傳 `summary`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

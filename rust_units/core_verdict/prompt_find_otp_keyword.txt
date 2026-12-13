@@ -1,0 +1,21 @@
+task = {
+    "def": 'pub fn find_otp_keyword(subject: &str, body: &str) -> Option<(String, String)>',
+    "gets": '`subject: &str`, `body: &str`',
+    "returns": '`Option<(String, String)>`（回傳 `Some((matched_field, keyword))`）',
+    "example": '`("您的登入驗證碼", "123456")` → `Some(("subject", "驗證碼"))`；`("Your 4 Digit Code", "1234")` → `Some(("subject", "4 digit code"))`；`("Hotpot dinner", "Your passcode is 1234")` → `None`。',
+    "called_by": 'find_hard_protect_keyword',
+}
+
+must_do = [
+    {"what": 'OTP 關鍵字定義：CJK 為 `["驗證碼", "動態密碼"]`，ASCII 為 `["verification code", "verification codes", "one-time code", "otp"]`（刻意不含 `"passcode"`）。'},
+    {"what": '先對 `subject` 呼叫 `match_keyword_list(subject, &ascii, &cjk).or_else(|| find_digit_code_otp(subject))`，若 `Some(kw)` 回傳 `Some(("subject".to_string(), kw))`。'},
+    {"what": '再對 `body` 呼叫 `match_keyword_list(body, &ascii, &cjk).or_else(|| find_digit_code_otp(body))`，若 `Some(kw)` 回傳 `Some(("body_clean".to_string(), kw))`。'},
+    {"what": '否則回傳 `None`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn match_keyword_list(text: &str, ascii_words: &[&str], cjk_terms: &[&str]) -> Option<String>; pub fn find_digit_code_otp(text: &str) -> Option<String>',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

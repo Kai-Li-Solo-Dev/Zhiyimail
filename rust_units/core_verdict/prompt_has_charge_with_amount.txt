@@ -1,0 +1,23 @@
+task = {
+    "def": 'pub fn has_charge_with_amount(subject: &str, body: &str) -> Option<String>',
+    "gets": '`subject: &str`, `body: &str`',
+    "returns": '`Option<String>`',
+    "example": '`("Subscription renewed", "Amount: USD 19.99")` → `Some("renewed")`；`("刷卡消費通知", "金額 500 元")` → `Some("刷卡消費")`；`("Subscription renewed", "Thank you")` → `None`。',
+    "called_by": 'match_keyword_list',
+}
+
+must_do = [
+    {"what": '`let combined = format!("{} {}", subject, body);`'},
+    {"what": '`let lower = combined.to_ascii_lowercase();`。'},
+    {"what": '檢查前綴貨幣符號 `["nt$", "usd", "twd", "eur", "$", "£", "¥"]` 後接空白與 ASCII 數字（`has_pre`），或後綴 `\'元\'` 前接空白與 ASCII 數字（`has_post`）'},
+    {"what": '若 `!has_pre && !has_post` 回傳 `None`。'},
+    {"what": '依序檢查 ASCII 扣款／付款動詞清單 `["charged", "paid", "billed", "renewed", "debited"]`（使用 `has_ascii_word(&combined, v)`），再檢查中文扣款／付款動詞清單 `["扣款", "刷卡消費", "刷卡成功", "付款成功", "入帳", "匯款"]`（使用 `combined.contains(v)`），命中第一個即回傳 `Some(v.to_string())`'},
+    {"what": '都未命中回傳 `None`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn has_ascii_word(haystack: &str, word: &str) -> bool',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

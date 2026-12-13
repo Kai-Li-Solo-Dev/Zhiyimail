@@ -1,0 +1,110 @@
+{
+  "函式": "add_record_to_subcluster",
+  "題": [
+    {
+      "名字": "add_duplicate_subject_and_sort_message_ids",
+      "reqs": [
+        1
+      ],
+      "參數": [
+        {
+          "subcluster_id": "promo_newsletter|shop.com|2024|unsub=1",
+          "category": "promo_newsletter",
+          "from_domain": "shop.com",
+          "year": 2024,
+          "has_list_unsubscribe": true,
+          "count": 1,
+          "pass_count": 1,
+          "block_count": 0,
+          "undecided_count": 0,
+          "sample_subjects": [
+            "Big Sale"
+          ],
+          "message_ids": [
+            "m002"
+          ]
+        },
+        {
+          "message_id": "m001",
+          "kind": "Block",
+          "subject": "Big Sale"
+        }
+      ],
+      "預期": {
+        "subcluster_id": "promo_newsletter|shop.com|2024|unsub=1",
+        "category": "promo_newsletter",
+        "from_domain": "shop.com",
+        "year": 2024,
+        "has_list_unsubscribe": true,
+        "count": 2,
+        "pass_count": 1,
+        "block_count": 1,
+        "undecided_count": 0,
+        "sample_subjects": [
+          "Big Sale"
+        ],
+        "message_ids": [
+          "m001",
+          "m002"
+        ]
+      }
+    },
+    {
+      "名字": "cap_sample_subjects_at_three_and_count_undecided",
+      "reqs": [
+        1,
+        6
+      ],
+      "參數": [
+        {
+          "subcluster_id": "promo_newsletter|shop.com|2024|unsub=1",
+          "category": "promo_newsletter",
+          "from_domain": "shop.com",
+          "year": 2024,
+          "has_list_unsubscribe": true,
+          "count": 3,
+          "pass_count": 2,
+          "block_count": 1,
+          "undecided_count": 0,
+          "sample_subjects": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "message_ids": [
+            "m001",
+            "m002",
+            "m003"
+          ]
+        },
+        {
+          "message_id": "m004",
+          "kind": "Undecided",
+          "subject": "S4"
+        }
+      ],
+      "預期": {
+        "subcluster_id": "promo_newsletter|shop.com|2024|unsub=1",
+        "category": "promo_newsletter",
+        "from_domain": "shop.com",
+        "year": 2024,
+        "has_list_unsubscribe": true,
+        "count": 4,
+        "pass_count": 2,
+        "block_count": 1,
+        "undecided_count": 1,
+        "sample_subjects": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "message_ids": [
+          "m001",
+          "m002",
+          "m003",
+          "m004"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "案例": "zhiyimail v1.1 端對端實跑驗收（Rust core_verdict＋mail_triage（13正交分類）＋zhiyimail-core＋Python hygiene_rules（決策卡片＋雙用途寄件人護欄＋零Block重疊）＋mail_shell，37 筆邊界與真實Gmail案例＋流式切片封口＋SPAM獨立通道＋差量冪等回寫與WAL還原）",
+  "方式": "實跑",
+  "預期": {
+    "m001_promo_pass": true,
+    "m024_airline_unsubscribe_undecided": true,
+    "m017a_cross_slice_reconciled_block": true,
+    "m005_spam_bank_rescue_review": true,
+    "m015_spam_auth_fail_phishing": true,
+    "m022_github_notice_not_auto_pass": true,
+    "m007_expired_otp_pass": true,
+    "v11_plural_recovery_codes_block": true,
+    "v11_gov_domain_absolute_block": true,
+    "v11_tw_bank_charge_block": true,
+    "v11_no_blind_promo_tab_pass": true,
+    "v11_social_dm_vs_digest_cards": true,
+    "v11_dual_purpose_sender_guard": true,
+    "v11_zero_block_overlap_human_merge": true,
+    "partial_slice_blocks_domain_filters": true,
+    "delta_rollback_preserves_user_labels": true
+  },
+  "交付": {
+    "m001_promo_pass": true,
+    "m024_airline_unsubscribe_undecided": true,
+    "m017a_cross_slice_reconciled_block": true,
+    "m005_spam_bank_rescue_review": true,
+    "m015_spam_auth_fail_phishing": true,
+    "m022_github_notice_not_auto_pass": true,
+    "m007_expired_otp_pass": true,
+    "v11_plural_recovery_codes_block": true,
+    "v11_gov_domain_absolute_block": true,
+    "v11_tw_bank_charge_block": true,
+    "v11_no_blind_promo_tab_pass": true,
+    "v11_social_dm_vs_digest_cards": true,
+    "v11_dual_purpose_sender_guard": true,
+    "v11_zero_block_overlap_human_merge": true,
+    "partial_slice_blocks_domain_filters": true,
+    "delta_rollback_preserves_user_labels": true
+  }
+}

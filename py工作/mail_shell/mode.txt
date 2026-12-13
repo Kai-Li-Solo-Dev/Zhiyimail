@@ -1,0 +1,4 @@
+language: python
+mode: direct
+writer: config
+structure_map: ../../結構圖.md

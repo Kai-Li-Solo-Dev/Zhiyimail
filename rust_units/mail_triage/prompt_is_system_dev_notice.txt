@@ -1,0 +1,23 @@
+task = {
+    "def": 'pub fn is_system_dev_notice(email: &RawEmail, from_domain: &str, body_clean: &str) -> bool',
+    "gets": '`email: &RawEmail`, `from_domain: &str`, `body_clean: &str`',
+    "returns": '`bool`（Rust 布林值，回傳 `true` 或 `false`）',
+    "example": '`from_domain="github.com"` → `true`；`from_domain="pypi.org"` → `true`；`from_domain="crates.io"` → `true`；主旨 `"Verify your email address"` → `true`。',
+    "called_by": 'is_promo_newsletter',
+}
+
+must_do = [
+    {"what": '`let d = from_domain.trim().to_ascii_lowercase();`'},
+    {"what": '若 `domain_matches_any(&d, &["github.com", "gitlab.com", "pypi.org", "crates.io", "gogoro.com"])`，回傳 `true`。'},
+    {"what": '若 `["jira", "sentry", "circleci"].iter().any(|k| d.contains(k))`，回傳 `true`。'},
+    {"what": '令 `subj_low = email.subject.to_ascii_lowercase()`、`body_low = body_clean.to_ascii_lowercase()`。'},
+    {"what": '若 `["會員驗證", "verify your email", "confirm your email", "登入"].iter().any(|k| subj_low.contains(k) || body_low.contains(k))`，回傳 `true`'},
+    {"what": '否則回傳 `false`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn domain_matches_any(domain: &str, targets: &[&str]) -> bool',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

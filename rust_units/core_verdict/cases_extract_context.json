@@ -1,0 +1,60 @@
+{
+ "函式": "extract_context",
+ "題": [
+  {
+   "名字": "short_cjk_full_context",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"請見本月電子發票明細\"",
+    "\"發票\""
+   ],
+   "預期": "\"請見本月電子發票明細\".to_string()"
+  },
+  {
+   "名字": "ascii_case_insensitive_preserves_original",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Big Summer SALE Now\"",
+    "\"sale\""
+   ],
+   "預期": "\"Big Summer SALE Now\".to_string()"
+  },
+  {
+   "名字": "truncates_to_16_chars_each_side",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"0123456789abcdefghijTARGETklmnopqrstuvwxyz0123456789\"",
+    "\"TARGET\""
+   ],
+   "預期": "\"456789abcdefghijTARGETklmnopqrstuvwxyz\".to_string()"
+  },
+  {
+   "名字": "missing_needle_empty",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"hello world\"",
+    "\"invoice\""
+   ],
+   "預期": "\"\".to_string()"
+  },
+  {
+   "名字": "empty_needle_empty",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"hello world\"",
+    "\"\""
+   ],
+   "預期": "\"\".to_string()"
+  }
+ ]
+}

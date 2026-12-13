@@ -1,0 +1,56 @@
+{
+  "函式": "make_wal_entry",
+  "題": [
+    {
+      "名字": "builds_standard_apply_wal_entry",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        "hash_001",
+        {
+          "op_type": "delta_labels",
+          "message_id": "m001",
+          "add_labels": [
+            "Zhiyi-ToDelete"
+          ],
+          "remove_labels": [
+            "INBOX"
+          ]
+        }
+      ],
+      "預期": {
+        "plan_hash": "hash_001",
+        "message_id": "m001",
+        "add_labels": [
+          "Zhiyi-ToDelete"
+        ],
+        "remove_labels": [
+          "INBOX"
+        ],
+        "action": "apply"
+      }
+    },
+    {
+      "名字": "handles_missing_optional_fields_cleanly",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        "hash_002",
+        {
+          "message_id": "m010"
+        }
+      ],
+      "預期": {
+        "plan_hash": "hash_002",
+        "message_id": "m010",
+        "add_labels": [],
+        "remove_labels": [],
+        "action": "apply"
+      }
+    }
+  ]
+}

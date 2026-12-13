@@ -1,0 +1,29 @@
+task = {
+    "def": 'pub fn check_integrity(email: &EmailInput) -> Option<EmailVerdict>',
+    "gets": '`email: &EmailInput`',
+    "returns": '`Option<EmailVerdict>`',
+    "example": '`parse_error=true` → `Some(Undecided, gate_id="gate.v1.integrity", rule_id="integrity.parse_error")`；欄位皆正常 → `None`。',
+    "called_by": 'apply_spam_protection',
+}
+
+must_do = [
+    {"what": '建立依序檢查陣列 `checks`（7 項）：'},
+    {"what": '1. `(email.parse_error, "integrity.parse_error", "parse_error")`'},
+    {"what": '2. `(email.body_extraction_failed, "integrity.body_extraction_failed", "body_extraction_failed")`'},
+    {"what": '3. `(email.body_truncated, "integrity.body_truncated", "body_truncated")`'},
+    {"what": '4. `(email.message_id.trim().is_empty(), "integrity.empty_message_id", "message_id")`'},
+    {"what": '5. `(email.from_addr.trim().is_empty(), "integrity.empty_from_addr", "from_addr")`'},
+    {"what": '6. `(email.subject.trim().is_empty(), "integrity.empty_subject", "subject")`'},
+    {"what": '7. `(email.age_days < 0, "integrity.negative_age", "age_days")`'},
+    {"what": '找出第一個 `hit == true` 的項目'},
+    {"what": '若無則回傳 `None`。'},
+    {"what": '若命中，`ctx` 在 `field == "age_days"` 時為 `email.age_days.to_string()`，其餘為 `String::new()`'},
+    {"what": '回傳 `Some(make_verdict(email, VerdictKind::Undecided, ChannelKind::None, "gate.v1.integrity", rule, field, ctx, vec![]))`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn make_verdict(email: &EmailInput, kind: VerdictKind, channel: ChannelKind, gate_id: &str, rule_id: &str, matched_field: &str, matched_context: String, gates_passed: Vec<String>) -> EmailVerdict',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

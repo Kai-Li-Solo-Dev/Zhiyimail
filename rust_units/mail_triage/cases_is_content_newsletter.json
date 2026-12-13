@@ -1,0 +1,83 @@
+{
+ "函式": "is_content_newsletter",
+ "題": [
+  {
+   "名字": "edx_with_unsubscribe_is_content_newsletter",
+   "reqs": [
+    5,
+    9
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"New courses on edX\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"info@edx.org\"",
+    "\"edx.org\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "f1_with_news_prefix_is_content_newsletter",
+   "reqs": [
+    5,
+    9
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Monaco GP Highlights\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"news@f1.com\"",
+    "\"f1.com\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "medium_domain_is_content_newsletter",
+   "reqs": [
+    5,
+    9
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Daily Digest\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"noreply@medium.com\"",
+    "\"medium.com\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "substack_domain_is_content_newsletter",
+   "reqs": [
+    5,
+    9
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Issue #42\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"writer@substack.com\"",
+    "\"substack.com\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "category_promotions_label_is_content_newsletter",
+   "reqs": [
+    5,
+    9
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![\"CATEGORY_PROMOTIONS\".to_string()], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Brand Story\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"hello@brand.example.com\"",
+    "\"brand.example.com\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "personal_email_not_content_newsletter",
+   "reqs": [
+    5,
+    9
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Dinner tonight?\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"bob@friend.example.com\"",
+    "\"friend.example.com\""
+   ],
+   "預期": "false"
+  }
+ ]
+}

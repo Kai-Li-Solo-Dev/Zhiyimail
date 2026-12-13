@@ -1,0 +1,26 @@
+task = {
+    "def": 'pub fn compute_domain_stats(emails: &[EmailInput], verdicts: &[EmailVerdict]) -> Vec<DomainStats>',
+    "gets": '`emails: &[EmailInput]`, `verdicts: &[EmailVerdict]`',
+    "returns": '`Vec<DomainStats>`',
+    "example": '`shop.tw` 與 `Shop.TW` 會合併為單一 `"shop.tw"` 統計項目。',
+    "called_by": 'reconcile_and_finalize',
+}
+
+must_do = [
+    {"what": '建立 `std::collections::BTreeMap<String, DomainStats>`（確保最終結果依小寫 `domain` 字典序排列）。'},
+    {"what": '走訪 `emails.iter().zip(verdicts.iter())`：'},
+    {"what": '將 `v.from_domain.to_ascii_lowercase()` 作為鍵 `domain`，取得或建立預設項目（`DomainStats { domain: domain.clone(), auth_all_pass: true, ..Default::default() }`）。'},
+    {"what": '`entry.total += 1;`'},
+    {"what": '`entry.pass_promo += usize::from(v.kind == VerdictKind::Pass && v.channel == ChannelKind::PromoMarketing);`'},
+    {"what": '`entry.block += usize::from(v.kind == VerdictKind::Block);`'},
+    {"what": '`entry.undecided += usize::from(v.kind == VerdictKind::Undecided);`'},
+    {"what": '`entry.in_spam += usize::from(e.in_spam);`'},
+    {"what": '`entry.auth_all_pass &= e.auth_status == "pass";`'},
+    {"what": '回傳 `map.into_iter().map(|(_, s)| s).collect()`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

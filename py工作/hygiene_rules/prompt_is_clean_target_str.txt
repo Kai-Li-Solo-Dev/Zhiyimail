@@ -1,0 +1,19 @@
+task = {
+    "def": 'def is_clean_target_str(url)',
+    "gets": '`url: str`',
+    "returns": '`bool`',
+    "example": r'`is_clean_target_str("https://a.com/u")` -> `True`；`is_clean_target_str("https://a.com/\n")` -> `False`',
+    "called_by": 'is_valid_host',
+}
+
+must_do = [
+    {"what": '檢查 `url` 必須為 `str` 型別且非空字串'},
+    {"what": '逐字檢查每個字元 `ch` 皆須滿足 `ord(ch) > 32` 且 `ord(ch) != 127`（拒絕空白、換行、Tab 與任何控制字元）'},
+    {"what": '全部符合回傳 `True`，否則回傳 `False`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

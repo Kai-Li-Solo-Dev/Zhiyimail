@@ -1,0 +1,21 @@
+task = {
+    "def": 'pub fn extract_head_tail_snippets(body: &str) -> (String, String)',
+    "gets": '`body: &str`',
+    "returns": '`(String, String)`（回傳 `(head_snippet, tail_snippet)`）',
+    "example": '`"First. Second! Third? Fourth."` → `("First Second", "Third Fourth")`；`"第一句。第二句！"` → `("第一句 第二句", "")`。',
+    "called_by": 'has_ascii_word',
+}
+
+must_do = [
+    {"what": r'''依句末符號 `'.' | '!' | '?' | '。' | '！' | '？' | '\n' | '\r'` 切分 `body`，每段執行 `.trim()` 並過濾 `!s.is_empty()` 收集為 `sentences: Vec<&str>`。'''},
+    {"what": '`head_raw` 為前最多 2 句（`sentences.iter().take(2).copied().collect::<Vec<_>>().join(" ")`），再截斷至最多 300 個 UTF-8 字元（`head_raw.chars().take(300).collect::<String>()`）。'},
+    {"what": '若 `sentences.len() <= 2`，`tail_snippet` 為 `String::new()`'},
+    {"what": '否則取最後 2 句（`sentences[sentences.len() - 2..].join(" ")`）並截斷至最多 300 個 UTF-8 字元。'},
+    {"what": '回傳 `(head_snippet, tail_snippet)`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

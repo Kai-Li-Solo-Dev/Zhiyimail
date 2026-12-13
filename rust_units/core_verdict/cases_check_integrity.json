@@ -1,0 +1,85 @@
+{
+ "函式": "check_integrity",
+ "題": [
+  {
+   "名字": "valid_email_returns_none",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m1\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"a@b.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 0, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hi\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "parse_error_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m1\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: true }"
+   ],
+   "預期": "Some(EmailVerdict { message_id: \"m1\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.integrity\".to_string(), rule_id: \"integrity.parse_error\".to_string(), matched_field: \"parse_error\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![] })"
+  },
+  {
+   "名字": "body_extraction_failed_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m2\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: true, parse_error: false }"
+   ],
+   "預期": "Some(EmailVerdict { message_id: \"m2\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.integrity\".to_string(), rule_id: \"integrity.body_extraction_failed\".to_string(), matched_field: \"body_extraction_failed\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![] })"
+  },
+  {
+   "名字": "body_truncated_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m3\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: true, body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "Some(EmailVerdict { message_id: \"m3\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.integrity\".to_string(), rule_id: \"integrity.body_truncated\".to_string(), matched_field: \"body_truncated\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: true, reconciled_from: None, gates_passed: vec![] })"
+  },
+  {
+   "名字": "empty_message_id_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"   \".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "Some(EmailVerdict { message_id: \"   \".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.integrity\".to_string(), rule_id: \"integrity.empty_message_id\".to_string(), matched_field: \"message_id\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![] })"
+  },
+  {
+   "名字": "empty_from_addr_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_nofrom\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "Some(EmailVerdict { message_id: \"m_nofrom\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.integrity\".to_string(), rule_id: \"integrity.empty_from_addr\".to_string(), matched_field: \"from_addr\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![] })"
+  },
+  {
+   "名字": "empty_subject_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m4\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"   \".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "Some(EmailVerdict { message_id: \"m4\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.integrity\".to_string(), rule_id: \"integrity.empty_subject\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![] })"
+  },
+  {
+   "名字": "negative_age_days_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m5\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: -2, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "Some(EmailVerdict { message_id: \"m5\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.integrity\".to_string(), rule_id: \"integrity.negative_age\".to_string(), matched_field: \"age_days\".to_string(), matched_context: \"-2\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![] })"
+  }
+ ]
+}

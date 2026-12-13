@@ -1,0 +1,106 @@
+{
+  "函式": "validate_unsubscribe_target",
+  "題": [
+    {
+      "名字": "accept_https_with_path_and_query",
+      "reqs": [
+        3,
+        6
+      ],
+      "參數": [
+        "https://promo.shop.com/unsub?token=abc"
+      ],
+      "預期": true
+    },
+    {
+      "名字": "accept_https_with_port",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "https://promo.shop.com:8443/u"
+      ],
+      "預期": true
+    },
+    {
+      "名字": "accept_mailto_valid",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "mailto:leave@promo.shop.com?subject=unsubscribe"
+      ],
+      "預期": true
+    },
+    {
+      "名字": "reject_http_insecure",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "http://promo.shop.com/unsub"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_javascript_xss",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "javascript:alert(1)"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_data_uri",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "data:text/html,<script>alert(1)</script>"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_whitespace_and_newline",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "https://promo.shop.com/unsub\r\nX-Inject:1"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_https_missing_host_dot",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "https://intranet/unsub"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_https_empty_host",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "https:///unsub"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_mailto_missing_domain",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "mailto:unsub@"
+      ],
+      "預期": false
+    }
+  ]
+}

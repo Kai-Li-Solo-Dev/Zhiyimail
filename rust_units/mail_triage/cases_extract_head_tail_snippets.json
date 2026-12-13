@@ -1,0 +1,75 @@
+{
+ "函式": "extract_head_tail_snippets",
+ "題": [
+  {
+   "名字": "empty_body",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"\""
+   ],
+   "預期": "(String::new(), String::new())"
+  },
+  {
+   "名字": "punctuation_and_whitespace_only",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"  ...\\n\\n!!  \""
+   ],
+   "預期": "(String::new(), String::new())"
+  },
+  {
+   "名字": "single_sentence_empty_tail",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"Only one sentence.\""
+   ],
+   "預期": "(\"Only one sentence\".to_string(), String::new())"
+  },
+  {
+   "名字": "two_sentences_empty_tail",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"第一句。第二句！\""
+   ],
+   "預期": "(\"第一句 第二句\".to_string(), String::new())"
+  },
+  {
+   "名字": "three_sentences_overlapping_second",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"第一句。第二句！第三句？\""
+   ],
+   "預期": "(\"第一句 第二句\".to_string(), \"第二句 第三句\".to_string())"
+  },
+  {
+   "名字": "four_sentences_mixed_delimiters_and_newlines",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"First. Second!\\nThird? Fourth.\""
+   ],
+   "預期": "(\"First Second\".to_string(), \"Third Fourth\".to_string())"
+  },
+  {
+   "名字": "over_300_cjk_chars_truncated_at_char_boundary",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "&format!(\"{}。第二句。第三句。\", \"測\".repeat(350))"
+   ],
+   "預期": "(\"測\".repeat(300), \"第二句 第三句\".to_string())"
+  }
+ ]
+}

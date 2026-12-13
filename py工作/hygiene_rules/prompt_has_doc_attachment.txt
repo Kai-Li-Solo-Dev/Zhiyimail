@@ -1,0 +1,19 @@
+task = {
+    "def": 'def has_doc_attachment(rec)',
+    "gets": '`rec: dict`',
+    "returns": '`bool`',
+    "example": '`has_doc_attachment({"attachment_exts": [".PDF"]})` -> `True`；`has_doc_attachment({"attachments": ["report.xlsx"]})` -> `True`；`has_doc_attachment({"attachment_exts": ["png", "jpg"]})` -> `False`',
+    "called_by": 'collect_blocked_domains',
+}
+
+must_do = [
+    {"what": '定義文件與壓縮副檔名集合 `doc_exts = {"pdf", "doc", "docx", "xls", "xlsx", "zip", "7z", "rar", "csv", "ics", "pem", "key"}`'},
+    {"what": '合併 `rec.get("attachment_exts")`（若存在）與 `rec.get("attachments")`（若存在）成清單 `raw`'},
+    {"what": '巡覽 `raw`，將每項轉為字串並取 `str(item).strip().lower().rsplit(".", 1)[-1]`（相容 `".PDF"`、`"pdf"` 與 `"contract.docx"`），若任一項落在 `doc_exts` 中則回傳 `True`，否則回傳 `False`（忽略 `.png`/`.jpg` 等內嵌圖片）。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

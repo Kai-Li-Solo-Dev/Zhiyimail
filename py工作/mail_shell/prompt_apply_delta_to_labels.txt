@@ -1,0 +1,17 @@
+task = {
+    "def": 'def apply_delta_to_labels(current_labels, add_labels, remove_labels)',
+    "gets": '`current_labels: list[str]`, `add_labels: list[str]`, `remove_labels: list[str]`',
+    "returns": '`list[str]`',
+    "example": '`apply_delta_to_labels(["INBOX", "STARRED", "Tax-2025"], ["Zhiyi-ToDelete"], ["INBOX"])` -> `["STARRED", "Tax-2025", "Zhiyi-ToDelete"]`；`apply_delta_to_labels(["STARRED", "Zhiyi-ToDelete"], ["Zhiyi-ToDelete"], ["INBOX"])` -> `["STARRED", "Zhiyi-ToDelete"]`',
+    "called_by": 'reverse_delta_to_labels',
+}
+
+must_do = [
+    {"what": '將 `current_labels`、`remove_labels`、`add_labels` 轉為集合，先從 `set(current_labels)` 減去 `set(remove_labels)`，再與 `set(add_labels)` 取聯集，完整保留不在 `remove_labels` 內的其他使用者標籤（如 `STARRED`、`Tax-2025`），最後回傳依字典序排序且去重的字串清單 `sorted(...)`（重複套用具冪等性）。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json; import subprocess. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

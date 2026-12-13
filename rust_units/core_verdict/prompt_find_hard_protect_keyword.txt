@@ -1,0 +1,26 @@
+task = {
+    "def": 'pub fn find_hard_protect_keyword(subject: &str, body: &str) -> Option<(String, String, String)>',
+    "gets": '`subject: &str`, `body: &str`',
+    "returns": '`Option<(String, String, String)>`（回傳 `Some((rule_id, matched_field, keyword))`）',
+    "example": '`("3月信用卡對帳單", "")` → `Some(("hard.finance", "subject", "對帳單"))`；`("GitHub recovery codes", "")` → `Some(("hard.security", "subject", "recovery codes"))`；`("網銀登入成功通知", "")` → `Some(("hard.security", "subject", "登入成功通知"))`。',
+    "called_by": 'check_pre_gates',
+}
+
+must_do = [
+    {"what": '依序定義三組規則 `(rule_id, ascii_words, cjk_terms)`（英文詞界支援單複數，並納入台灣金融消費與網銀登入警示）：'},
+    {"what": '1. `("hard.finance", &["invoice", "invoices", "receipt", "receipts", "billing", "statement", "statements", "tax"], &["發票", "收據", "對帳單", "帳單", "報稅", "所得稅", "保單", "收款確認", "實際支付", "消費授權", "消費彙整", "刷卡消費"])`'},
+    {"what": '2. `("hard.legal", &["contract", "contracts", "agreement", "agreements"], &["合約", "契約", "訴訟", "律師"])`'},
+    {"what": '3. `("hard.security", &["recovery code", "recovery codes", "backup code", "backup codes", "password changed"], &["恢復碼", "備用碼", "密碼已變更", "異地登入", "登入成功通知"])`'},
+    {"what": '依序走訪三組規則：先對 `subject` 呼叫 `match_keyword_list`，命中回傳 `Some((rule_id.to_string(), "subject".to_string(), kw))`'},
+    {"what": '否則對 `body` 呼叫 `match_keyword_list`，命中回傳 `Some((rule_id.to_string(), "body_clean".to_string(), kw))`。'},
+    {"what": '若三組皆未命中，呼叫 `has_charge_with_amount(subject, body)`'},
+    {"what": '若 `Some(kw)`，判斷 `subject.to_ascii_lowercase().contains(&kw.to_ascii_lowercase())` 為真則 `field = "subject"` 否則 `"body_clean"`，回傳 `Some(("hard.charge_amount".to_string(), field.to_string(), kw))`。'},
+    {"what": '否則回傳 `None`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn has_charge_with_amount(subject: &str, body: &str) -> Option<String>; pub fn match_keyword_list(text: &str, ascii_words: &[&str], cjk_terms: &[&str]) -> Option<String>',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

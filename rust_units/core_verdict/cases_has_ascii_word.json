@@ -1,0 +1,93 @@
+{
+ "函式": "has_ascii_word",
+ "題": [
+  {
+   "名字": "exact_case_insensitive_match",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Big SALE today!\"",
+    "\"sale\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "adversarial_salesforce_not_sale",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Salesforce CRM weekly digest\"",
+    "\"sale\""
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "adversarial_ideal_not_deal",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"An ideal architecture choice\"",
+    "\"deal\""
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "adversarial_hotpot_not_otp",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Tonight hotpot dinner invite\"",
+    "\"otp\""
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "adversarial_underscore_boundary",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"token_otp_code\"",
+    "\"otp\""
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "match_at_start_and_punctuation",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"OTP: 998877\"",
+    "\"otp\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "multi_word_phrase_match",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Your Verification Code is 4455\"",
+    "\"verification code\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "empty_word_false",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"anything\"",
+    "\"\""
+   ],
+   "預期": "false"
+  }
+ ]
+}

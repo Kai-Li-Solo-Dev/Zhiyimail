@@ -1,0 +1,65 @@
+{
+ "函式": "validate_email_candidate",
+ "題": [
+  {
+   "名字": "valid_mixed_case_and_whitespace",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"  Promo@Shop.Example.COM  \""
+   ],
+   "預期": "Some((\"promo@shop.example.com\".to_string(), \"shop.example.com\".to_string()))"
+  },
+  {
+   "名字": "reject_no_dot_in_domain",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"user@localhost\""
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "reject_multiple_at_signs",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"a@b@c.com\""
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "reject_empty_local_or_domain",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"@example.com\""
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "reject_leading_or_trailing_dot_in_domain",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"user@.example.com\""
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "reject_internal_whitespace",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"alice bob@example.com\""
+   ],
+   "預期": "None"
+  }
+ ]
+}

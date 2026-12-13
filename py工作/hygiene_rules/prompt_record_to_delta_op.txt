@@ -1,0 +1,21 @@
+task = {
+    "def": 'def record_to_delta_op(rec, approved_ids)',
+    "gets": '`rec: dict`, `approved_ids: list[str]`',
+    "returns": '`dict | None`',
+    "example": '`record_to_delta_op({"message_id": "m1", "kind": "Block", "channel": "Inbox"}, ["m1"])` -> `None`；`record_to_delta_op({"message_id": "m2", "kind": "Pass", "channel": "SpamConfirmTrash"}, [])` -> `{"op_type": "delta_labels", "message_id": "m2", "add_labels": ["Zhiyi-SpamTrash"], "remove_labels": ["SPAM"]}`',
+    "called_by": 'build_cleanup_plan',
+}
+
+must_do = [
+    {"what": '取 `kind = rec.get("kind", "")` 與 `mid = str(rec.get("message_id", ""))`'},
+    {"what": '**零 `BLOCK` 重疊不變量**：若 `kind == "Block"` 立即回傳 `None`（絕不允許 `approved_ids` 覆寫 `Block`）'},
+    {"what": '若 `mid` 為空字串回傳 `None`'},
+    {"what": '若 `kind != "Pass"` 且 `mid not in approved_ids` 回傳 `None`'},
+    {"what": '以對照表 `{"SpamConfirmTrash": (["Zhiyi-SpamTrash"], ["SPAM"])}.get(rec.get("channel"), (["Zhiyi-ToDelete"], ["INBOX"]))` 取得 `(add_labels, remove_labels)`，回傳 `{"op_type": "delta_labels", "message_id": mid, "add_labels": add_labels, "remove_labels": remove_labels}`（僅差量標籤操作，絕不整組覆寫標籤或永久刪除）。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

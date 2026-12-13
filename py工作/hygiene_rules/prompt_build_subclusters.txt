@@ -1,0 +1,24 @@
+task = {
+    "def": 'def build_subclusters(records, target_category)',
+    "gets": '`records: list[dict]`, `target_category: str`',
+    "returns": '`list[dict]`',
+    "example": '`build_subclusters([...], "promo_newsletter")` -> 僅保留 `promo_newsletter`，每組含 `pass_count`、`block_count`、`undecided_count`、`sample_subjects`、`message_ids`，依數量遞減、網域與年份遞增排序；`build_subclusters([...], "")` -> 保留所有大分類各自成組',
+    "called_by": 'is_dual_purpose_sender',
+}
+
+must_do = [
+    {"what": '建立空字典 `groups`'},
+    {"what": '巡覽 `records`，取 `cat = str(rec.get("category", ""))`'},
+    {"what": '若 `target_category` 非空字串且 `cat != target_category` 則略過'},
+    {"what": '否則取 `domain = str(rec.get("from_domain", "")).lower()`、`year = int(rec.get("year", 0))`、`has_unsub = bool(rec.get("has_list_unsubscribe", False))`，以 `(cat, domain, year, has_unsub)` 為分組鍵'},
+    {"what": '若鍵不在 `groups` 中則初始化分組字典 `{"subcluster_id": f"{cat}|{domain}|{year}|unsub={int(has_unsub)}", "category": cat, "from_domain": domain, "year": year, "has_list_unsubscribe": has_unsub, "count": 0, "pass_count": 0, "block_count": 0, "undecided_count": 0, "sample_subjects": [], "message_ids": []}`'},
+    {"what": '再呼叫 `add_record_to_subcluster(groups[key], rec)` 更新該分組'},
+    {"what": '最後將所有分組值轉成清單，依 `(-item["count"], item["from_domain"], item["year"], item["subcluster_id"])` 排序並回傳。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def add_record_to_subcluster(bucket, rec)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

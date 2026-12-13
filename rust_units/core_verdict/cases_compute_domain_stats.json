@@ -1,0 +1,38 @@
+{
+ "函式": "compute_domain_stats",
+ "題": [
+  {
+   "名字": "aggregates_and_sorts_by_domain",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "&[EmailInput { message_id: \"m1\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.tw\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }, EmailInput { message_id: \"m2\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.tw\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }, EmailInput { message_id: \"m3\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"bank.tw\".to_string(), age_days: 60, labels: vec![], in_spam: true, auth_status: \"fail\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }]",
+    "&[EmailVerdict { message_id: \"m1\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.tw\".to_string(), kind: VerdictKind::Pass, channel: ChannelKind::PromoMarketing, spam_rescue_review: false, phishing_suspect: false, gate_id: \"\".to_string(), rule_id: \"\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![] }, EmailVerdict { message_id: \"m2\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.tw\".to_string(), kind: VerdictKind::Pass, channel: ChannelKind::ExpiredOtp, spam_rescue_review: false, phishing_suspect: false, gate_id: \"\".to_string(), rule_id: \"\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![] }, EmailVerdict { message_id: \"m3\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"bank.tw\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: true, gate_id: \"\".to_string(), rule_id: \"\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![] }]"
+   ],
+   "預期": "vec![DomainStats { domain: \"bank.tw\".to_string(), total: 1, pass_promo: 0, block: 0, undecided: 1, in_spam: 1, auth_all_pass: false }, DomainStats { domain: \"shop.tw\".to_string(), total: 2, pass_promo: 1, block: 0, undecided: 0, in_spam: 0, auth_all_pass: true }]"
+  },
+  {
+   "名字": "merges_mixed_case_domains_to_lowercase",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "&[EmailInput { message_id: \"m1\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.tw\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }, EmailInput { message_id: \"m4\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"Shop.TW\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }]",
+    "&[EmailVerdict { message_id: \"m1\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.tw\".to_string(), kind: VerdictKind::Pass, channel: ChannelKind::PromoMarketing, spam_rescue_review: false, phishing_suspect: false, gate_id: \"\".to_string(), rule_id: \"\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![] }, EmailVerdict { message_id: \"m4\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"Shop.TW\".to_string(), kind: VerdictKind::Block, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"\".to_string(), rule_id: \"\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![] }]"
+   ],
+   "預期": "vec![DomainStats { domain: \"shop.tw\".to_string(), total: 2, pass_promo: 1, block: 1, undecided: 0, in_spam: 0, auth_all_pass: true }]"
+  },
+  {
+   "名字": "empty_returns_empty",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "&[] as &[EmailInput]",
+    "&[] as &[EmailVerdict]"
+   ],
+   "預期": "Vec::<DomainStats>::new()"
+  }
+ ]
+}

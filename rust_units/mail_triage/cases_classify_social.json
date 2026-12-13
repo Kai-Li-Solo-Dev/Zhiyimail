@@ -1,0 +1,83 @@
+{
+ "函式": "classify_social",
+ "題": [
+  {
+   "名字": "facebook_messages_sender_is_social_dm",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"新訊息\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"messages@facebookmail.com\"",
+    "\"facebookmail.com\"",
+    "\"嗨，最近好嗎？\""
+   ],
+   "預期": "Some(BroadCategory::SocialDm)"
+  },
+  {
+   "名字": "category_social_with_dm_phrase_is_social_dm",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![\"CATEGORY_SOCIAL\".to_string()], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Alex sent you a message\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"notify@app.example.com\"",
+    "\"app.example.com\"",
+    "\"Reply now\""
+   ],
+   "預期": "Some(BroadCategory::SocialDm)"
+  },
+  {
+   "名字": "facebook_groupupdates_is_social_digest",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"社團最新貼文\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"groupupdates@facebookmail.com\"",
+    "\"facebookmail.com\"",
+    "\"本週熱門討論\""
+   ],
+   "預期": "Some(BroadCategory::SocialDigest)"
+  },
+  {
+   "名字": "twitter_info_is_social_digest",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Top tweets for you\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"info@twitter.com\"",
+    "\"twitter.com\"",
+    "\"Highlights from your network\""
+   ],
+   "預期": "Some(BroadCategory::SocialDigest)"
+  },
+  {
+   "名字": "linkedin_and_tumblr_are_social_digest",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"People you may know\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"digest@linkedin.com\"",
+    "\"linkedin.com\"",
+    "\"Grow your network\""
+   ],
+   "預期": "Some(BroadCategory::SocialDigest)"
+  },
+  {
+   "名字": "non_social_returns_none",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Weekly update\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"news@f1.com\"",
+    "\"f1.com\"",
+    "\"Race weekend\""
+   ],
+   "預期": "None"
+  }
+ ]
+}

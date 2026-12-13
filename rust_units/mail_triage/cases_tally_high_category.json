@@ -1,0 +1,38 @@
+{
+ "函式": "tally_high_category",
+ "題": [
+  {
+   "名字": "increments_social_dm",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "CategorySummary::default()",
+    "&BroadCategory::SocialDm"
+   ],
+   "預期": "CategorySummary { total: 0, spam_folder: 0, finance_important: 0, social_dm: 1, social_digest: 0, hr_applicant_reply: 0, hr_matching_digest: 0, booking_order: 0, finance_related_notice: 0, system_dev_notice: 0, promo_newsletter: 0, content_newsletter: 0, human_conversation: 0, other: 0 }"
+  },
+  {
+   "名字": "increments_hr_matching_digest",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "CategorySummary::default()",
+    "&BroadCategory::HrMatchingDigest"
+   ],
+   "預期": "CategorySummary { total: 0, spam_folder: 0, finance_important: 0, social_dm: 0, social_digest: 0, hr_applicant_reply: 0, hr_matching_digest: 1, booking_order: 0, finance_related_notice: 0, system_dev_notice: 0, promo_newsletter: 0, content_newsletter: 0, human_conversation: 0, other: 0 }"
+  },
+  {
+   "名字": "ignores_low_category",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "CategorySummary::default()",
+    "&BroadCategory::ContentNewsletter"
+   ],
+   "預期": "CategorySummary { total: 0, spam_folder: 0, finance_important: 0, social_dm: 0, social_digest: 0, hr_applicant_reply: 0, hr_matching_digest: 0, booking_order: 0, finance_related_notice: 0, system_dev_notice: 0, promo_newsletter: 0, content_newsletter: 0, human_conversation: 0, other: 0 }"
+  }
+ ]
+}

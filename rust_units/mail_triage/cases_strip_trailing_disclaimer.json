@@ -1,0 +1,85 @@
+{
+ "函式": "strip_trailing_disclaimer",
+ "題": [
+  {
+   "名字": "strip_english_confidentiality_notice_last_para",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"Hi team,\\n\\nSee attached report.\\n\\nCONFIDENTIALITY NOTICE: This email is intended only for the recipient.\""
+   ],
+   "預期": "(\"Hi team,\\n\\nSee attached report.\".to_string(), true)"
+  },
+  {
+   "名字": "strip_chinese_disclaimer_with_crlf",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"您好，這是會議紀錄。\\r\\n\\r\\n本郵件僅供指定收件人閱讀，若誤收請立即刪除本郵件。\""
+   ],
+   "預期": "(\"您好，這是會議紀錄。\".to_string(), true)"
+  },
+  {
+   "名字": "single_paragraph_disclaimer_never_stripped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"Confidentiality Notice: this is the only paragraph in the email.\""
+   ],
+   "預期": "(\"Confidentiality Notice: this is the only paragraph in the email.\".to_string(), false)"
+  },
+  {
+   "名字": "single_paragraph_with_trailing_blank_lines_never_stripped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"本郵件僅供指定收件人閱讀\\n\\n   \\n\\n\""
+   ],
+   "預期": "(\"本郵件僅供指定收件人閱讀\\n\\n   \\n\\n\".to_string(), false)"
+  },
+  {
+   "名字": "oversized_over_1200_bytes_disclaimer_not_stripped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "&format!(\"Hello.\\n\\nConfidentiality Notice: {}\", \"x\".repeat(1200))"
+   ],
+   "預期": "(format!(\"Hello.\\n\\nConfidentiality Notice: {}\", \"x\".repeat(1200)), false)"
+  },
+  {
+   "名字": "exact_1200_bytes_disclaimer_stripped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "&format!(\"Hello.\\n\\nConfidentiality Notice: {}\", \"x\".repeat(1176))"
+   ],
+   "預期": "(\"Hello.\".to_string(), true)"
+  },
+  {
+   "名字": "middle_paragraph_disclaimer_not_stripped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"Confidentiality Notice: header\\n\\nActual invoice details\\n\\nBest regards\""
+   ],
+   "預期": "(\"Confidentiality Notice: header\\n\\nActual invoice details\\n\\nBest regards\".to_string(), false)"
+  },
+  {
+   "名字": "normal_multi_paragraph_unchanged",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"Paragraph one.\\n\\nParagraph two.\""
+   ],
+   "預期": "(\"Paragraph one.\\n\\nParagraph two.\".to_string(), false)"
+  }
+ ]
+}

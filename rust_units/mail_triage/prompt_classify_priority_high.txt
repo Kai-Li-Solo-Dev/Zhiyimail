@@ -1,0 +1,24 @@
+task = {
+    "def": 'pub fn classify_priority_high(email: &RawEmail, from_addr: &str, from_domain: &str, body_clean: &str) -> Option<BroadCategory>',
+    "gets": '`email: &RawEmail`, `from_addr: &str`, `from_domain: &str`, `body_clean: &str`',
+    "returns": '`Option<BroadCategory>`（命中優先順序 1～5 時回傳 `Some(category)`，否則 `None`）',
+    "example": '`in_spam=true` → `Some(BroadCategory::SpamFolder)`；`messages@facebookmail.com` → `Some(BroadCategory::SocialDm)`；高鐵／Trip.com／機票 → `Some(BroadCategory::BookingOrder)`；一般電子報 → `None`。',
+    "called_by": 'classify_broad_category',
+}
+
+must_do = [
+    {"what": '嚴格依序判定前 5 個正交優先層級：'},
+    {"what": '1. 若 `email.in_spam` → 回傳 `Some(BroadCategory::SpamFolder)`。'},
+    {"what": '2. 若 `is_finance_important(email, from_domain, body_clean)` → 回傳 `Some(BroadCategory::FinanceImportant)`。'},
+    {"what": '3. 若 `let Some(cat) = classify_social(email, from_addr, from_domain, body_clean)` → 回傳 `Some(cat)`。'},
+    {"what": '4. 若 `let Some(cat) = classify_hr(email, from_domain, body_clean)` → 回傳 `Some(cat)`。'},
+    {"what": '5. 訂票／訂單通知：令 `subj_low = email.subject.to_ascii_lowercase()`、`body_low = body_clean.to_ascii_lowercase()`，若 `["訂票確認", "booking confirmation", "訂單資訊", "訂單編號", "機票", "入住"].iter().any(|k| subj_low.contains(k) || body_low.contains(k))` → 回傳 `Some(BroadCategory::BookingOrder)`。'},
+    {"what": '其餘回傳 `None`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn is_finance_important(email: &RawEmail, from_domain: &str, body_clean: &str) -> bool; pub fn classify_social(email: &RawEmail, from_addr: &str, from_domain: &str, body_clean: &str) -> Option<BroadCategory>; pub fn classify_hr(email: &RawEmail, from_domain: &str, body_clean: &str) -> Option<BroadCategory>',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

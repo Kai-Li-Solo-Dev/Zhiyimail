@@ -1,0 +1,24 @@
+task = {
+    "def": 'def rollback_from_wal(mailbox, wal_entries)',
+    "gets": '`mailbox: dict[str, list[str]]`, `wal_entries: list[dict]`',
+    "returns": '`dict`',
+    "example": '`rollback_from_wal({"m001": ["Zhiyi-ToDelete", "STARRED"]}, [{"plan_hash": "h1", "message_id": "m001", "add_labels": ["Zhiyi-ToDelete"], "remove_labels": ["INBOX"], "action": "apply"}])` -> `{"ok": True, "rolled_back": 1, "skipped_ids": []}`；`rollback_from_wal({"m001": ["Zhiyi-ToDelete"]}, [{"message_id": "m999", "add_labels": ["Zhiyi-ToDelete"], "remove_labels": ["INBOX"], "action": "apply"}])` -> `{"ok": True, "rolled_back": 0, "skipped_ids": ["m999"]}`',
+    "called_by": 'build_core_payload',
+}
+
+must_do = [
+    {"what": '初始化 `rolled_back = 0` 與空清單 `skipped_ids`'},
+    {"what": '以 `reversed(wal_entries)` 逆序巡覽每筆紀錄 `entry`'},
+    {"what": '若 `entry.get("action") != "apply"` 則略過'},
+    {"what": '取 `mid = str(entry.get("message_id", ""))`'},
+    {"what": '若 `mid not in mailbox`，將 `mid` 附加至 `skipped_ids` 並略過'},
+    {"what": '否則呼叫 `reverse_delta_to_labels(mailbox[mid], entry.get("add_labels", []), entry.get("remove_labels", []))` 更新 `mailbox[mid]`（保留使用者事後新增的標籤與星號）並將 `rolled_back` 加 1'},
+    {"what": '最後回傳 `{"ok": True, "rolled_back": rolled_back, "skipped_ids": skipped_ids}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json; import subprocess. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def reverse_delta_to_labels(current_labels, add_labels, remove_labels)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,20 @@
+task = {
+    "def": 'pub fn summarize_categories(records: &[TriageRecord]) -> CategorySummary',
+    "gets": '`records: &[TriageRecord]`',
+    "returns": '`CategorySummary`',
+    "example": '空切片 `&[]` → 全為 0 的 `CategorySummary`；含各 1 筆 13 類紀錄 → `total: 13` 且 13 個分類計數皆為 `1`。',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '建立 `let mut summary = CategorySummary::default();`，設定 `summary.total = records.len();`。'},
+    {"what": '走訪 `records`，依序呼叫 `summary = tally_high_category(summary, &rec.category);` 與 `summary = tally_low_category(summary, &rec.category);`。'},
+    {"what": '回傳 `summary`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn tally_high_category(mut summary: CategorySummary, category: &BroadCategory) -> CategorySummary; pub fn tally_low_category(mut summary: CategorySummary, category: &BroadCategory) -> CategorySummary',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

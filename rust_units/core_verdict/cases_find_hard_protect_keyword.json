@@ -1,0 +1,203 @@
+{
+ "函式": "find_hard_protect_keyword",
+ "題": [
+  {
+   "名字": "finance_cjk_subject",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"3月信用卡對帳單\"",
+    "\"詳情請見內文\""
+   ],
+   "預期": "Some((\"hard.finance\".to_string(), \"subject\".to_string(), \"對帳單\".to_string()))"
+  },
+  {
+   "名字": "finance_en_body",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Monthly summary\"",
+    "\"Attached is your invoice #42\""
+   ],
+   "預期": "Some((\"hard.finance\".to_string(), \"body_clean\".to_string(), \"invoice\".to_string()))"
+  },
+  {
+   "名字": "legal_contract_subject",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Updated Service Agreement\"",
+    "\"Please review\""
+   ],
+   "預期": "Some((\"hard.legal\".to_string(), \"subject\".to_string(), \"agreement\".to_string()))"
+  },
+  {
+   "名字": "security_backup_code_body",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Account setup\"",
+    "\"Store your backup code safely\""
+   ],
+   "預期": "Some((\"hard.security\".to_string(), \"body_clean\".to_string(), \"backup code\".to_string()))"
+  },
+  {
+   "名字": "cross_field_charge_amount",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Subscription renewed\"",
+    "\"Amount USD 29.00\""
+   ],
+   "預期": "Some((\"hard.charge_amount\".to_string(), \"subject\".to_string(), \"renewed\".to_string()))"
+  },
+  {
+   "名字": "plain_promo_none",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Weekend Sale 50% off\"",
+    "\"Shop now and save\""
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "security_recovery_codes_plural",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"GitHub two-factor recovery codes\"",
+    "\"Save them\""
+   ],
+   "預期": "Some((\"hard.security\".to_string(), \"subject\".to_string(), \"recovery codes\".to_string()))"
+  },
+  {
+   "名字": "security_backup_codes_plural",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Account security\"",
+    "\"Store your backup codes safely\""
+   ],
+   "預期": "Some((\"hard.security\".to_string(), \"body_clean\".to_string(), \"backup codes\".to_string()))"
+  },
+  {
+   "名字": "finance_invoices_plural",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Your monthly invoices\"",
+    "\"See attached\""
+   ],
+   "預期": "Some((\"hard.finance\".to_string(), \"subject\".to_string(), \"invoices\".to_string()))"
+  },
+  {
+   "名字": "finance_receipts_plural",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Order archive\"",
+    "\"Download your receipts\""
+   ],
+   "預期": "Some((\"hard.finance\".to_string(), \"body_clean\".to_string(), \"receipts\".to_string()))"
+  },
+  {
+   "名字": "finance_statements_plural",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Annual statements ready\"",
+    "\"Log in\""
+   ],
+   "預期": "Some((\"hard.finance\".to_string(), \"subject\".to_string(), \"statements\".to_string()))"
+  },
+  {
+   "名字": "legal_contracts_plural",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Signed contracts attached\"",
+    "\"FYI\""
+   ],
+   "預期": "Some((\"hard.legal\".to_string(), \"subject\".to_string(), \"contracts\".to_string()))"
+  },
+  {
+   "名字": "legal_agreements_plural",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Updated agreements\"",
+    "\"Please review\""
+   ],
+   "預期": "Some((\"hard.legal\".to_string(), \"subject\".to_string(), \"agreements\".to_string()))"
+  },
+  {
+   "名字": "tw_finance_receipt_confirm",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"FamiTicket 收款確認通知\"",
+    "\"訂單完成\""
+   ],
+   "預期": "Some((\"hard.finance\".to_string(), \"subject\".to_string(), \"收款確認\".to_string()))"
+  },
+  {
+   "名字": "tw_finance_actual_payment",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"ChargeSPOT 實際支付 NT$30\"",
+    "\"感謝使用\""
+   ],
+   "預期": "Some((\"hard.finance\".to_string(), \"subject\".to_string(), \"實際支付\".to_string()))"
+  },
+  {
+   "名字": "tw_finance_consumption_summary",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"國泰世華消費彙整通知\"",
+    "\"本月筆數\""
+   ],
+   "預期": "Some((\"hard.finance\".to_string(), \"subject\".to_string(), \"消費彙整\".to_string()))"
+  },
+  {
+   "名字": "tw_finance_auth_and_card",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"刷卡消費授權通知\"",
+    "\"金額 100\""
+   ],
+   "預期": "Some((\"hard.finance\".to_string(), \"subject\".to_string(), \"消費授權\".to_string()))"
+  },
+  {
+   "名字": "tw_security_login_success",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"網銀登入成功通知\"",
+    "\"IP 1.2.3.4\""
+   ],
+   "預期": "Some((\"hard.security\".to_string(), \"subject\".to_string(), \"登入成功通知\".to_string()))"
+  }
+ ]
+}

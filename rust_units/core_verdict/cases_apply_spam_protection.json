@@ -1,0 +1,75 @@
+{
+ "函式": "apply_spam_protection",
+ "題": [
+  {
+   "名字": "spam_auth_fail_keyword_becomes_undecided_phishing",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m015\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: true, auth_status: \"fail\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "\"hard.finance\"",
+    "\"subject\"",
+    "\"對帳單\".to_string()",
+    "false"
+   ],
+   "預期": "EmailVerdict { message_id: \"m015\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: true, gate_id: \"gate.v1.hard_protect\".to_string(), rule_id: \"hard.finance\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"對帳單\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string()] }"
+  },
+  {
+   "名字": "spam_auth_pass_keyword_becomes_block_rescue",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m005\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: true, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "\"hard.finance\"",
+    "\"subject\"",
+    "\"對帳單\".to_string()",
+    "false"
+   ],
+   "預期": "EmailVerdict { message_id: \"m005\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Block, channel: ChannelKind::None, spam_rescue_review: true, phishing_suspect: false, gate_id: \"gate.v1.hard_protect\".to_string(), rule_id: \"hard.finance\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"對帳單\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string()] }"
+  },
+  {
+   "名字": "spam_auth_unknown_keyword_becomes_block_rescue",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m006\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: true, auth_status: \"unknown\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "\"hard.finance\"",
+    "\"subject\"",
+    "\"發票\".to_string()",
+    "false"
+   ],
+   "預期": "EmailVerdict { message_id: \"m006\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Block, channel: ChannelKind::None, spam_rescue_review: true, phishing_suspect: false, gate_id: \"gate.v1.hard_protect\".to_string(), rule_id: \"hard.finance\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"發票\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string()] }"
+  },
+  {
+   "名字": "permanent_flag_in_spam_auth_fail_stays_block_no_rescue",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m009\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: true, auth_status: \"fail\".to_string(), is_starred: true, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "\"hard.starred\"",
+    "\"is_starred\"",
+    "\"true\".to_string()",
+    "true"
+   ],
+   "預期": "EmailVerdict { message_id: \"m009\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Block, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.hard_protect\".to_string(), rule_id: \"hard.starred\".to_string(), matched_field: \"is_starred\".to_string(), matched_context: \"true\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string()] }"
+  },
+  {
+   "名字": "inbox_keyword_block_no_rescue",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m010\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "\"hard.legal\"",
+    "\"subject\"",
+    "\"合約\".to_string()",
+    "false"
+   ],
+   "預期": "EmailVerdict { message_id: \"m010\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Block, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.hard_protect\".to_string(), rule_id: \"hard.legal\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"合約\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string()] }"
+  }
+ ]
+}

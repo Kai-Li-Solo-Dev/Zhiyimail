@@ -1,0 +1,22 @@
+task = {
+    "def": 'pub fn check_conflict(email: &EmailInput, min_age_days: i32) -> Option<EmailVerdict>',
+    "gets": '`email: &EmailInput`, `min_age_days: i32`',
+    "returns": '`Option<EmailVerdict>`',
+    "example": '`attachment_exts=[".pdf"]` → `Some(Undecided, "conflict.doc_attachment")`；`auth_status="fail"` → `Some(Undecided, phishing_suspect=true, "conflict.inbox_auth_fail")`。',
+    "called_by": 'check_clear_pass',
+}
+
+must_do = [
+    {"what": '`let passed = vec!["gate.v1.integrity".to_string(), "gate.v1.hard_protect".to_string()];`'},
+    {"what": '文件／壓縮附件副檔名清單：`[".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip", ".7z", ".rar", ".csv", ".ics", ".pem", ".key"]`。若 `email.attachment_exts` 中有任一項轉小寫（`to_ascii_lowercase()`）後在此清單內，取第一個命中原字串 `ext`，回傳 `Some(make_verdict(email, VerdictKind::Undecided, ChannelKind::None, "gate.v1.conflict", "conflict.doc_attachment", "attachment_exts", ext.clone(), passed))`。'},
+    {"what": '若 `email.auth_status == "fail"`，建立 `mut v = make_verdict(email, VerdictKind::Undecided, ChannelKind::None, "gate.v1.conflict", "conflict.inbox_auth_fail", "auth_status", "fail".to_string(), passed)`，設 `v.phishing_suspect = true;`，回傳 `Some(v)`。'},
+    {"what": '若 `email.age_days < min_age_days`，回傳 `Some(make_verdict(email, VerdictKind::Undecided, ChannelKind::None, "gate.v1.conflict", "conflict.too_recent", "age_days", email.age_days.to_string(), passed))`。'},
+    {"what": '否則回傳 `None`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn make_verdict(email: &EmailInput, kind: VerdictKind, channel: ChannelKind, gate_id: &str, rule_id: &str, matched_field: &str, matched_context: String, gates_passed: Vec<String>) -> EmailVerdict',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

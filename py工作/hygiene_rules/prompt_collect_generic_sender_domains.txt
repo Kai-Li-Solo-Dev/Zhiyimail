@@ -1,0 +1,23 @@
+task = {
+    "def": 'def collect_generic_sender_domains(records=None)',
+    "gets": '`records: list[dict] | None = None`',
+    "returns": '`list[str]`',
+    "example": '`collect_generic_sender_domains()` -> `[]`；`collect_generic_sender_domains([{"kind": "Pass", "from_addr": "notice@rutenmail.com.tw", "from_domain": "rutenmail.com.tw"}])` -> `["rutenmail.com.tw"]`',
+    "called_by": 'collect_auto_archive_filters',
+}
+
+must_do = [
+    {"what": '`records` 預設值為 `None`'},
+    {"what": '若 `not records` 則回傳 `[]`'},
+    {"what": '建立空集合 `domains`'},
+    {"what": '巡覽 `records`，取 `sender = str(rec.get("from_addr", "")).strip().lower()`'},
+    {"what": '僅當 `all([rec.get("kind") == "Pass", is_dual_purpose_sender(sender)])` 為真時，取 `d = str(rec.get("from_domain", "")).strip().lower()`，將 `d if d else sender.split("@", 1)[1]` 加入 `domains`'},
+    {"what": '回傳 `sorted(domains)`，用於禁止通用通知前綴帳號所屬網域進入 `auto_archive_domain_filters`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def is_dual_purpose_sender(sender)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

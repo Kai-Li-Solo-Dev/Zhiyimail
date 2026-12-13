@@ -1,0 +1,129 @@
+{
+  "函式": "rollback_from_wal",
+  "題": [
+    {
+      "名字": "rolls_back_apply_entries_preserving_user_starred",
+      "reqs": [
+        3,
+        5
+      ],
+      "參數": [
+        {
+          "m001": [
+            "Zhiyi-ToDelete",
+            "STARRED"
+          ],
+          "m002": [
+            "Zhiyi-SpamTrash"
+          ]
+        },
+        [
+          {
+            "plan_hash": "8c9a3067b095b48e48d02e7a9b030c8fbe7e553bdf765e82a5bdcb63f5ece47b",
+            "message_id": "m001",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ],
+            "action": "apply"
+          },
+          {
+            "plan_hash": "8c9a3067b095b48e48d02e7a9b030c8fbe7e553bdf765e82a5bdcb63f5ece47b",
+            "message_id": "m002",
+            "add_labels": [
+              "Zhiyi-SpamTrash"
+            ],
+            "remove_labels": [
+              "SPAM"
+            ],
+            "action": "apply"
+          }
+        ]
+      ],
+      "預期": {
+        "ok": true,
+        "rolled_back": 2,
+        "skipped_ids": []
+      }
+    },
+    {
+      "名字": "skips_missing_message_and_ignores_non_apply_actions",
+      "reqs": [
+        3,
+        5
+      ],
+      "參數": [
+        {
+          "m001": [
+            "Zhiyi-ToDelete",
+            "STARRED"
+          ]
+        },
+        [
+          {
+            "plan_hash": "h1",
+            "message_id": "m001",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ],
+            "action": "apply"
+          },
+          {
+            "plan_hash": "h1",
+            "message_id": "m_preview",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ],
+            "action": "preview"
+          },
+          {
+            "plan_hash": "h1",
+            "message_id": "m999",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ],
+            "action": "apply"
+          }
+        ]
+      ],
+      "預期": {
+        "ok": true,
+        "rolled_back": 1,
+        "skipped_ids": [
+          "m999"
+        ]
+      }
+    },
+    {
+      "名字": "empty_wal_returns_zero",
+      "reqs": [
+        3,
+        5
+      ],
+      "參數": [
+        {
+          "m001": [
+            "INBOX"
+          ]
+        },
+        []
+      ],
+      "預期": {
+        "ok": true,
+        "rolled_back": 0,
+        "skipped_ids": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+task = {
+    "def": 'def build_decision_card(index, category, sender, recs, blocked_domains)',
+    "gets": '`index: int`, `category: str`, `sender: str`, `recs: list[dict]`, `blocked_domains: list[str]`',
+    "returns": '`dict`',
+    "example": '`build_decision_card(1, "SocialDigest", "groupupdates@facebookmail.com", [{"message_id": "m1", "from_domain": "facebookmail.com", "year": 2021, "subject": "Post 1"}, {"message_id": "m2", "from_domain": "facebookmail.com", "year": 2025, "subject": "Post 2"}], [])` -> `card_id == "CARD-01"`, `year_span == "2021-2025"`, `review_tier == "TIER_1_BATCH_ARCHIVE"`',
+    "called_by": 'build_decision_cards',
+}
+
+must_do = [
+    {"what": '定義層級對照表 `tier_map = {"SocialDigest": "TIER_1_BATCH_ARCHIVE", "HrMatchingDigest": "TIER_1_BATCH_ARCHIVE", "ContentNewsletter": "TIER_1_BATCH_ARCHIVE", "HrApplicantReply": "TIER_2_SEMANTIC_SPLIT", "SocialDm": "TIER_2_SEMANTIC_SPLIT", "FinanceRelatedNotice": "TIER_2_SEMANTIC_SPLIT"}`（其餘預設 `"TIER_3_KEEP_OR_INSPECT"`）'},
+    {"what": '將 `sender` 正規化為 `s = str(sender).strip().lower()`'},
+    {"what": '取 `domain = str(recs[0].get("from_domain", "")).strip().lower()`（若 `recs` 為空則 `""`），若 `all([not domain, "@" in s])` 則設 `domain = s.split("@", 1)[1]`'},
+    {"what": '呼叫 `collect_card_fields(recs)` 取得 `fields`'},
+    {"what": '取 `years = fields["years"]`，若 `years` 為空設 `span = ""`，否則若 `min(years) == max(years)` 設 `span = str(years[0])`，否則設 `span = f"{min(years)}-{max(years)}"`'},
+    {"what": '計算 `dual = any([is_dual_purpose_sender(s), domain in blocked_domains])`'},
+    {"what": '回傳字典：`{"card_id": f"CARD-{int(index):02d}", "category": str(category), "sender": s, "from_domain": domain, "count": len(recs), "year_span": span, "has_doc_attachment": fields["has_doc_attachment"], "dual_purpose_warning": dual, "review_tier": tier_map.get(str(category), "TIER_3_KEEP_OR_INSPECT"), "sample_subjects": fields["sample_subjects"], "message_ids": fields["message_ids"]}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def is_dual_purpose_sender(sender); def has_doc_attachment(rec); def collect_card_fields(recs)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

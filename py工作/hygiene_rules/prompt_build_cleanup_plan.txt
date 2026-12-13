@@ -1,0 +1,22 @@
+task = {
+    "def": 'def build_cleanup_plan(stage, scan_complete, records, approved_ids)',
+    "gets": '`stage: str`, `scan_complete: bool`, `records: list[dict]`, `approved_ids: list[str]`',
+    "returns": '`dict`',
+    "example": '`build_cleanup_plan("Staged", True, records, [])` -> `{"status": "STAGED_ONLY", "plan_hash": "", "operation_count": 0, "operations": []}`；`build_cleanup_plan("Finalized", True, records, ["m_block", "m_undecided"])` -> `status == "READY"`，排除 `m_block`（零 `BLOCK` 重疊不變量），僅納入合格 `Pass` 與 `m_undecided` 並附 `plan_hash`',
+    "called_by": 'verify_plan_hash',
+}
+
+must_do = [
+    {"what": 'Fail-Closed 封口閘門：若 `stage != "Finalized"` 或 `scan_complete is not True`，立即回傳 `{"status": "STAGED_ONLY", "plan_hash": "", "operation_count": 0, "operations": []}`'},
+    {"what": '否則建立空字典 `ops_by_id`，巡覽 `records` 逐筆呼叫 `record_to_delta_op(rec, approved_ids)`（強制執行零 `BLOCK` 重疊不變量：任何 `kind == "Block"` 紀錄即使誤含於 `approved_ids` 亦必排除，絕不產出操作；每筆合格操作含 `op_type`、`message_id`、`add_labels`、`remove_labels`），若結果非 `None` 則用 `ops_by_id.setdefault(op["message_id"], op)` 去重保留第一筆'},
+    {"what": '將 `ops_by_id.values()` 依 `message_id` 字典序排序得到 `operations`'},
+    {"what": '呼叫 `compute_plan_hash(operations)` 計算 `plan_hash`'},
+    {"what": '回傳 `{"status": "READY", "plan_hash": plan_hash, "operation_count": len(operations), "operations": operations}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def compute_plan_hash(operations); def record_to_delta_op(rec, approved_ids)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

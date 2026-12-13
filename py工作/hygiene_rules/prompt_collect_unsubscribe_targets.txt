@@ -1,0 +1,23 @@
+task = {
+    "def": 'def collect_unsubscribe_targets(records)',
+    "gets": '`records: list[dict]`',
+    "returns": '`list[dict]`',
+    "example": '`collect_unsubscribe_targets([...])` -> 排除 `in_spam=True`、`auth_status!="pass"`、非 `PromoMarketing` 與非法 URL，並依 `(from_domain, unsubscribe_url)` 彙整計數',
+    "called_by": 'collect_auto_archive_filters',
+}
+
+must_do = [
+    {"what": '建立空字典 `groups`'},
+    {"what": '巡覽 `records`，取 `url = rec.get("unsubscribe_url", "")` 與 `meta = (rec.get("kind"), rec.get("channel"), bool(rec.get("in_spam", False)), rec.get("auth_status"))`'},
+    {"what": '若 `meta != ("Pass", "PromoMarketing", False, "pass")` 或呼叫 `validate_unsubscribe_target(url)` 為 `False` 則略過'},
+    {"what": '否則取 `domain = str(rec.get("from_domain", "")).lower()`，以 `(domain, url)` 透過 `setdefault` 建立或取得分組 `{"from_domain": domain, "unsubscribe_url": url, "message_count": 0, "sample_message_ids": []}`，將 `message_count` 加 1'},
+    {"what": '取 `mid = str(rec.get("message_id", ""))`，若 `mid` 不在 `sample_message_ids` 中則將 `sample_message_ids` 更新為 `(sample_message_ids + [mid])[:5]`'},
+    {"what": '最後將所有分組值依 `(-item["message_count"], item["from_domain"], item["unsubscribe_url"])` 排序回傳。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def validate_unsubscribe_target(url)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

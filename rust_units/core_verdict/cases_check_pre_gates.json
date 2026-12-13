@@ -1,0 +1,45 @@
+{
+ "函式": "check_pre_gates",
+ "題": [
+  {
+   "名字": "valid_batch_with_unreadable",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "&BatchInput { rule_provenance: \"rules.v1\".to_string(), total_input: 3, unreadable_count: 1, scan_complete: false, emails: vec![EmailInput { message_id: \"m1\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }, EmailInput { message_id: \"m2\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }], live_deltas: vec![] }"
+   ],
+   "預期": "Ok(())"
+  },
+  {
+   "名字": "empty_rule_provenance",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "&BatchInput { rule_provenance: \"   \".to_string(), total_input: 0, unreadable_count: 0, scan_complete: false, emails: vec![], live_deltas: vec![] }"
+   ],
+   "預期": "Err(CoreError::EmptyRuleProvenance)"
+  },
+  {
+   "名字": "coverage_mismatch",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "&BatchInput { rule_provenance: \"rules.v1\".to_string(), total_input: 5, unreadable_count: 1, scan_complete: false, emails: vec![EmailInput { message_id: \"m1\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }], live_deltas: vec![] }"
+   ],
+   "預期": "Err(CoreError::CoverageMismatch)"
+  },
+  {
+   "名字": "duplicate_message_ids_sorted",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "&BatchInput { rule_provenance: \"rules.v1\".to_string(), total_input: 4, unreadable_count: 0, scan_complete: false, emails: vec![EmailInput { message_id: \"m2\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }, EmailInput { message_id: \"m1\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }, EmailInput { message_id: \"m2\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }, EmailInput { message_id: \"m1\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }], live_deltas: vec![] }"
+   ],
+   "預期": "Err(CoreError::DuplicateMessageId(vec![\"m1\".to_string(), \"m2\".to_string()]))"
+  }
+ ]
+}

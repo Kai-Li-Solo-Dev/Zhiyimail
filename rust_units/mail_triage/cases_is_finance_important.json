@@ -1,0 +1,113 @@
+{
+ "函式": "is_finance_important",
+ "題": [
+  {
+   "名字": "starred_email_is_important",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: true, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"example.com\"",
+    "\"Normal body\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "user_replied_is_important",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: true, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"example.com\"",
+    "\"Normal body\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "sent_or_draft_label_is_important",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![\"DRAFT\".to_string()], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"example.com\"",
+    "\"Normal body\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "gov_domain_unconditionally_important",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Your 4 Digit Code\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"esta.cbp.dhs.gov\"",
+    "\"Code expires soon\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "taiwan_finance_and_login_cjk_keywords",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"國泰世華消費彙整通知\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"cathaybk.com.tw\"",
+    "\"刷卡消費與實際支付明細\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "cjk_login_success_notice_important",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"網銀登入成功通知\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"bank.com.tw\"",
+    "\"您已於剛才登入\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "english_plural_recovery_codes_important",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"GitHub two-factor recovery codes\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"github.com\"",
+    "\"Store your backup codes safely\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "english_plural_invoices_important",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Monthly invoices attached\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"saas.example.com\"",
+    "\"See details\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "substring_false_positive_rejected",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Syntax error\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"example.com\"",
+    "\"Contracted muscle\""
+   ],
+   "預期": "false"
+  }
+ ]
+}

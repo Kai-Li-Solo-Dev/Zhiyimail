@@ -1,0 +1,24 @@
+task = {
+    "def": 'pub fn classify_hr(email: &RawEmail, from_domain: &str, body_clean: &str) -> Option<BroadCategory>',
+    "gets": '`email: &RawEmail`, `from_domain: &str`, `body_clean: &str`',
+    "returns": '`Option<BroadCategory>`（非人資信回傳 `None`，配對摘要回傳 `Some(BroadCategory::HrMatchingDigest)`，求職回覆回傳 `Some(BroadCategory::HrApplicantReply)`）',
+    "example": '`from_domain="staff1.1111.com.tw"` 求職回覆 → `Some(BroadCategory::HrApplicantReply)`；`from_domain="ms1.1111.com.tw"` 主旨含 `"配對簡式版"` → `Some(BroadCategory::HrMatchingDigest)`。',
+    "called_by": 'is_booking_order',
+}
+
+must_do = [
+    {"what": '令 `subj_low = email.subject.to_ascii_lowercase()`、`body_low = body_clean.to_ascii_lowercase()`。'},
+    {"what": '定義人資關鍵詞 `["求職者", "面試", "履歷代碼", "undangan wawancara"]`。'},
+    {"what": '判斷 `is_hr = domain_matches_any(from_domain, &["1111.com.tw", "104.com.tw"]) || hr_kws.iter().any(|k| subj_low.contains(k) || body_low.contains(k))`。'},
+    {"what": '若 `!is_hr`，回傳 `None`。'},
+    {"what": '定義配對摘要詞 `["配對簡式版", "配對信", "符合條件"]`。'},
+    {"what": '若配對摘要詞任一出現於 `subj_low` 或 `body_low`，回傳 `Some(BroadCategory::HrMatchingDigest)`'},
+    {"what": '否則回傳 `Some(BroadCategory::HrApplicantReply)`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn domain_matches_any(domain: &str, targets: &[&str]) -> bool',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

@@ -1,0 +1,31 @@
+task = {
+    "def": 'pub fn reconcile_and_finalize(batch: BatchInput, min_age_days: i32) -> Result<BatchOutput, CoreError>',
+    "gets": '`batch: BatchInput`, `min_age_days: i32`',
+    "returns": '`Result<BatchOutput, CoreError>`',
+    "example": '跨片同 `thread_id="t017"` 促銷信與回覆信 → 促銷信翻轉為 `Block`；空 `thread_id` 兩封信互不污染，但 `LiveDelta.message_id` 命中時仍翻轉為 `Block`；`scan_complete=false` → `StageKind::Staged` 且 `domain_stats=[]`。',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '先呼叫 `check_pre_gates(&batch)?;`。'},
+    {"what": '`let mut verdicts: Vec<EmailVerdict> = batch.emails.iter().map(|e| evaluate_email(e, min_age_days)).collect();`'},
+    {"what": '`let (d_threads, d_msgs, v_threads) = collect_protected_threads(&verdicts, &batch.live_deltas);`'},
+    {"what": '走訪 `v in &mut verdicts`：'},
+    {"what": '若 `v.kind != VerdictKind::Pass { continue; }`'},
+    {"what": '`let prov = v.channel != ChannelKind::SpamConfirmTrash;`'},
+    {"what": '`let hit_delta = d_msgs.contains(&v.message_id) || (prov && d_threads.contains(&v.thread_id));`'},
+    {"what": '`let hit_thread = prov && v_threads.contains(&v.thread_id);`'},
+    {"what": '若 `!hit_delta && !hit_thread { continue; }`'},
+    {"what": '翻轉：`v.kind = VerdictKind::Block;`、`v.channel = ChannelKind::None;`、`v.gate_id = "gate.v1.reconcile".to_string();`、`v.rule_id = if hit_delta { "reconcile.live_delta_conflict" } else { "reconcile.thread_protected" }.to_string();`、`v.reconciled_from = Some("Pass".to_string());`。'},
+    {"what": '計算統計：`let pass_count = verdicts.iter().filter(|v| v.kind == VerdictKind::Pass).count();`、`let block_count = verdicts.iter().filter(|v| v.kind == VerdictKind::Block).count();`、`let undecided_count = verdicts.len() - pass_count - block_count;`。'},
+    {"what": '若 `batch.scan_complete` 為真，`stage = StageKind::Finalized` 且 `domain_stats = compute_domain_stats(&batch.emails, &verdicts)`'},
+    {"what": '否則 `stage = StageKind::Staged` 且 `domain_stats = Vec::new()`。'},
+    {"what": '回傳 `Ok(BatchOutput { stage, evaluated: verdicts.len(), pass_count, block_count, undecided_count, verdicts, domain_stats })`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn check_pre_gates(batch: &BatchInput) -> Result<(), CoreError>; pub fn evaluate_email(email: &EmailInput, min_age_days: i32) -> EmailVerdict; pub fn collect_protected_threads(verdicts: &[EmailVerdict], live_deltas: &[LiveDelta]) -> (Vec<String>, Vec<String>, Vec<String>); pub fn compute_domain_stats(emails: &[EmailInput], verdicts: &[EmailVerdict]) -> Vec<DomainStats>',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

@@ -1,0 +1,49 @@
+{
+ "函式": "check_conflict",
+ "題": [
+  {
+   "名字": "pdf_attachment_case_insensitive_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_pdf\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![\".png\".to_string(), \".PDF\".to_string()], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "Some(EmailVerdict { message_id: \"m_pdf\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.conflict\".to_string(), rule_id: \"conflict.doc_attachment\".to_string(), matched_field: \"attachment_exts\".to_string(), matched_context: \".PDF\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string()] })"
+  },
+  {
+   "名字": "inbox_auth_fail_phishing_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_auth\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"fail\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "Some(EmailVerdict { message_id: \"m_auth\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: true, gate_id: \"gate.v1.conflict\".to_string(), rule_id: \"conflict.inbox_auth_fail\".to_string(), matched_field: \"auth_status\".to_string(), matched_context: \"fail\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string()] })"
+  },
+  {
+   "名字": "too_recent_below_min_age_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_new\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 29, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "Some(EmailVerdict { message_id: \"m_new\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.conflict\".to_string(), rule_id: \"conflict.too_recent\".to_string(), matched_field: \"age_days\".to_string(), matched_context: \"29\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string()] })"
+  },
+  {
+   "名字": "harmless_png_and_exact_min_age_passes",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_ok\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 30, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![\".png\".to_string()], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "None"
+  }
+ ]
+}

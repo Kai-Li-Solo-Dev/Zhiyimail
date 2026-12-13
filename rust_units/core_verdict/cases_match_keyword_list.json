@@ -1,0 +1,53 @@
+{
+ "函式": "match_keyword_list",
+ "題": [
+  {
+   "名字": "matches_cjk_first",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"本月帳單 invoice\"",
+    "&[\"invoice\"]",
+    "&[\"帳單\"]"
+   ],
+   "預期": "Some(\"帳單\".to_string())"
+  },
+  {
+   "名字": "matches_ascii_word_boundary",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Monthly Invoice Ready\"",
+    "&[\"invoice\", \"tax\"]",
+    "&[\"帳單\"]"
+   ],
+   "預期": "Some(\"invoice\".to_string())"
+  },
+  {
+   "名字": "no_match_salesforce_substring",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Salesforce newsletter\"",
+    "&[\"sale\"]",
+    "&[\"優惠\"]"
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "empty_lists_none",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"anything\"",
+    "&[] as &[&str]",
+    "&[] as &[&str]"
+   ],
+   "預期": "None"
+  }
+ ]
+}

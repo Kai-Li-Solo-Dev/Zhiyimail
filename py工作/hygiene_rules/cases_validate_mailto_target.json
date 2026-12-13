@@ -1,0 +1,45 @@
+{
+  "函式": "validate_mailto_target",
+  "題": [
+    {
+      "名字": "valid_mailto_with_query",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "unsub@shop.com?subject=stop"
+      ],
+      "預期": true
+    },
+    {
+      "名字": "reject_missing_local_part",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "@shop.com"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_multiple_at_signs",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "a@b@shop.com"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_domain_without_dot",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "unsub@localhost"
+      ],
+      "預期": false
+    }
+  ]
+}

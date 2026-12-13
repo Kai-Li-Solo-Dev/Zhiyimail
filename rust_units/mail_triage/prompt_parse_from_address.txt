@@ -1,0 +1,21 @@
+task = {
+    "def": 'pub fn parse_from_address(from_raw: &str) -> (String, String)',
+    "gets": '`from_raw: &str`',
+    "returns": '`(String, String)`（回傳 `(from_addr, from_domain)`，無效時回傳 `(String::new(), String::new())`）',
+    "example": '`r#""Alice @ FakeBank" <promo@shop.example.com>"#` → `("promo@shop.example.com", "shop.example.com")`；`"billing@bank.tw"` → `("billing@bank.tw", "bank.tw")`；`"not-an-email"` → `("", "")`。',
+    "called_by": 'strip_trailing_disclaimer',
+}
+
+must_do = [
+    {"what": "掃描 `from_raw.match_indices('<')`：對每個 `<` 的索引 `start`，若 `from_raw[start + 1..].find('>')` 找到 `rel_end`，標記 `found_brackets = true`，對 `&from_raw[start + 1..start + 1 + rel_end]` 呼叫 `validate_email_candidate`，若為 `Some(pair)` 則更新 `last_valid = Some(pair)`（保留最後一組有效 `<...>`，不受顯示名稱含 `@` 或偽造 `<...>` 影響）。"},
+    {"what": '若 `found_brackets` 為真，回傳 `last_valid.unwrap_or_else(|| (String::new(), String::new()))`。'},
+    {"what": r'''若無成對 `<...>`，走訪 `from_raw.split_whitespace()`，將每個 token 以 `trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';'))` 去除外圍標點後呼叫 `validate_email_candidate`，命中第一個有效者即回傳該 `(addr, domain)`。'''},
+    {"what": '若皆無效，回傳 `(String::new(), String::new())`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn validate_email_candidate(raw: &str) -> Option<(String, String)>',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

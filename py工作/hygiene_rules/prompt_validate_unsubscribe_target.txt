@@ -1,0 +1,21 @@
+task = {
+    "def": 'def validate_unsubscribe_target(url)',
+    "gets": '`url: str`',
+    "returns": '`bool`',
+    "example": '`validate_unsubscribe_target("https://promo.shop.com/unsub?id=1")` -> `True`；`validate_unsubscribe_target("mailto:unsub@shop.com")` -> `True`；`validate_unsubscribe_target("http://promo.shop.com/unsub")` -> `False`；`validate_unsubscribe_target("javascript:alert(1)")` -> `False`',
+    "called_by": 'collect_unsubscribe_targets',
+}
+
+must_do = [
+    {"what": '先呼叫 `is_clean_target_str(url)`，若為 `False` 回傳 `False`'},
+    {"what": '若 `url.startswith("https://")`，取 `url[8:]` 依序以 `"/"`、`"?"`、`"#"`、`":"` 做 `split(..., 1)[0]` 取得主機名稱 `host` 並回傳 `is_valid_host(host)`'},
+    {"what": '若 `url.startswith("mailto:")`，回傳 `validate_mailto_target(url[7:])`'},
+    {"what": '其餘協定（如 `http://`、`javascript:`、`data:`）一律回傳 `False`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def is_clean_target_str(url); def is_valid_host(host); def validate_mailto_target(rest)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

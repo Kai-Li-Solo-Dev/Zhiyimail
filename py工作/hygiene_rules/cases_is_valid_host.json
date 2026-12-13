@@ -1,0 +1,65 @@
+{
+  "函式": "is_valid_host",
+  "題": [
+    {
+      "名字": "valid_domain",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "mail.shop.com"
+      ],
+      "預期": true
+    },
+    {
+      "名字": "reject_no_dot_localhost",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "localhost"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_leading_dot",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        ".shop.com"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_trailing_dot",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "shop.com."
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_double_dot",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "a..shop.com"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_userinfo_at_sign",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "user@shop.com"
+      ],
+      "預期": false
+    }
+  ]
+}

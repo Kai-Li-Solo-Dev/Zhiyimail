@@ -1,0 +1,75 @@
+{
+ "函式": "parse_from_address",
+ "題": [
+  {
+   "名字": "forged_at_in_display_name_picks_angle_bracket",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "r#\"\"Alice @ FakeBank\" <Promo@Shop.Example.com>\"#"
+   ],
+   "預期": "(\"promo@shop.example.com\".to_string(), \"shop.example.com\".to_string())"
+  },
+  {
+   "名字": "multiple_angle_brackets_picks_last_valid",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "r#\"\"<fake@evil.com>\" <real@good.example.com>\"#"
+   ],
+   "預期": "(\"real@good.example.com\".to_string(), \"good.example.com\".to_string())"
+  },
+  {
+   "名字": "forged_bare_email_before_invalid_brackets_returns_empty",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"forged@bank.com <not-an-email>\""
+   ],
+   "預期": "(String::new(), String::new())"
+  },
+  {
+   "名字": "bare_email_without_brackets",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"  Billing@Bank.TW  \""
+   ],
+   "預期": "(\"billing@bank.tw\".to_string(), \"bank.tw\".to_string())"
+  },
+  {
+   "名字": "whitespace_tokens_with_at_symbol_in_name",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Alice @ Corp sales@corp.io\""
+   ],
+   "預期": "(\"sales@corp.io\".to_string(), \"corp.io\".to_string())"
+  },
+  {
+   "名字": "invalid_missing_at_and_domain_dot",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"not-an-email user@localhost\""
+   ],
+   "預期": "(String::new(), String::new())"
+  },
+  {
+   "名字": "empty_input_no_panic",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"\""
+   ],
+   "預期": "(String::new(), String::new())"
+  }
+ ]
+}

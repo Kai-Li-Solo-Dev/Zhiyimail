@@ -1,0 +1,71 @@
+{
+ "函式": "has_ascii_word",
+ "題": [
+  {
+   "名字": "matches_case_insensitive_word",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"Your Monthly INVOICE is ready\"",
+    "\"invoice\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "rejects_substring_inside_word",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"Syntax error in module\"",
+    "\"tax\""
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "rejects_underscore_attached",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"my_invoice_id\"",
+    "\"invoice\""
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "matches_with_punctuation_boundary",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"(billing): confirmed\"",
+    "\"billing\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "matches_multiword_plural_phrase",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"Your two-factor recovery codes are ready\"",
+    "\"recovery codes\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "empty_word_returns_false",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"invoice\"",
+    "\"\""
+   ],
+   "預期": "false"
+  }
+ ]
+}

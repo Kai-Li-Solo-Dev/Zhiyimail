@@ -1,0 +1,176 @@
+{
+  "函式": "collect_unsubscribe_targets",
+  "題": [
+    {
+      "名字": "filters_spam_auth_channel_invalid_url_and_dedups",
+      "reqs": [
+        4,
+        6
+      ],
+      "參數": [
+        [
+          {
+            "message_id": "m1",
+            "from_domain": "Deals.Shop.com",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://deals.shop.com/u"
+          },
+          {
+            "message_id": "m2",
+            "from_domain": "deals.shop.com",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://deals.shop.com/u"
+          },
+          {
+            "message_id": "m3",
+            "from_domain": "spammer.com",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": true,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://spammer.com/u"
+          },
+          {
+            "message_id": "m4",
+            "from_domain": "spoof.com",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "fail",
+            "unsubscribe_url": "https://spoof.com/u"
+          },
+          {
+            "message_id": "m5",
+            "from_domain": "otp.bank.com",
+            "kind": "Pass",
+            "channel": "ExpiredOtp",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://otp.bank.com/u"
+          },
+          {
+            "message_id": "m6",
+            "from_domain": "badurl.com",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "http://badurl.com/u"
+          },
+          {
+            "message_id": "m7",
+            "from_domain": "alpha.com",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "mailto:unsub@alpha.com"
+          }
+        ]
+      ],
+      "預期": [
+        {
+          "from_domain": "deals.shop.com",
+          "unsubscribe_url": "https://deals.shop.com/u",
+          "message_count": 2,
+          "sample_message_ids": [
+            "m1",
+            "m2"
+          ]
+        },
+        {
+          "from_domain": "alpha.com",
+          "unsubscribe_url": "mailto:unsub@alpha.com",
+          "message_count": 1,
+          "sample_message_ids": [
+            "m7"
+          ]
+        }
+      ]
+    },
+    {
+      "名字": "caps_sample_message_ids_at_five",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        [
+          {
+            "message_id": "x1",
+            "from_domain": "bulk.io",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://bulk.io/u"
+          },
+          {
+            "message_id": "x2",
+            "from_domain": "bulk.io",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://bulk.io/u"
+          },
+          {
+            "message_id": "x3",
+            "from_domain": "bulk.io",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://bulk.io/u"
+          },
+          {
+            "message_id": "x4",
+            "from_domain": "bulk.io",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://bulk.io/u"
+          },
+          {
+            "message_id": "x5",
+            "from_domain": "bulk.io",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://bulk.io/u"
+          },
+          {
+            "message_id": "x6",
+            "from_domain": "bulk.io",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "in_spam": false,
+            "auth_status": "pass",
+            "unsubscribe_url": "https://bulk.io/u"
+          }
+        ]
+      ],
+      "預期": [
+        {
+          "from_domain": "bulk.io",
+          "unsubscribe_url": "https://bulk.io/u",
+          "message_count": 6,
+          "sample_message_ids": [
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5"
+          ]
+        }
+      ]
+    }
+  ]
+}

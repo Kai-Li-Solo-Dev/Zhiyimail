@@ -1,0 +1,83 @@
+{
+ "函式": "classify_priority_high",
+ "題": [
+  {
+   "名字": "spam_takes_top_priority",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: true, auth_status: \"pass\".to_string(), is_starred: true, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"發票\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"messages@facebookmail.com\"",
+    "\"facebookmail.com\"",
+    "\"訂票確認\""
+   ],
+   "預期": "Some(BroadCategory::SpamFolder)"
+  },
+  {
+   "名字": "finance_important_beats_social_and_booking",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Booking Confirmation & Invoice\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"booking@trip.com\"",
+    "\"trip.com\"",
+    "\"Receipt attached\""
+   ],
+   "預期": "Some(BroadCategory::FinanceImportant)"
+  },
+  {
+   "名字": "social_dm_matched_in_high",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"新訊息\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"messages@facebookmail.com\"",
+    "\"facebookmail.com\"",
+    "\"你好\""
+   ],
+   "預期": "Some(BroadCategory::SocialDm)"
+  },
+  {
+   "名字": "hr_matching_digest_matched_in_high",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"1111配對簡式版\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"automail@ms1.1111.com.tw\"",
+    "\"ms1.1111.com.tw\"",
+    "\"符合條件人才\""
+   ],
+   "預期": "Some(BroadCategory::HrMatchingDigest)"
+  },
+  {
+   "名字": "booking_order_matched_in_high",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"台灣高鐵訂票確認\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"service@thsrc.com.tw\"",
+    "\"thsrc.com.tw\"",
+    "\"訂單編號 123456\""
+   ],
+   "預期": "Some(BroadCategory::BookingOrder)"
+  },
+  {
+   "名字": "non_high_returns_none",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Weekly Digest\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"noreply@medium.com\"",
+    "\"medium.com\"",
+    "\"Top reads\""
+   ],
+   "預期": "None"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+task = {
+    "def": 'def build_hygiene_recommendations(stage, scan_complete, records, domain_stats, min_pass_count=2)',
+    "gets": '`stage: str`, `scan_complete: bool`, `records: list[dict]`, `domain_stats: list[dict]`, `min_pass_count: int = 2`',
+    "returns": '`dict`',
+    "example": '`build_hygiene_recommendations("Staged", False, records, stats)` -> 省略 `min_pass_count` 時預設為 `2`，且 `auto_archive_domain_filters` 必為 `[]`；`build_hygiene_recommendations("Finalized", True, [{"kind": "Pass", "channel": "PromoMarketing", "in_spam": False, "auth_status": "pass", "from_addr": "notice@rutenmail.com.tw", "from_domain": "rutenmail.com.tw", "unsubscribe_url": "https://rutenmail.com.tw/u", "message_id": "m1"}], [{"from_domain": "rutenmail.com.tw", "pass_count": 3, "block_count": 0, "undecided_count": 0, "in_spam": 0, "auth_all_pass": True}], 2)` -> `unsubscribe_targets` 保留該單筆退訂，但 `auto_archive_domain_filters` 必排除 `rutenmail.com.tw`',
+    "called_by": 'compute_plan_hash',
+}
+
+must_do = [
+    {"what": '`min_pass_count` 預設值為 `2`'},
+    {"what": '呼叫 `collect_unsubscribe_targets(records)` 取得 `unsubscribe_targets`（每項含 `from_domain`、`unsubscribe_url`、`message_count`、`sample_message_ids`，通用通知帳號仍可出現在單筆退訂）'},
+    {"what": '呼叫 `collect_auto_archive_filters(stage, scan_complete, domain_stats, min_pass_count, records)` 取得 `auto_archive_domain_filters`（每項含 `from_domain`、`pass_count`、`block_count`、`undecided_count`，自動排除通用通知帳號所屬網域）'},
+    {"what": '從 `records` 篩選 `rec.get("spam_rescue_review") is True` 者建立 `spam_rescue_candidates`，每筆轉換為 `{"message_id": str(rec.get("message_id", "")), "from_addr": str(rec.get("from_addr", "")), "from_domain": str(rec.get("from_domain", "")).lower(), "subject": str(rec.get("subject", "")), "auth_status": str(rec.get("auth_status", "")), "rule_id": str(rec.get("rule_id", "")), "matched_context": str(rec.get("matched_context", "")), "auto_allowlist": False}`（`auto_allowlist` 固定為 `False`），依 `message_id` 排序'},
+    {"what": '回傳字典 `{"unsubscribe_targets": ..., "auto_archive_domain_filters": ..., "spam_rescue_candidates": ...}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def collect_unsubscribe_targets(records); def collect_auto_archive_filters(stage, scan_complete, domain_stats, min_pass_count, records=None)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,600 @@
+{
+  "函式": "collect_auto_archive_filters",
+  "題": [
+    {
+      "名字": "fail_closed_when_staged",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        "Staged",
+        true,
+        [
+          {
+            "from_domain": "Deals.Shop.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "gmail.com",
+            "pass_count": 10,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "Substack.COM",
+            "pass_count": 8,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "sendgrid.net",
+            "pass_count": 9,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasblock.com",
+            "pass_count": 6,
+            "block_count": 1,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasundec.com",
+            "pass_count": 6,
+            "block_count": 0,
+            "undecided_count": 1,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "lowpass.com",
+            "pass_count": 1,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasspam.com",
+            "pass_count": 7,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 1,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "badauth.com",
+            "pass_count": 7,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": false
+          },
+          {
+            "from_domain": "brand.io",
+            "pass_count": 2,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          }
+        ],
+        2,
+        null
+      ],
+      "預期": []
+    },
+    {
+      "名字": "fail_closed_when_scan_incomplete",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        "Finalized",
+        false,
+        [
+          {
+            "from_domain": "Deals.Shop.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "gmail.com",
+            "pass_count": 10,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "Substack.COM",
+            "pass_count": 8,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "sendgrid.net",
+            "pass_count": 9,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasblock.com",
+            "pass_count": 6,
+            "block_count": 1,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasundec.com",
+            "pass_count": 6,
+            "block_count": 0,
+            "undecided_count": 1,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "lowpass.com",
+            "pass_count": 1,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasspam.com",
+            "pass_count": 7,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 1,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "badauth.com",
+            "pass_count": 7,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": false
+          },
+          {
+            "from_domain": "brand.io",
+            "pass_count": 2,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          }
+        ],
+        2,
+        null
+      ],
+      "預期": []
+    },
+    {
+      "名字": "finalized_excludes_shared_block_undecided_spam_auth_and_low_pass",
+      "reqs": [
+        4,
+        6
+      ],
+      "參數": [
+        "Finalized",
+        true,
+        [
+          {
+            "from_domain": "Deals.Shop.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "gmail.com",
+            "pass_count": 10,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "Substack.COM",
+            "pass_count": 8,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "sendgrid.net",
+            "pass_count": 9,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasblock.com",
+            "pass_count": 6,
+            "block_count": 1,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasundec.com",
+            "pass_count": 6,
+            "block_count": 0,
+            "undecided_count": 1,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "lowpass.com",
+            "pass_count": 1,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "hasspam.com",
+            "pass_count": 7,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 1,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "badauth.com",
+            "pass_count": 7,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": false
+          },
+          {
+            "from_domain": "brand.io",
+            "pass_count": 2,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          }
+        ],
+        2,
+        null
+      ],
+      "預期": [
+        {
+          "from_domain": "deals.shop.com",
+          "pass_count": 5,
+          "block_count": 0,
+          "undecided_count": 0
+        },
+        {
+          "from_domain": "brand.io",
+          "pass_count": 2,
+          "block_count": 0,
+          "undecided_count": 0
+        }
+      ]
+    },
+    {
+      "名字": "fail_closed_rejects_missing_required_stat_keys",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        "Finalized",
+        true,
+        [
+          {
+            "from_domain": "miss-block.com",
+            "pass_count": 5,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "miss-undec.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "miss-spam.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "miss-auth.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0
+          },
+          {
+            "from_domain": "miss-pass.com",
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          }
+        ],
+        2,
+        null
+      ],
+      "預期": []
+    },
+    {
+      "名字": "v1_1_excludes_generic_notice_sender_domains_even_when_zero_block_undecided",
+      "reqs": [
+        4,
+        6
+      ],
+      "參數": [
+        "Finalized",
+        true,
+        [
+          {
+            "from_domain": "rutenmail.com.tw",
+            "pass_count": 10,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "shop-service.tw",
+            "pass_count": 6,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "noreply-mall.com",
+            "pass_count": 4,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "cleanpromo.com",
+            "pass_count": 3,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          }
+        ],
+        2,
+        [
+          {
+            "kind": "Pass",
+            "from_addr": "notice@rutenmail.com.tw",
+            "from_domain": "rutenmail.com.tw"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "Service@shop-service.tw",
+            "from_domain": "shop-service.tw"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "no-reply@noreply-mall.com",
+            "from_domain": "noreply-mall.com"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "deals@cleanpromo.com",
+            "from_domain": "cleanpromo.com"
+          }
+        ]
+      ],
+      "預期": [
+        {
+          "from_domain": "cleanpromo.com",
+          "pass_count": 3,
+          "block_count": 0,
+          "undecided_count": 0
+        }
+      ]
+    },
+    {
+      "名字": "v1_1_excludes_all_eight_generic_prefixes_on_pass_records",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        "Finalized",
+        true,
+        [
+          {
+            "from_domain": "d1.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "d2.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "d3.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "d4.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "d5.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "d6.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "d7.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "d8.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          },
+          {
+            "from_domain": "d9.com",
+            "pass_count": 5,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          }
+        ],
+        2,
+        [
+          {
+            "kind": "Pass",
+            "from_addr": "notice@d1.com",
+            "from_domain": "d1.com"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "no-reply@d2.com",
+            "from_domain": "d2.com"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "noreply@d3.com",
+            "from_domain": "d3.com"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "service@d4.com",
+            "from_domain": "d4.com"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "eservice@d5.com",
+            "from_domain": "d5.com"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "info@d6.com",
+            "from_domain": "d6.com"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "support@d7.com",
+            "from_domain": "d7.com"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "automail@d8.com",
+            "from_domain": "d8.com"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "promo@d9.com",
+            "from_domain": "d9.com"
+          }
+        ]
+      ],
+      "預期": [
+        {
+          "from_domain": "d9.com",
+          "pass_count": 5,
+          "block_count": 0,
+          "undecided_count": 0
+        }
+      ]
+    },
+    {
+      "名字": "omitted_records_defaults_to_none",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        "Finalized",
+        true,
+        [
+          {
+            "from_domain": "cleanpromo.com",
+            "pass_count": 4,
+            "block_count": 0,
+            "undecided_count": 0,
+            "in_spam": 0,
+            "auth_all_pass": true
+          }
+        ],
+        2,
+        null
+      ],
+      "預期": [
+        {
+          "from_domain": "cleanpromo.com",
+          "pass_count": 4,
+          "block_count": 0,
+          "undecided_count": 0
+        }
+      ]
+    }
+  ]
+}

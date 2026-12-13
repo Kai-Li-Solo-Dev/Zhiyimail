@@ -1,0 +1,20 @@
+task = {
+    "def": 'pub fn apply_spam_protection(email: &EmailInput, rule_id: &str, field: &str, ctx: String, is_permanent_flag: bool) -> EmailVerdict',
+    "gets": '`email: &EmailInput`, `rule_id: &str`, `field: &str`, `ctx: String`, `is_permanent_flag: bool`',
+    "returns": '`EmailVerdict`',
+    "example": '`in_spam=true, auth_status="fail", is_permanent_flag=false` → `Undecided` + `phishing_suspect=true`；`in_spam=true, auth_status="pass", is_permanent_flag=false` → `Block` + `spam_rescue_review=true`。',
+    "called_by": 'check_hard_protect',
+}
+
+must_do = [
+    {"what": '`let passed = vec!["gate.v1.integrity".to_string()];`'},
+    {"what": '若 `!is_permanent_flag && email.in_spam && email.auth_status == "fail"`：呼叫 `make_verdict(email, VerdictKind::Undecided, ChannelKind::None, "gate.v1.hard_protect", rule_id, field, ctx, passed)`，設 `v.phishing_suspect = true;` 並回傳 `v`。'},
+    {"what": '否則呼叫 `make_verdict(email, VerdictKind::Block, ChannelKind::None, "gate.v1.hard_protect", rule_id, field, ctx, passed)`，設 `v.spam_rescue_review = email.in_spam && email.auth_status != "fail";` 並回傳 `v`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn make_verdict(email: &EmailInput, kind: VerdictKind, channel: ChannelKind, gate_id: &str, rule_id: &str, matched_field: &str, matched_context: String, gates_passed: Vec<String>) -> EmailVerdict',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

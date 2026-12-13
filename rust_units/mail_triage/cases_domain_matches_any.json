@@ -1,0 +1,49 @@
+{
+ "函式": "domain_matches_any",
+ "題": [
+  {
+   "名字": "exact_domain_match_case_insensitive",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"FacebookMail.com\"",
+    "&[\"facebookmail.com\", \"twitter.com\"]"
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "subdomain_matches_parent_target",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"staff1.1111.com.tw\"",
+    "&[\"1111.com.tw\", \"104.com.tw\"]"
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "suffix_without_dot_boundary_rejected",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"notgithub.com\"",
+    "&[\"github.com\"]"
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "empty_domain_returns_false",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"\"",
+    "&[\"github.com\"]"
+   ],
+   "預期": "false"
+  }
+ ]
+}

@@ -1,0 +1,223 @@
+{
+  "函式": "build_decision_cards",
+  "題": [
+    {
+      "名字": "groups_undecided_only_splits_fb_dm_vs_digest_and_orders_three_tiers",
+      "reqs": [
+        2,
+        6
+      ],
+      "參數": [
+        [
+          {
+            "message_id": "m_pass",
+            "kind": "Pass",
+            "category": "PromoNewsletter",
+            "from_addr": "deals@shop.com",
+            "from_domain": "shop.com",
+            "year": 2025,
+            "subject": "50% off"
+          },
+          {
+            "message_id": "m_blk",
+            "kind": "Block",
+            "category": "FinanceImportant",
+            "from_addr": "bill@bank.tw",
+            "from_domain": "bank.tw",
+            "year": 2025,
+            "subject": "對帳單"
+          },
+          {
+            "message_id": "m_b1",
+            "kind": "Undecided",
+            "category": "BookingOrder",
+            "from_addr": "confirm@airline.com",
+            "from_domain": "airline.com",
+            "year": 2024,
+            "subject": "Booking Confirmed",
+            "attachment_exts": [
+              ".pdf"
+            ]
+          },
+          {
+            "message_id": "m_dm1",
+            "kind": "Undecided",
+            "category": "SocialDm",
+            "from_addr": "messages@facebookmail.com",
+            "from_domain": "facebookmail.com",
+            "year": 2023,
+            "subject": "Alice sent you a message"
+          },
+          {
+            "message_id": "m_dg1",
+            "kind": "Undecided",
+            "category": "SocialDigest",
+            "from_addr": "groupupdates@facebookmail.com",
+            "from_domain": "facebookmail.com",
+            "year": 2021,
+            "subject": "Group post 1"
+          },
+          {
+            "message_id": "m_dg2",
+            "kind": "Undecided",
+            "category": "SocialDigest",
+            "from_addr": "groupupdates@facebookmail.com",
+            "from_domain": "facebookmail.com",
+            "year": 2025,
+            "subject": "Group post 2"
+          },
+          {
+            "message_id": "m_nl1",
+            "kind": "Undecided",
+            "category": "ContentNewsletter",
+            "from_addr": "notice@rutenmail.com.tw",
+            "from_domain": "rutenmail.com.tw",
+            "year": 2025,
+            "subject": "週末精選"
+          }
+        ],
+        [
+          {
+            "from_domain": "airline.com",
+            "block_count": 1
+          },
+          {
+            "from_domain": "facebookmail.com",
+            "block_count": 0
+          }
+        ]
+      ],
+      "預期": [
+        {
+          "card_id": "CARD-01",
+          "category": "SocialDigest",
+          "sender": "groupupdates@facebookmail.com",
+          "from_domain": "facebookmail.com",
+          "count": 2,
+          "year_span": "2021-2025",
+          "has_doc_attachment": false,
+          "dual_purpose_warning": false,
+          "review_tier": "TIER_1_BATCH_ARCHIVE",
+          "sample_subjects": [
+            "Group post 1",
+            "Group post 2"
+          ],
+          "message_ids": [
+            "m_dg1",
+            "m_dg2"
+          ]
+        },
+        {
+          "card_id": "CARD-02",
+          "category": "ContentNewsletter",
+          "sender": "notice@rutenmail.com.tw",
+          "from_domain": "rutenmail.com.tw",
+          "count": 1,
+          "year_span": "2025",
+          "has_doc_attachment": false,
+          "dual_purpose_warning": true,
+          "review_tier": "TIER_1_BATCH_ARCHIVE",
+          "sample_subjects": [
+            "週末精選"
+          ],
+          "message_ids": [
+            "m_nl1"
+          ]
+        },
+        {
+          "card_id": "CARD-03",
+          "category": "SocialDm",
+          "sender": "messages@facebookmail.com",
+          "from_domain": "facebookmail.com",
+          "count": 1,
+          "year_span": "2023",
+          "has_doc_attachment": false,
+          "dual_purpose_warning": false,
+          "review_tier": "TIER_2_SEMANTIC_SPLIT",
+          "sample_subjects": [
+            "Alice sent you a message"
+          ],
+          "message_ids": [
+            "m_dm1"
+          ]
+        },
+        {
+          "card_id": "CARD-04",
+          "category": "BookingOrder",
+          "sender": "confirm@airline.com",
+          "from_domain": "airline.com",
+          "count": 1,
+          "year_span": "2024",
+          "has_doc_attachment": true,
+          "dual_purpose_warning": true,
+          "review_tier": "TIER_3_KEEP_OR_INSPECT",
+          "sample_subjects": [
+            "Booking Confirmed"
+          ],
+          "message_ids": [
+            "m_b1"
+          ]
+        }
+      ]
+    },
+    {
+      "名字": "falls_back_to_from_domain_when_from_addr_missing_and_default_domain_stats_none",
+      "reqs": [
+        2
+      ],
+      "參數": [
+        [
+          {
+            "message_id": "m1",
+            "kind": "Undecided",
+            "category": "HrMatchingDigest",
+            "from_domain": "104.com.tw",
+            "year": 2025,
+            "subject": "配對簡式版"
+          }
+        ],
+        null
+      ],
+      "預期": [
+        {
+          "card_id": "CARD-01",
+          "category": "HrMatchingDigest",
+          "sender": "104.com.tw",
+          "from_domain": "104.com.tw",
+          "count": 1,
+          "year_span": "2025",
+          "has_doc_attachment": false,
+          "dual_purpose_warning": false,
+          "review_tier": "TIER_1_BATCH_ARCHIVE",
+          "sample_subjects": [
+            "配對簡式版"
+          ],
+          "message_ids": [
+            "m1"
+          ]
+        }
+      ]
+    },
+    {
+      "名字": "empty_when_no_undecided_records",
+      "reqs": [
+        2
+      ],
+      "參數": [
+        [
+          {
+            "message_id": "m1",
+            "kind": "Pass",
+            "category": "PromoNewsletter",
+            "from_addr": "a@b.com",
+            "from_domain": "b.com",
+            "year": 2025,
+            "subject": "Sale"
+          }
+        ],
+        null
+      ],
+      "預期": []
+    }
+  ]
+}

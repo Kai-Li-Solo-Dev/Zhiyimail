@@ -1,0 +1,77 @@
+{
+ "函式": "is_human_conversation",
+ "題": [
+  {
+   "名字": "regular_human_sender",
+   "reqs": [
+    5,
+    10
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Lunch tomorrow?\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"alice@company.com\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "bulk_auto_is_not_human",
+   "reqs": [
+    5,
+    10
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: true, subject: \"Re: Lunch\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"alice@company.com\""
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "list_unsubscribe_is_not_human",
+   "reqs": [
+    5,
+    10
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Hello\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"alice@company.com\""
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "reply_prefix_overrides_noreply_sender",
+   "reqs": [
+    5,
+    10
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"  回覆: 您的問題\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"noreply@support.example.com\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "automated_prefix_without_reply_is_not_human",
+   "reqs": [
+    5,
+    10
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"System update\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"notifications@github.com\""
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "empty_sender_without_reply_is_not_human",
+   "reqs": [
+    5,
+    10
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Unknown\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"\""
+   ],
+   "預期": "false"
+  }
+ ]
+}

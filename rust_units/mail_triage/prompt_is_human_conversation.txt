@@ -1,0 +1,22 @@
+task = {
+    "def": 'pub fn is_human_conversation(email: &RawEmail, from_addr: &str) -> bool',
+    "gets": '`email: &RawEmail`, `from_addr: &str`',
+    "returns": '`bool`（Rust 布林值，回傳 `true` 或 `false`）',
+    "example": '`from_addr = "alice@company.com"`, `!is_bulk_auto && !has_list_unsubscribe` → `true`；`from_addr = "noreply@service.com"`, `subject = "Re: Ticket"` → `true`；`from_addr = "noreply@service.com"`, `subject = "Update"` → `false`。',
+    "called_by": 'is_system_notice_sender',
+}
+
+must_do = [
+    {"what": '若 `email.is_bulk_auto || email.has_list_unsubscribe`，回傳 `false`。'},
+    {"what": '`let subj = email.subject.trim_start().to_ascii_lowercase();`'},
+    {"what": '若 `subj` 以 `"re:"`、`"fwd:"`、`"回覆:"` 或 `"轉寄:"` 開頭，回傳 `true`。'},
+    {"what": '`let addr = from_addr.to_ascii_lowercase();`'},
+    {"what": '若 `!addr.is_empty()` 且 `addr` 不以 `"noreply"`、`"no-reply"`、`"notifications"` 或 `"alerts"` 開頭，回傳 `true`'},
+    {"what": '否則回傳 `false`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

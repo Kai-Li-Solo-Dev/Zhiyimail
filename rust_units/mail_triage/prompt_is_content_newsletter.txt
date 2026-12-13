@@ -1,0 +1,22 @@
+task = {
+    "def": 'pub fn is_content_newsletter(email: &RawEmail, from_addr: &str, from_domain: &str) -> bool',
+    "gets": '`email: &RawEmail`, `from_addr: &str`, `from_domain: &str`',
+    "returns": '`bool`（Rust 布林值，回傳 `true` 或 `false`）',
+    "example": '`from_domain="substack.com"` → `true`；`from_addr="news@f1.com"` → `true`；帶 `CATEGORY_PROMOTIONS` 的 edX 電子報 → `true`。',
+    "called_by": 'is_human_conversation',
+}
+
+must_do = [
+    {"what": '若 `email.has_list_unsubscribe || email.is_bulk_auto`，回傳 `true`。'},
+    {"what": '若 `email.labels.iter().any(|l| l.eq_ignore_ascii_case("CATEGORY_PROMOTIONS"))`，回傳 `true`。'},
+    {"what": '若 `domain_matches_any(from_domain, &["medium.com", "substack.com", "jamesclear.com"])`，回傳 `true`。'},
+    {"what": '令 `addr = from_addr.trim().to_ascii_lowercase()`，若 `["newsletter@", "news@", "digest@", "healthbeat@"].iter().any(|p| addr.starts_with(p))`，回傳 `true`'},
+    {"what": '否則回傳 `false`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn domain_matches_any(domain: &str, targets: &[&str]) -> bool',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

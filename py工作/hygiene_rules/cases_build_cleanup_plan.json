@@ -1,0 +1,281 @@
+{
+  "函式": "build_cleanup_plan",
+  "題": [
+    {
+      "名字": "fail_closed_staged_returns_staged_only",
+      "reqs": [
+        5
+      ],
+      "參數": [
+        "Staged",
+        true,
+        [
+          {
+            "message_id": "m3",
+            "kind": "Pass",
+            "channel": "SpamConfirmTrash"
+          },
+          {
+            "message_id": "m1",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "old_labels": [
+              "INBOX",
+              "Custom"
+            ]
+          },
+          {
+            "message_id": "m1",
+            "kind": "Pass",
+            "channel": "SpamConfirmTrash"
+          },
+          {
+            "message_id": "m2",
+            "kind": "Block",
+            "channel": "PromoMarketing"
+          },
+          {
+            "message_id": "m4",
+            "kind": "Undecided",
+            "channel": "Inbox"
+          },
+          {
+            "message_id": "m5",
+            "kind": "Undecided",
+            "channel": "Inbox"
+          }
+        ],
+        [
+          "m2",
+          "m4"
+        ]
+      ],
+      "預期": {
+        "status": "STAGED_ONLY",
+        "plan_hash": "",
+        "operation_count": 0,
+        "operations": []
+      }
+    },
+    {
+      "名字": "fail_closed_scan_incomplete_returns_staged_only",
+      "reqs": [
+        5
+      ],
+      "參數": [
+        "Finalized",
+        false,
+        [
+          {
+            "message_id": "m3",
+            "kind": "Pass",
+            "channel": "SpamConfirmTrash"
+          },
+          {
+            "message_id": "m1",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "old_labels": [
+              "INBOX",
+              "Custom"
+            ]
+          },
+          {
+            "message_id": "m1",
+            "kind": "Pass",
+            "channel": "SpamConfirmTrash"
+          },
+          {
+            "message_id": "m2",
+            "kind": "Block",
+            "channel": "PromoMarketing"
+          },
+          {
+            "message_id": "m4",
+            "kind": "Undecided",
+            "channel": "Inbox"
+          },
+          {
+            "message_id": "m5",
+            "kind": "Undecided",
+            "channel": "Inbox"
+          }
+        ],
+        [
+          "m2",
+          "m4"
+        ]
+      ],
+      "預期": {
+        "status": "STAGED_ONLY",
+        "plan_hash": "",
+        "operation_count": 0,
+        "operations": []
+      }
+    },
+    {
+      "名字": "finalized_dedups_sorts_blocks_override_and_hashes",
+      "reqs": [
+        5,
+        6
+      ],
+      "參數": [
+        "Finalized",
+        true,
+        [
+          {
+            "message_id": "m3",
+            "kind": "Pass",
+            "channel": "SpamConfirmTrash"
+          },
+          {
+            "message_id": "m1",
+            "kind": "Pass",
+            "channel": "PromoMarketing",
+            "old_labels": [
+              "INBOX",
+              "Custom"
+            ]
+          },
+          {
+            "message_id": "m1",
+            "kind": "Pass",
+            "channel": "SpamConfirmTrash"
+          },
+          {
+            "message_id": "m2",
+            "kind": "Block",
+            "channel": "PromoMarketing"
+          },
+          {
+            "message_id": "m4",
+            "kind": "Undecided",
+            "channel": "Inbox"
+          },
+          {
+            "message_id": "m5",
+            "kind": "Undecided",
+            "channel": "Inbox"
+          }
+        ],
+        [
+          "m2",
+          "m4"
+        ]
+      ],
+      "預期": {
+        "status": "READY",
+        "plan_hash": "c31fb0d4636954f6b365704b458c3e2e3a098fec4418577673f5765ae535e102",
+        "operation_count": 3,
+        "operations": [
+          {
+            "op_type": "delta_labels",
+            "message_id": "m1",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ]
+          },
+          {
+            "op_type": "delta_labels",
+            "message_id": "m3",
+            "add_labels": [
+              "Zhiyi-SpamTrash"
+            ],
+            "remove_labels": [
+              "SPAM"
+            ]
+          },
+          {
+            "op_type": "delta_labels",
+            "message_id": "m4",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "名字": "zero_block_overlap_invariant_excludes_all_approved_blocks",
+      "reqs": [
+        5,
+        6
+      ],
+      "參數": [
+        "Finalized",
+        true,
+        [
+          {
+            "message_id": "m_blk_gov",
+            "kind": "Block",
+            "channel": "Inbox"
+          },
+          {
+            "message_id": "m_blk_fin",
+            "kind": "Block",
+            "channel": "PromoMarketing"
+          },
+          {
+            "message_id": "m_blk_spam",
+            "kind": "Block",
+            "channel": "SpamRescue"
+          },
+          {
+            "message_id": "m_undec_ok",
+            "kind": "Undecided",
+            "channel": "Inbox"
+          },
+          {
+            "message_id": "m_undec_skip",
+            "kind": "Undecided",
+            "channel": "Inbox"
+          },
+          {
+            "message_id": "m_pass_1",
+            "kind": "Pass",
+            "channel": "PromoMarketing"
+          }
+        ],
+        [
+          "m_blk_gov",
+          "m_blk_fin",
+          "m_blk_spam",
+          "m_undec_ok"
+        ]
+      ],
+      "預期": {
+        "status": "READY",
+        "plan_hash": "d37e84c866d0a8ec41d3e691b58760e9daf1485eee00e827692cdcbbb286001b",
+        "operation_count": 2,
+        "operations": [
+          {
+            "op_type": "delta_labels",
+            "message_id": "m_pass_1",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ]
+          },
+          {
+            "op_type": "delta_labels",
+            "message_id": "m_undec_ok",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

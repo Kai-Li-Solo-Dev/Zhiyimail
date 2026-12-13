@@ -1,0 +1,25 @@
+task = {
+    "def": 'def build_decision_cards(records, domain_stats=None)',
+    "gets": '`records: list[dict]`, `domain_stats: list[dict] | None = None`',
+    "returns": '`list[dict]`',
+    "example": '`build_decision_cards([...])` -> 省略 `domain_stats` 時預設為 `None`；`build_decision_cards([...], domain_stats)` -> 僅納入 `Undecided`，依 `(category, sender)` 分卡，按 `(tier_rank, -count, category, sender)` 排序並配發 `CARD-01`...',
+    "called_by": 'is_clean_target_str',
+}
+
+must_do = [
+    {"what": '`domain_stats` 預設值為 `None`'},
+    {"what": '呼叫 `collect_blocked_domains(domain_stats)` 取得 `blocked`'},
+    {"what": '建立空字典 `grouped`'},
+    {"what": '巡覽 `records`，僅保留 `rec.get("kind") == "Undecided"` 的紀錄，其餘略過'},
+    {"what": '取 `sender = str(rec.get("from_addr", "")).strip().lower()`，若為空則回退 `str(rec.get("from_domain", "")).strip().lower()`'},
+    {"what": '依 `(str(rec.get("category", "")), sender)` 分組附加至 `grouped`'},
+    {"what": '依層級排序表 `{"SocialDigest": 1, "HrMatchingDigest": 1, "ContentNewsletter": 1, "HrApplicantReply": 2, "SocialDm": 2, "FinanceRelatedNotice": 2}`（其餘為 `3`）將 `grouped.items()` 按 `(tier_rank, -len(recs), category, sender)` 排序'},
+    {"what": '從 1 開始依序呼叫 `build_decision_card(idx, cat, sender, recs, blocked)` 配發 `CARD-01`、`CARD-02`...並回傳清單（每張決策卡必含 `card_id`、`category`、`sender`、`from_domain`、`count`、`year_span`、`has_doc_attachment`、`dual_purpose_warning`、`review_tier`、`sample_subjects`、`message_ids`）。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def has_doc_attachment(rec); def collect_blocked_domains(domain_stats=None); def build_decision_card(index, category, sender, recs, blocked_domains)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

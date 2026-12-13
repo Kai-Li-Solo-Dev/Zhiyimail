@@ -1,0 +1,20 @@
+task = {
+    "def": 'pub fn domain_matches_any(domain: &str, targets: &[&str]) -> bool',
+    "gets": '`domain: &str`, `targets: &[&str]`',
+    "returns": '`bool`（Rust 布林值，回傳 `true` 或 `false`）',
+    "example": '`("staff1.1111.com.tw", &["1111.com.tw"])` → `true`；`("facebookmail.com", &["facebookmail.com"])` → `true`；`("notgithub.com", &["github.com"])` → `false`。',
+    "called_by": 'is_gov_domain',
+}
+
+must_do = [
+    {"what": '`let d = domain.trim().to_ascii_lowercase();`'},
+    {"what": '若 `d.is_empty()` 回傳 `false`。'},
+    {"what": "對 `targets` 中每一項 `t`：令 `let target = t.trim().to_ascii_lowercase();`，若 `!target.is_empty()` 且（`d == target` 或 `d.len() > target.len() && d.ends_with(&target) && d.as_bytes().get(d.len() - target.len() - 1) == Some(&b'.')`），回傳 `true`"},
+    {"what": '皆不符合則回傳 `false`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

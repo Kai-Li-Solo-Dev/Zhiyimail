@@ -1,0 +1,266 @@
+{
+  "函式": "build_subclusters",
+  "題": [
+    {
+      "名字": "filter_target_category_case_norm_dedup_subjects_and_sort",
+      "reqs": [
+        1,
+        6
+      ],
+      "參數": [
+        [
+          {
+            "message_id": "m3",
+            "from_domain": "Shop.COM",
+            "year": 2024,
+            "category": "promo_newsletter",
+            "kind": "Pass",
+            "has_list_unsubscribe": true,
+            "subject": "Deal 1"
+          },
+          {
+            "message_id": "m1",
+            "from_domain": "shop.com",
+            "year": 2024,
+            "category": "promo_newsletter",
+            "kind": "Pass",
+            "has_list_unsubscribe": true,
+            "subject": "Deal 1"
+          },
+          {
+            "message_id": "m2",
+            "from_domain": "SHOP.com",
+            "year": 2024,
+            "category": "promo_newsletter",
+            "kind": "Block",
+            "has_list_unsubscribe": true,
+            "subject": "Deal 2"
+          },
+          {
+            "message_id": "m4",
+            "from_domain": "shop.com",
+            "year": 2024,
+            "category": "promo_newsletter",
+            "kind": "Undecided",
+            "has_list_unsubscribe": true,
+            "subject": "Deal 3"
+          },
+          {
+            "message_id": "m5",
+            "from_domain": "shop.com",
+            "year": 2024,
+            "category": "promo_newsletter",
+            "kind": "Pass",
+            "has_list_unsubscribe": true,
+            "subject": "Deal 4"
+          },
+          {
+            "message_id": "m6",
+            "from_domain": "alpha.io",
+            "year": 2023,
+            "category": "promo_newsletter",
+            "kind": "Pass",
+            "has_list_unsubscribe": false,
+            "subject": "News"
+          },
+          {
+            "message_id": "m7",
+            "from_domain": "github.com",
+            "year": 2023,
+            "category": "system_notice",
+            "kind": "Undecided",
+            "has_list_unsubscribe": true,
+            "subject": "PR #1"
+          }
+        ],
+        "promo_newsletter"
+      ],
+      "預期": [
+        {
+          "subcluster_id": "promo_newsletter|shop.com|2024|unsub=1",
+          "category": "promo_newsletter",
+          "from_domain": "shop.com",
+          "year": 2024,
+          "has_list_unsubscribe": true,
+          "count": 5,
+          "pass_count": 3,
+          "block_count": 1,
+          "undecided_count": 1,
+          "sample_subjects": [
+            "Deal 1",
+            "Deal 2",
+            "Deal 3"
+          ],
+          "message_ids": [
+            "m1",
+            "m2",
+            "m3",
+            "m4",
+            "m5"
+          ]
+        },
+        {
+          "subcluster_id": "promo_newsletter|alpha.io|2023|unsub=0",
+          "category": "promo_newsletter",
+          "from_domain": "alpha.io",
+          "year": 2023,
+          "has_list_unsubscribe": false,
+          "count": 1,
+          "pass_count": 1,
+          "block_count": 0,
+          "undecided_count": 0,
+          "sample_subjects": [
+            "News"
+          ],
+          "message_ids": [
+            "m6"
+          ]
+        }
+      ]
+    },
+    {
+      "名字": "empty_target_category_keeps_all_and_deterministic_tie_sort",
+      "reqs": [
+        1
+      ],
+      "參數": [
+        [
+          {
+            "message_id": "m3",
+            "from_domain": "Shop.COM",
+            "year": 2024,
+            "category": "promo_newsletter",
+            "kind": "Pass",
+            "has_list_unsubscribe": true,
+            "subject": "Deal 1"
+          },
+          {
+            "message_id": "m1",
+            "from_domain": "shop.com",
+            "year": 2024,
+            "category": "promo_newsletter",
+            "kind": "Pass",
+            "has_list_unsubscribe": true,
+            "subject": "Deal 1"
+          },
+          {
+            "message_id": "m2",
+            "from_domain": "SHOP.com",
+            "year": 2024,
+            "category": "promo_newsletter",
+            "kind": "Block",
+            "has_list_unsubscribe": true,
+            "subject": "Deal 2"
+          },
+          {
+            "message_id": "m4",
+            "from_domain": "shop.com",
+            "year": 2024,
+            "category": "promo_newsletter",
+            "kind": "Undecided",
+            "has_list_unsubscribe": true,
+            "subject": "Deal 3"
+          },
+          {
+            "message_id": "m5",
+            "from_domain": "shop.com",
+            "year": 2024,
+            "category": "promo_newsletter",
+            "kind": "Pass",
+            "has_list_unsubscribe": true,
+            "subject": "Deal 4"
+          },
+          {
+            "message_id": "m6",
+            "from_domain": "alpha.io",
+            "year": 2023,
+            "category": "promo_newsletter",
+            "kind": "Pass",
+            "has_list_unsubscribe": false,
+            "subject": "News"
+          },
+          {
+            "message_id": "m7",
+            "from_domain": "github.com",
+            "year": 2023,
+            "category": "system_notice",
+            "kind": "Undecided",
+            "has_list_unsubscribe": true,
+            "subject": "PR #1"
+          }
+        ],
+        ""
+      ],
+      "預期": [
+        {
+          "subcluster_id": "promo_newsletter|shop.com|2024|unsub=1",
+          "category": "promo_newsletter",
+          "from_domain": "shop.com",
+          "year": 2024,
+          "has_list_unsubscribe": true,
+          "count": 5,
+          "pass_count": 3,
+          "block_count": 1,
+          "undecided_count": 1,
+          "sample_subjects": [
+            "Deal 1",
+            "Deal 2",
+            "Deal 3"
+          ],
+          "message_ids": [
+            "m1",
+            "m2",
+            "m3",
+            "m4",
+            "m5"
+          ]
+        },
+        {
+          "subcluster_id": "promo_newsletter|alpha.io|2023|unsub=0",
+          "category": "promo_newsletter",
+          "from_domain": "alpha.io",
+          "year": 2023,
+          "has_list_unsubscribe": false,
+          "count": 1,
+          "pass_count": 1,
+          "block_count": 0,
+          "undecided_count": 0,
+          "sample_subjects": [
+            "News"
+          ],
+          "message_ids": [
+            "m6"
+          ]
+        },
+        {
+          "subcluster_id": "system_notice|github.com|2023|unsub=1",
+          "category": "system_notice",
+          "from_domain": "github.com",
+          "year": 2023,
+          "has_list_unsubscribe": true,
+          "count": 1,
+          "pass_count": 0,
+          "block_count": 0,
+          "undecided_count": 1,
+          "sample_subjects": [
+            "PR #1"
+          ],
+          "message_ids": [
+            "m7"
+          ]
+        }
+      ]
+    },
+    {
+      "名字": "empty_records_returns_empty_list",
+      "reqs": [
+        1
+      ],
+      "參數": [
+        [],
+        "promo_newsletter"
+      ],
+      "預期": []
+    }
+  ]
+}

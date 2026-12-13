@@ -1,0 +1,60 @@
+{
+ "函式": "is_promo_newsletter",
+ "題": [
+  {
+   "名字": "bulk_with_cjk_promo_subject_matches",
+   "reqs": [
+    5,
+    8
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"週年慶限時優惠全面折扣\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "bulk_with_english_promo_word_matches",
+   "reqs": [
+    5,
+    8
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: true, subject: \"Weekend Flash Sale - 50% off\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "bulk_without_promo_word_rejected",
+   "reqs": [
+    5,
+    8
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![\"CATEGORY_PROMOTIONS\".to_string()], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"edX: New Data Science Courses\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "english_word_boundary_prevents_official_match",
+   "reqs": [
+    5,
+    8
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Official F1 Race Preview\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "non_bulk_promo_subject_rejected",
+   "reqs": [
+    5,
+    8
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Flash Sale details\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "false"
+  }
+ ]
+}

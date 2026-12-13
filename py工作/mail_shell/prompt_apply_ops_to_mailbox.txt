@@ -1,0 +1,22 @@
+task = {
+    "def": 'def apply_ops_to_mailbox(mailbox, plan_hash, ops)',
+    "gets": '`mailbox: dict[str, list[str]]`, `plan_hash: str`, `ops: list[dict]`',
+    "returns": '`dict`',
+    "example": '`apply_ops_to_mailbox({"m001": ["INBOX", "STARRED"]}, "h1", [{"message_id": "m001", "add_labels": ["Zhiyi-ToDelete"], "remove_labels": ["INBOX"]}, {"message_id": "m999", "add_labels": ["Zhiyi-ToDelete"], "remove_labels": ["INBOX"]}])` -> `{"wal_entries": [{"plan_hash": "h1", "message_id": "m001", "add_labels": ["Zhiyi-ToDelete"], "remove_labels": ["INBOX"], "action": "apply"}], "skipped_ids": ["m999"]}`',
+    "called_by": 'execute_delta_plan',
+}
+
+must_do = [
+    {"what": '建立空清單 `wal_entries` 與 `skipped_ids`'},
+    {"what": '依序巡覽 `ops`，取 `mid = str(op.get("message_id", ""))`'},
+    {"what": '若 `mid not in mailbox`，將 `mid` 加入 `skipped_ids` 並略過'},
+    {"what": '否則呼叫 `apply_delta_to_labels(mailbox[mid], op.get("add_labels", []), op.get("remove_labels", []))` 更新 `mailbox[mid]`，並將 `make_wal_entry(plan_hash, op)`（含 `plan_hash`、`message_id`、`add_labels`、`remove_labels`、`action`）附加至 `wal_entries`'},
+    {"what": '最後回傳 `{"wal_entries": wal_entries, "skipped_ids": skipped_ids}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json; import subprocess. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def apply_delta_to_labels(current_labels, add_labels, remove_labels); def make_wal_entry(plan_hash, op)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

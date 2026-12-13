@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""End-to-end acceptance runner for zhiyimail v1.1 (all 4 Zhiyi units + zhiyimail-core binary)."""
+
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "py工作" / "hygiene_rules"))
+sys.path.insert(0, str(ROOT / "py工作" / "mail_shell"))
+
+import hygiene_rules as hr  # noqa: E402
+import mail_shell as ms  # noqa: E402
+
+CORE_BIN = str((ROOT / "target" / "release" / "zhiyimail-core").resolve())
+
+
+def to_core_email(raw: dict) -> dict:
+    labels = list(raw.get("labels", []))
+    in_spam = bool(raw.get("in_spam", "SPAM" in labels))
+    from_raw = raw.get("from_raw") or raw.get("from_addr") or raw.get("from") or ""
+    body_raw = raw.get("body_raw") or raw.get("body") or raw.get("body_text") or ""
+    date_str = str(raw.get("date", "2024-01-01"))
+    year = int(raw.get("year", date_str[:4] if date_str[:4].isdigit() else 2024))
+    unsub_raw = raw.get("unsubscribe_url") or raw.get("list_unsubscribe") or ""
+    if unsub_raw.startswith("<") and unsub_raw.endswith(">"):
+        unsub_raw = unsub_raw[1:-1]
+    return {
+        "message_id": raw["message_id"],
+        "thread_id": raw.get("thread_id", ""),
+        "from_raw": from_raw,
+        "subject": raw.get("subject", ""),
+        "body_raw": body_raw,
+        "labels": labels,
+        "attachment_exts": raw.get("attachment_exts", raw.get("attachments", [])),
+        "in_spam": in_spam,
+        "is_starred": bool(raw.get("is_starred", False)),
+        "user_replied": bool(raw.get("user_replied", False)),
+        "has_list_unsubscribe": bool(raw.get("has_list_unsubscribe", False)),
+        "is_bulk_auto": bool(raw.get("is_bulk_auto", False)),
+        "auth_status": raw.get("auth_status", "pass"),
+        "age_days": int(raw.get("age_days", 400)),
+        "parse_error": bool(raw.get("parse_error", False)),
+        "body_extraction_failed": bool(raw.get("body_extraction_failed", False)),
+        "year": year,
+        "unsubscribe_url": unsub_raw,
+    }
+
+
+V1_1_REAL_CASES = [
+    {
+        "message_id": "v11_gh_rec", "thread_id": "v11_gh_rec",
+        "from_raw": "GitHub <noreply@github.com>",
+        "subject": "[GitHub] Please download your two-factor recovery codes",
+        "body_raw": "Download your recovery codes safely.",
+        "labels": ["INBOX", "CATEGORY_UPDATES"], "attachment_exts": [],
+        "in_spam": False, "is_starred": False, "user_replied": False,
+        "has_list_unsubscribe": False, "is_bulk_auto": True, "auth_status": "pass",
+        "age_days": 400, "year": 2025, "unsubscribe_url": "",
+    },
+    {
+        "message_id": "v11_esta_otp", "thread_id": "v11_esta_otp",
+        "from_raw": "ESTA <No-reply-esta1@cbp.dhs.gov>",
+        "subject": "Validate Email Address with 4 Digit Code",
+        "body_raw": "Enter this 4 digit code. Expire in 25 minutes.",
+        "labels": ["INBOX", "CATEGORY_UPDATES"], "attachment_exts": [],
+        "in_spam": False, "is_starred": False, "user_replied": False,
+        "has_list_unsubscribe": False, "is_bulk_auto": True, "auth_status": "pass",
+        "age_days": 400, "year": 2025, "unsubscribe_url": "",
+    },
+    {
+        "message_id": "v11_cathay_tx", "thread_id": "v11_cathay_tx",
+        "from_raw": "國泰世華 <service@pxbillrc01.cathaybk.com.tw>",
+        "subject": "國泰世華銀行消費彙整通知",
+        "body_raw": "信用卡消費授權紀錄 NT$65。",
+        "labels": ["INBOX", "CATEGORY_UPDATES"], "attachment_exts": [],
+        "in_spam": False, "is_starred": False, "user_replied": False,
+        "has_list_unsubscribe": False, "is_bulk_auto": False, "auth_status": "pass",
+        "age_days": 400, "year": 2025, "unsubscribe_url": "",
+    },
+    {
+        "message_id": "v11_f1_nl", "thread_id": "v11_f1_nl",
+        "from_raw": "Formula 1 <newsletter@fans.formula1.com>",
+        "subject": "Kaiteng, cancel your plans...",
+        "body_raw": "Quali report and race highlights.",
+        "labels": ["INBOX", "CATEGORY_PROMOTIONS"], "attachment_exts": [],
+        "in_spam": False, "is_starred": False, "user_replied": False,
+        "has_list_unsubscribe": True, "is_bulk_auto": True, "auth_status": "pass",
+        "age_days": 1800, "year": 2021, "unsubscribe_url": "https://formula1.com/unsub",
+    },
+    {
+        "message_id": "v11_fb_dm", "thread_id": "v11_fb_dm",
+        "from_raw": "Facebook <messages@facebookmail.com>",
+        "subject": "Wen Tsai 傳送了一則訊息給你",
+        "body_raw": "Wen Tsai 傳送了一則訊息給你。",
+        "labels": ["INBOX", "CATEGORY_SOCIAL"], "attachment_exts": [],
+        "in_spam": False, "is_starred": False, "user_replied": False,
+        "has_list_unsubscribe": True, "is_bulk_auto": True, "auth_status": "pass",
+        "age_days": 400, "year": 2025, "unsubscribe_url": "https://facebook.com/unsub",
+    },
+    {
+        "message_id": "v11_fb_grp", "thread_id": "v11_fb_grp",
+        "from_raw": "Facebook <groupupdates@facebookmail.com>",
+        "subject": "你已加入社團",
+        "body_raw": "你已成為社團成員。",
+        "labels": ["INBOX", "CATEGORY_SOCIAL"], "attachment_exts": [],
+        "in_spam": False, "is_starred": False, "user_replied": False,
+        "has_list_unsubscribe": True, "is_bulk_auto": True, "auth_status": "pass",
+        "age_days": 400, "year": 2025, "unsubscribe_url": "https://facebook.com/unsub",
+    },
+    {
+        "message_id": "v11_ruten_promo", "thread_id": "v11_ruten_promo",
+        "from_raw": "露天拍賣 <notice@rutenmail.com.tw>",
+        "subject": "美國ebay送您限量折扣碼!現折$3500",
+        "body_raw": "限時折扣碼，取消訂閱。",
+        "labels": ["INBOX", "CATEGORY_UPDATES"], "attachment_exts": [],
+        "in_spam": False, "is_starred": False, "user_replied": False,
+        "has_list_unsubscribe": True, "is_bulk_auto": True, "auth_status": "pass",
+        "age_days": 1800, "year": 2021, "unsubscribe_url": "https://ruten.com.tw/unsub",
+    },
+    {
+        "message_id": "v11_ruten_promo2", "thread_id": "v11_ruten_promo2",
+        "from_raw": "露天拍賣 <notice@rutenmail.com.tw>",
+        "subject": "週末限時特價折扣碼",
+        "body_raw": "限時折扣碼，取消訂閱。",
+        "labels": ["INBOX", "CATEGORY_UPDATES"], "attachment_exts": [],
+        "in_spam": False, "is_starred": False, "user_replied": False,
+        "has_list_unsubscribe": True, "is_bulk_auto": True, "auth_status": "pass",
+        "age_days": 1800, "year": 2021, "unsubscribe_url": "https://ruten.com.tw/unsub",
+    },
+    {
+        "message_id": "v11_pure_promo1", "thread_id": "v11_pure_promo1",
+        "from_raw": "Brand Deals <deals@purepromo.example.com>",
+        "subject": "週末限時優惠 50% off",
+        "body_raw": "全館特惠中。",
+        "labels": ["INBOX", "CATEGORY_PROMOTIONS"], "attachment_exts": [],
+        "in_spam": False, "is_starred": False, "user_replied": False,
+        "has_list_unsubscribe": True, "is_bulk_auto": True, "auth_status": "pass",
+        "age_days": 400, "year": 2025, "unsubscribe_url": "https://purepromo.example.com/unsub",
+    },
+    {
+        "message_id": "v11_pure_promo2", "thread_id": "v11_pure_promo2",
+        "from_raw": "Brand Deals <deals@purepromo.example.com>",
+        "subject": "年中特惠折扣開跑",
+        "body_raw": "限時折扣。",
+        "labels": ["INBOX", "CATEGORY_PROMOTIONS"], "attachment_exts": [],
+        "in_spam": False, "is_starred": False, "user_replied": False,
+        "has_list_unsubscribe": True, "is_bulk_auto": True, "auth_status": "pass",
+        "age_days": 400, "year": 2025, "unsubscribe_url": "https://purepromo.example.com/unsub",
+    },
+]
+
+
+def main() -> int:
+    sample_path = ROOT / "prototype" / "sample_inbox.jsonl"
+    raw_samples = [
+        json.loads(line)
+        for line in sample_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    core_emails = [to_core_email(e) for e in raw_samples] + [to_core_email(e) for e in V1_1_REAL_CASES]
+    mid = len(core_emails) // 2
+    slice1, slice2 = core_emails[:mid], core_emails[mid:]
+
+    t0 = time.perf_counter()
+    res_partial = ms.invoke_rust_core(CORE_BIN, ms.build_core_payload([slice1], [], False, 30))
+    rec_partial = hr.build_hygiene_recommendations(
+        res_partial["stage"], res_partial["scan_complete"], res_partial["records"], res_partial["domain_stats"]
+    )
+    plan_partial = hr.build_cleanup_plan(
+        res_partial["stage"], res_partial["scan_complete"], res_partial["records"], []
+    )
+    dummy_box = {"m001": ["INBOX", "CATEGORY_PROMOTIONS"]}
+    exec_partial = ms.execute_delta_plan(dummy_box, plan_partial, False)
+
+    res_full = ms.invoke_rust_core(CORE_BIN, ms.build_core_payload([slice1, slice2], [], True, 30))
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    by_id = {r["message_id"]: r for r in res_full["records"]}
+
+    rec_full = hr.build_hygiene_recommendations(
+        res_full["stage"], res_full["scan_complete"], res_full["records"], res_full["domain_stats"]
+    )
+    cards = hr.build_decision_cards(res_full["records"], res_full["domain_stats"])
+    card_by_sender = {(c["category"], c["sender"]): c for c in cards}
+
+    # Test human approval merge + zero-Block-overlap invariant
+    approved_ids = ["v11_fb_grp", "v11_f1_nl", "v11_gh_rec", "v11_esta_otp"]
+    plan_full = hr.build_cleanup_plan(
+        res_full["stage"], res_full["scan_complete"], res_full["records"], approved_ids
+    )
+    op_ids = {op["message_id"] for op in plan_full["operations"]}
+    assert hr.verify_plan_hash(plan_full) and ms.verify_plan_ready(plan_full)
+
+    mailbox = {e["message_id"]: list(e["labels"]) for e in core_emails}
+    dry = ms.execute_delta_plan(mailbox, plan_full, True)
+    assert dry["ok"] and dry["dry_run"] and "INBOX" in mailbox["m001"]
+    applied = ms.execute_delta_plan(mailbox, plan_full, False)
+    assert applied["ok"] and "Zhiyi-ToDelete" in mailbox["m001"]
+    mailbox["m001"].extend(["STARRED", "Tax-2025"])
+    rb = ms.rollback_from_wal(mailbox, applied["wal_entries"])
+
+    auto_domains = [d["from_domain"] for d in rec_full["auto_archive_domain_filters"]]
+
+    checks = {
+        "m001_promo_pass": by_id["m001"]["kind"] == "Pass" and by_id["m001"]["channel"] == "PromoMarketing",
+        "m024_airline_unsubscribe_undecided": by_id["m024"]["kind"] == "Undecided",
+        "m017a_cross_slice_reconciled_block": by_id["m017a"]["kind"] == "Block" and by_id["m017a"]["reconciled_from"] == "Pass",
+        "m005_spam_bank_rescue_review": by_id["m005"]["kind"] == "Block" and by_id["m005"]["spam_rescue_review"],
+        "m015_spam_auth_fail_phishing": by_id["m015"]["kind"] == "Undecided" and by_id["m015"]["phishing_suspect"],
+        "m022_github_notice_not_auto_pass": by_id["m022"]["kind"] == "Undecided" and by_id["m022"]["category"] == "SystemDevNotice",
+        "m007_expired_otp_pass": by_id["m007"]["kind"] == "Pass" and by_id["m007"]["channel"] == "ExpiredOtp",
+        "v11_plural_recovery_codes_block": by_id["v11_gh_rec"]["kind"] == "Block",
+        "v11_gov_domain_absolute_block": by_id["v11_esta_otp"]["kind"] == "Block" and by_id["v11_esta_otp"]["rule_id"] == "hard.gov_domain",
+        "v11_tw_bank_charge_block": by_id["v11_cathay_tx"]["kind"] == "Block",
+        "v11_no_blind_promo_tab_pass": by_id["v11_f1_nl"]["kind"] == "Undecided" and by_id["v11_f1_nl"]["category"] == "ContentNewsletter",
+        "v11_social_dm_vs_digest_cards": (
+            ("SocialDm", "messages@facebookmail.com") in card_by_sender
+            and card_by_sender[("SocialDm", "messages@facebookmail.com")]["review_tier"] == "TIER_2_SEMANTIC_SPLIT"
+            and ("SocialDigest", "groupupdates@facebookmail.com") in card_by_sender
+            and card_by_sender[("SocialDigest", "groupupdates@facebookmail.com")]["review_tier"] == "TIER_1_BATCH_ARCHIVE"
+        ),
+        "v11_dual_purpose_sender_guard": (
+            "purepromo.example.com" in auto_domains and "rutenmail.com.tw" not in auto_domains
+        ),
+        "v11_zero_block_overlap_human_merge": (
+            "v11_fb_grp" in op_ids and "v11_f1_nl" in op_ids
+            and "v11_gh_rec" not in op_ids and "v11_esta_otp" not in op_ids
+        ),
+        "partial_slice_blocks_domain_filters": (
+            res_partial["stage"] == "Staged"
+            and rec_partial["auto_archive_domain_filters"] == []
+            and plan_partial["status"] == "STAGED_ONLY"
+            and exec_partial["ok"] is False
+        ),
+        "delta_rollback_preserves_user_labels": (
+            rb["ok"]
+            and "INBOX" in mailbox["m001"]
+            and "Zhiyi-ToDelete" not in mailbox["m001"]
+            and "STARRED" in mailbox["m001"]
+            and "Tax-2025" in mailbox["m001"]
+        ),
+    }
+
+    print(f"zhiyimail v1.1 E2E acceptance ({len(core_emails)} emails, 2 slices) completed in {elapsed_ms:.1f} ms")
+    for k, v in checks.items():
+        print(f"  [{'PASS' if v else 'FAIL'}] {k}")
+    print(f"Decision cards: {len(cards)} | Unsubscribe targets: {len(rec_full['unsubscribe_targets'])} | Domain filters: {auto_domains} | Spam rescues: {[c['message_id'] for c in rec_full['spam_rescue_candidates']]}")
+    print(f"Plan ops: {plan_full['operation_count']} | Plan hash: {plan_full['plan_hash'][:16]}...")
+    return 0 if all(checks.values()) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

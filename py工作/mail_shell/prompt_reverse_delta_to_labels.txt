@@ -1,0 +1,18 @@
+task = {
+    "def": 'def reverse_delta_to_labels(current_labels, add_labels, remove_labels)',
+    "gets": '`current_labels: list[str]`, `add_labels: list[str]`, `remove_labels: list[str]`',
+    "returns": '`list[str]`',
+    "example": '`reverse_delta_to_labels(["Zhiyi-ToDelete", "STARRED", "Tax-2025"], ["Zhiyi-ToDelete"], ["INBOX"])` -> `["INBOX", "STARRED", "Tax-2025"]`；`reverse_delta_to_labels(["INBOX", "STARRED"], ["Zhiyi-ToDelete"], ["INBOX"])` -> `["INBOX", "STARRED"]`',
+    "called_by": 'make_wal_entry',
+}
+
+must_do = [
+    {"what": '還原差量標籤操作：直接呼叫 `apply_delta_to_labels(current_labels, remove_labels, add_labels)`（即移除原先加入的 `add_labels`、補回原先移除的 `remove_labels`），完整保留使用者在清理後手動新增的星號或標籤（如 `STARRED`、`Tax-2025`），回傳依字典序排序且去重的字串清單（重複還原具冪等性）。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json; import subprocess. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def apply_delta_to_labels(current_labels, add_labels, remove_labels)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

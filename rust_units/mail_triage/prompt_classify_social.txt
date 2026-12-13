@@ -1,0 +1,23 @@
+task = {
+    "def": 'pub fn classify_social(email: &RawEmail, from_addr: &str, from_domain: &str, body_clean: &str) -> Option<BroadCategory>',
+    "gets": '`email: &RawEmail`, `from_addr: &str`, `from_domain: &str`, `body_clean: &str`',
+    "returns": '`Option<BroadCategory>`（非社交信回傳 `None`，私訊回傳 `Some(BroadCategory::SocialDm)`，其餘社交回傳 `Some(BroadCategory::SocialDigest)`）',
+    "example": '`from_addr="messages@facebookmail.com"` → `Some(BroadCategory::SocialDm)`；`from_addr="groupupdates@facebookmail.com"` → `Some(BroadCategory::SocialDigest)`；`from_addr="info@twitter.com"` → `Some(BroadCategory::SocialDigest)`。',
+    "called_by": 'classify_hr',
+}
+
+must_do = [
+    {"what": '判斷 `is_social = email.labels.iter().any(|l| l.eq_ignore_ascii_case("CATEGORY_SOCIAL")) || domain_matches_any(from_domain, &["facebookmail.com", "twitter.com", "linkedin.com", "tumblr.com", "instagram.com"])`。'},
+    {"what": '若 `!is_social`，回傳 `None`。'},
+    {"what": '令 `addr = from_addr.trim().to_ascii_lowercase()`、`subj_low = email.subject.to_ascii_lowercase()`、`body_low = body_clean.to_ascii_lowercase()`。'},
+    {"what": '定義私訊關鍵詞 `["傳送了一則訊息給你", "sent you a message", "direct message"]`。'},
+    {"what": '若 `addr.starts_with("messages@")` 或私訊關鍵詞任一出現於 `subj_low` 或 `body_low`，回傳 `Some(BroadCategory::SocialDm)`'},
+    {"what": '否則回傳 `Some(BroadCategory::SocialDigest)`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn domain_matches_any(domain: &str, targets: &[&str]) -> bool',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

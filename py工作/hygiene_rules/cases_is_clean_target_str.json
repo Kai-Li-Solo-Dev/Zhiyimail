@@ -1,0 +1,55 @@
+{
+  "函式": "is_clean_target_str",
+  "題": [
+    {
+      "名字": "valid_clean_https",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "https://example.com/unsub"
+      ],
+      "預期": true
+    },
+    {
+      "名字": "reject_empty_string",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        ""
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_space_in_url",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "https://example.com/un sub"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_newline_control_char",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "https://example.com/u\n"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "reject_tab_control_char",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "mailto:a@b.com\t"
+      ],
+      "預期": false
+    }
+  ]
+}

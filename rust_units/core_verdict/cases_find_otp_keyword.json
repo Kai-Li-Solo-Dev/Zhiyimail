@@ -1,0 +1,93 @@
+{
+ "函式": "find_otp_keyword",
+ "題": [
+  {
+   "名字": "cjk_otp_in_subject",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"您的登入驗證碼\"",
+    "\"代碼 123456\""
+   ],
+   "預期": "Some((\"subject\".to_string(), \"驗證碼\".to_string()))"
+  },
+  {
+   "名字": "ascii_otp_in_body",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Security alert\"",
+    "\"Use OTP 889900 within 5 mins\""
+   ],
+   "預期": "Some((\"body_clean\".to_string(), \"otp\".to_string()))"
+  },
+  {
+   "名字": "verification_code_in_body",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Login notice\"",
+    "\"Your verification code is 654321\""
+   ],
+   "預期": "Some((\"body_clean\".to_string(), \"verification code\".to_string()))"
+  },
+  {
+   "名字": "adversarial_hotpot_ignored",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Hotpot dinner tonight\"",
+    "\"Meet at 7pm for hotpot\""
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "adversarial_passcode_ignored",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Meeting passcode\"",
+    "\"Enter passcode 9988 to join\""
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "verification_codes_plural_in_body",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Login notice\"",
+    "\"Your verification codes are 111111\""
+   ],
+   "預期": "Some((\"body_clean\".to_string(), \"verification codes\".to_string()))"
+  },
+  {
+   "名字": "digit_code_in_subject",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Your 4 Digit Code\"",
+    "\"Code: 1234\""
+   ],
+   "預期": "Some((\"subject\".to_string(), \"4 digit code\".to_string()))"
+  },
+  {
+   "名字": "hyphen_digit_codes_in_body",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Security notice\"",
+    "\"Use these 6-digit codes\""
+   ],
+   "預期": "Some((\"body_clean\".to_string(), \"6-digit codes\".to_string()))"
+  }
+ ]
+}

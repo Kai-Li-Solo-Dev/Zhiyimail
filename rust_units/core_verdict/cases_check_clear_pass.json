@@ -1,0 +1,214 @@
+{
+ "函式": "check_clear_pass",
+ "題": [
+  {
+   "名字": "m001_promo_subject_pass",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"限時優惠 50%\".to_string(), body_clean: \"立即選購\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Pass, channel: ChannelKind::PromoMarketing, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.clear_pass\".to_string(), rule_id: \"pass.bulk_promo_signal\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"限時優惠 50%\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "category_promotions_without_promo_word_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_cat\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 90, labels: vec![\"CATEGORY_PROMOTIONS\".to_string()], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: true, subject: \"Weekly Updates\".to_string(), body_clean: \"News\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_cat\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "m007_expired_otp_pass",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m007\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 3650, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: true, subject: \"您的登入驗證碼\".to_string(), body_clean: \"123456\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m007\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Pass, channel: ChannelKind::ExpiredOtp, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.clear_pass\".to_string(), rule_id: \"pass.expired_otp\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"您的登入驗證碼\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "m024_airline_unsubscribe_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m024\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"airline.com\".to_string(), age_days: 120, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Booking Confirmed\".to_string(), body_clean: \"Flight TPE-NRT. Click unsubscribe at footer.\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m024\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"airline.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "m022_github_notice_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m022\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"notifications@github.com\".to_string(), from_domain: \"github.com\".to_string(), age_days: 400, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: true, subject: \"[org/repo] Issue #42\".to_string(), body_clean: \"Comment added\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m022\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"github.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "adversarial_salesforce_subject_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_sf\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 100, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Salesforce Weekly Update\".to_string(), body_clean: \"Dashboard metrics\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_sf\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "adversarial_2fa_turned_off_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_off\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 90, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: true, subject: \"Two-factor authentication turned off\".to_string(), body_clean: \"Security setting changed\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_off\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "adversarial_job_offer_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_offer\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 90, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Your Job Offer - Senior Engineer\".to_string(), body_clean: \"Please review your portal\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_offer\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "adversarial_save_confirmation_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_save\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 90, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: true, subject: \"Save this confirmation for your records\".to_string(), body_clean: \"Reference #9921\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_save\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "promo_only_in_body_not_subject_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_bodypromo\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 90, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Account Notice\".to_string(), body_clean: \"限時優惠 50% sale today\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_bodypromo\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "category_promotions_without_bulk_or_unsub_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_nobulk\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 90, labels: vec![\"CATEGORY_PROMOTIONS\".to_string()], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Weekly Picks\".to_string(), body_clean: \"Items\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_nobulk\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "expired_otp_at_exact_min_age_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_otpeq\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 30, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: true, subject: \"您的登入驗證碼\".to_string(), body_clean: \"123456\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_otpeq\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "expired_otp_without_bulk_auto_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_otpnb\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 90, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"您的登入驗證碼\".to_string(), body_clean: \"123456\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_otpnb\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "promo_with_auth_unknown_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_unk\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 100, labels: vec![], in_spam: false, auth_status: \"unknown\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"限時優惠 50%\".to_string(), body_clean: \"立即選購\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_unk\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "expired_nonstandard_digit_code_otp_pass",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_otp_6d\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"auth.example.com\".to_string(), age_days: 120, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: true, subject: \"Your 6-digit code\".to_string(), body_clean: \"654321\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_otp_6d\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"auth.example.com\".to_string(), kind: VerdictKind::Pass, channel: ChannelKind::ExpiredOtp, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.clear_pass\".to_string(), rule_id: \"pass.expired_otp\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"Your 6-digit code\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "promo_percent_off_subject_pass",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_poff\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 90, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Spring 30% OFF\".to_string(), body_clean: \"Shop now\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_poff\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Pass, channel: ChannelKind::PromoMarketing, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.clear_pass\".to_string(), rule_id: \"pass.bulk_promo_signal\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"Spring 30% OFF\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "promo_markdowns_plural_pass",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_mkd\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 90, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Seasonal Markdowns\".to_string(), body_clean: \"Shop now\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_mkd\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Pass, channel: ChannelKind::PromoMarketing, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.clear_pass\".to_string(), rule_id: \"pass.bulk_promo_signal\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"Seasonal Markdowns\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "finance_domain_promo_intercepted_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_fin_promo\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"edm@mail.cathaybk.com.tw\".to_string(), from_domain: \"mail.cathaybk.com.tw\".to_string(), age_days: 90, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"限時優惠活動\".to_string(), body_clean: \"申辦享回饋\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_fin_promo\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"mail.cathaybk.com.tw\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.clear_pass\".to_string(), rule_id: \"conflict.finance_domain_promo\".to_string(), matched_field: \"from_domain\".to_string(), matched_context: \"mail.cathaybk.com.tw\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "content_newsletter_edx_with_category_promotions_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_edx\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"news@edx.org\".to_string(), from_domain: \"edx.org\".to_string(), age_days: 90, labels: vec![\"CATEGORY_PROMOTIONS\".to_string()], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"This week on edX\".to_string(), body_clean: \"New courses\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_edx\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"edx.org\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  }
+ ]
+}

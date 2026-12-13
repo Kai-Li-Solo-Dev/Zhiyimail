@@ -1,0 +1,27 @@
+task = {
+    "def": 'pub fn find_digit_code_otp(text: &str) -> Option<String>',
+    "gets": '`text: &str`',
+    "returns": '`Option<String>`',
+    "example": '`"Your 4 Digit Code is 1234"` → `Some("4 digit code")`；`"Enter your 6-digit codes"` → `Some("6-digit codes")`；`"Use a digit code"` → `None`；`"6-digit coder"` → `None`。',
+    "called_by": 'find_otp_keyword',
+}
+
+must_do = [
+    {"what": '偵測非標準 OTP 詞形 `<數字> digit code(s)` 與 `<數字>-digit code(s)`（大小寫不敏感，且左右皆須滿足 ASCII 詞界）。'},
+    {"what": '`let lower = text.to_ascii_lowercase();`'},
+    {"what": '`let bytes = lower.as_bytes();`'},
+    {"what": "定義閉包 `let is_word = |b: u8| b.is_ascii_alphanumeric() || b == b'_';`。"},
+    {"what": '走訪 `lower.match_indices("digit code")` 的每個 `(pos, _)`：'},
+    {"what": "若 `pos < 2 || !matches!(bytes[pos - 1], b' ' | b'-')`，跳過（`continue`）。"},
+    {"what": "計算右端索引 `let end = pos + 10 + usize::from(bytes.get(pos + 10) == Some(&b's'));`"},
+    {"what": '若 `bytes.get(end).copied().map_or(false, is_word)`，跳過（`continue`）。'},
+    {"what": '從 `bytes[..pos - 1]` 往回找連續數字起點：`let start = bytes[..pos - 1].iter().rposition(|b| !b.is_ascii_digit()).map_or(0, |i| i + 1);`。'},
+    {"what": '若 `start < pos - 1 && (start == 0 || !is_word(bytes[start - 1]))`，立即回傳 `Some(lower[start..end].to_string())`。'},
+    {"what": '都未命中回傳 `None`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

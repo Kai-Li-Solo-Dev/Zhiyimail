@@ -1,0 +1,82 @@
+{
+ "函式": "evaluate_email",
+ "題": [
+  {
+   "名字": "m001_full_pipeline_promo_pass",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"限時優惠 50% OFF\".to_string(), body_clean: \"立即選購\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Pass, channel: ChannelKind::PromoMarketing, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.clear_pass\".to_string(), rule_id: \"pass.bulk_promo_signal\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"限時優惠 50% OFF\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "m024_full_pipeline_airline_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m024\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"airline.com\".to_string(), age_days: 120, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Booking Confirmed\".to_string(), body_clean: \"Unsubscribe anytime\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m024\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"airline.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.default_undecided\".to_string(), rule_id: \"default.undecided\".to_string(), matched_field: \"\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  },
+  {
+   "名字": "m005_full_pipeline_spam_rescue",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m005\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"bank.tw\".to_string(), age_days: 60, labels: vec![], in_spam: true, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"3月信用卡對帳單\".to_string(), body_clean: \"本期應繳\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m005\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"bank.tw\".to_string(), kind: VerdictKind::Block, channel: ChannelKind::None, spam_rescue_review: true, phishing_suspect: false, gate_id: \"gate.v1.hard_protect\".to_string(), rule_id: \"hard.finance\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"3月信用卡對帳單\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string()] }"
+  },
+  {
+   "名字": "gate1_short_circuits_before_gate2",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_trunc\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: true, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"重要\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: true, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_trunc\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.integrity\".to_string(), rule_id: \"integrity.body_truncated\".to_string(), matched_field: \"body_truncated\".to_string(), matched_context: \"\".to_string(), disclaimer_stripped: false, body_truncated: true, reconciled_from: None, gates_passed: vec![] }"
+  },
+  {
+   "名字": "gate3_conflict_blocks_promo_pass",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_att\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), age_days: 90, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![\".pdf\".to_string()], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"限時優惠\".to_string(), body_clean: \"附錄\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_att\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"shop.example.com\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.conflict\".to_string(), rule_id: \"conflict.doc_attachment\".to_string(), matched_field: \"attachment_exts\".to_string(), matched_context: \".pdf\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string()] }"
+  },
+  {
+   "名字": "esta_gov_expired_otp_still_blocked",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_esta\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"no-reply@esta.cbp.dhs.gov\".to_string(), from_domain: \"esta.cbp.dhs.gov\".to_string(), age_days: 400, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: true, subject: \"ESTA 4 Digit Code\".to_string(), body_clean: \"1234\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_esta\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"esta.cbp.dhs.gov\".to_string(), kind: VerdictKind::Block, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.hard_protect\".to_string(), rule_id: \"hard.gov_domain\".to_string(), matched_field: \"from_domain\".to_string(), matched_context: \"esta.cbp.dhs.gov\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string()] }"
+  },
+  {
+   "名字": "cathaysec_promo_intercepted_as_undecided",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m_csec\".to_string(), thread_id: \"t001\".to_string(), from_addr: \"edm@edm.cathaysec.com.tw\".to_string(), from_domain: \"edm.cathaysec.com.tw\".to_string(), age_days: 90, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"投資手續費優惠\".to_string(), body_clean: \"活動詳情\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "30"
+   ],
+   "預期": "EmailVerdict { message_id: \"m_csec\".to_string(), thread_id: \"t001\".to_string(), from_domain: \"edm.cathaysec.com.tw\".to_string(), kind: VerdictKind::Undecided, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.clear_pass\".to_string(), rule_id: \"conflict.finance_domain_promo\".to_string(), matched_field: \"from_domain\".to_string(), matched_context: \"edm.cathaysec.com.tw\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  }
+ ]
+}

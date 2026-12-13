@@ -1,0 +1,83 @@
+{
+ "函式": "is_system_dev_notice",
+ "題": [
+  {
+   "名字": "github_domain_matches",
+   "reqs": [
+    5,
+    7
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"[org/repo] PR merged\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"github.com\"",
+    "\"Merged commit\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "pypi_domain_matches",
+   "reqs": [
+    5,
+    7
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"PyPI project notice\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"pypi.org\"",
+    "\"Release published\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "crates_io_domain_matches",
+   "reqs": [
+    5,
+    7
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"crates.io token notice\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"crates.io\"",
+    "\"Token expiring\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "jira_subdomain_matches",
+   "reqs": [
+    5,
+    7
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Issue updated\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"mail.jira.company.com\"",
+    "\"Status changed\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "verify_email_keyword_matches",
+   "reqs": [
+    5,
+    7
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Please verify your email\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"app.example.com\"",
+    "\"Click link to verify\""
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "plain_newsletter_not_system_dev",
+   "reqs": [
+    5,
+    7
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Weekly reading list\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"substack.com\"",
+    "\"Top essays\""
+   ],
+   "預期": "false"
+  }
+ ]
+}

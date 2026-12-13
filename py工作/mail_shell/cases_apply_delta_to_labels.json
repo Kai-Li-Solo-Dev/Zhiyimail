@@ -1,0 +1,104 @@
+{
+  "函式": "apply_delta_to_labels",
+  "題": [
+    {
+      "名字": "preserve_user_starred_and_tax_labels",
+      "reqs": [
+        1,
+        5
+      ],
+      "參數": [
+        [
+          "INBOX",
+          "STARRED",
+          "Tax-2025"
+        ],
+        [
+          "Zhiyi-ToDelete"
+        ],
+        [
+          "INBOX"
+        ]
+      ],
+      "預期": [
+        "STARRED",
+        "Tax-2025",
+        "Zhiyi-ToDelete"
+      ]
+    },
+    {
+      "名字": "idempotent_on_double_apply",
+      "reqs": [
+        1,
+        5
+      ],
+      "參數": [
+        [
+          "STARRED",
+          "Tax-2025",
+          "Zhiyi-ToDelete"
+        ],
+        [
+          "Zhiyi-ToDelete"
+        ],
+        [
+          "INBOX"
+        ]
+      ],
+      "預期": [
+        "STARRED",
+        "Tax-2025",
+        "Zhiyi-ToDelete"
+      ]
+    },
+    {
+      "名字": "deduplicate_and_sort_output",
+      "reqs": [
+        1,
+        5
+      ],
+      "參數": [
+        [
+          "Z-Custom",
+          "INBOX",
+          "INBOX"
+        ],
+        [
+          "A-Tag",
+          "Z-Custom"
+        ],
+        [
+          "NONEXISTENT"
+        ]
+      ],
+      "預期": [
+        "A-Tag",
+        "INBOX",
+        "Z-Custom"
+      ]
+    },
+    {
+      "名字": "spam_channel_delta_move",
+      "reqs": [
+        1,
+        5
+      ],
+      "參數": [
+        [
+          "SPAM",
+          "UNREAD"
+        ],
+        [
+          "Zhiyi-SpamTrash"
+        ],
+        [
+          "SPAM"
+        ]
+      ],
+      "預期": [
+        "UNREAD",
+        "Zhiyi-SpamTrash"
+      ]
+    }
+  ]
+}

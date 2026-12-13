@@ -1,0 +1,71 @@
+{
+  "函式": "invoke_rust_core",
+  "題": [
+    {
+      "名字": "echo_json_roundtrip_via_cat",
+      "reqs": [
+        4,
+        5
+      ],
+      "參數": [
+        "/bin/cat",
+        {
+          "stage": "Finalized",
+          "evaluated": 2
+        }
+      ],
+      "預期": {
+        "stage": "Finalized",
+        "evaluated": 2
+      }
+    },
+    {
+      "名字": "raises_runtime_error_on_nonzero_exit",
+      "reqs": [
+        4,
+        5
+      ],
+      "參數": [
+        "/bin/false",
+        {
+          "stage": "Staged"
+        }
+      ],
+      "預期": {
+        "丟出": "RuntimeError"
+      }
+    },
+    {
+      "名字": "raises_runtime_error_on_invalid_empty_json",
+      "reqs": [
+        4,
+        5
+      ],
+      "參數": [
+        "/bin/true",
+        {
+          "stage": "Staged"
+        }
+      ],
+      "預期": {
+        "丟出": "RuntimeError"
+      }
+    },
+    {
+      "名字": "raises_runtime_error_on_missing_binary",
+      "reqs": [
+        4,
+        5
+      ],
+      "參數": [
+        "/nonexistent/zhiyimail-core",
+        {
+          "stage": "Staged"
+        }
+      ],
+      "預期": {
+        "丟出": "RuntimeError"
+      }
+    }
+  ]
+}

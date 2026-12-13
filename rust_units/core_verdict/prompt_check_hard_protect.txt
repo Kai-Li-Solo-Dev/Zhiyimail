@@ -1,0 +1,21 @@
+task = {
+    "def": 'pub fn check_hard_protect(email: &EmailInput, min_age_days: i32) -> Option<EmailVerdict>',
+    "gets": '`email: &EmailInput`, `min_age_days: i32`',
+    "returns": '`Option<EmailVerdict>`',
+    "example": '`labels=["SENT"]` → `Some(Block, "hard.sent_or_draft")`；`from_domain="esta.cbp.dhs.gov"` 且為過期 OTP → `Some(Block, "hard.gov_domain")`；`in_spam=true` 且無保護詞 → `Some(Pass, ChannelKind::SpamConfirmTrash, "gate.v1.spam_channel")`。',
+    "called_by": 'check_conflict',
+}
+
+must_do = [
+    {"what": '1. 永久保護旗標：用 `let sent_draft = email.labels.iter().find(|l| *l == "SENT" || *l == "DRAFT");` 建立 3 項陣列 `[(email.is_starred, "hard.starred", "is_starred", "true"), (email.user_replied, "hard.user_replied", "user_replied", "true"), (sent_draft.is_some(), "hard.sent_or_draft", "labels", sent_draft.map_or("", |s| s.as_str()))]`，以 `.iter().find(|(hit, _, _, _)| *hit)` 取第一項命中，直接回傳 `Some(apply_spam_protection(email, rule, field, ctx.to_string(), true))`。'},
+    {"what": '2. 政府機關網域無例外硬保護（v1.1）：若 `is_gov_domain(&email.from_domain)`，直接回傳 `Some(apply_spam_protection(email, "hard.gov_domain", "from_domain", email.from_domain.clone(), false))`（即使過期 OTP 也不放行；若 `in_spam && auth_status == "fail"` 由 `apply_spam_protection` 轉為 `Undecided` + `phishing_suspect=true`）。'},
+    {"what": '3. 近期 OTP 與硬保護關鍵字合併查找：`let text_hit = (email.age_days <= min_age_days).then(|| find_otp_keyword(&email.subject, &email.body_clean).map(|(f, kw)| ("hard.recent_otp".to_string(), f, kw))).flatten().or_else(|| find_hard_protect_keyword(&email.subject, &email.body_clean));`。若 `Some((rule, field, kw))`，取對應欄位原文（`if field == "subject" { &email.subject } else { &email.body_clean }`）呼叫 `extract_context(src, &kw)`，回傳 `Some(apply_spam_protection(email, &rule, &field, ctx, false))`。'},
+    {"what": '4. 未命中保護但 `email.in_spam`：以 `email.in_spam.then(|| make_verdict(email, VerdictKind::Pass, ChannelKind::SpamConfirmTrash, "gate.v1.spam_channel", "spam.confirm_trash", "in_spam", "true".to_string(), vec!["gate.v1.integrity".to_string()]))` 回傳（否則 `None`）。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn extract_context(text: &str, needle: &str) -> String; pub fn is_gov_domain(domain: &str) -> bool; pub fn find_otp_keyword(subject: &str, body: &str) -> Option<(String, String)>; pub fn find_hard_protect_keyword(subject: &str, body: &str) -> Option<(String, String, String)>; pub fn make_verdict(email: &EmailInput, kind: VerdictKind, channel: ChannelKind, gate_id: &str, rule_id: &str, matched_field: &str, matched_context: String, gates_passed: Vec<String>) -> EmailVerdict; pub fn apply_spam_protection(email: &EmailInput, rule_id: &str, field: &str, ctx: String, is_permanent_flag: bool) -> EmailVerdict',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

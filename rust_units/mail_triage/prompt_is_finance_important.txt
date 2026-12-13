@@ -1,0 +1,23 @@
+task = {
+    "def": 'pub fn is_finance_important(email: &RawEmail, from_domain: &str, body_clean: &str) -> bool',
+    "gets": '`email: &RawEmail`, `from_domain: &str`, `body_clean: &str`',
+    "returns": '`bool`（Rust 布林值，回傳 `true` 或 `false`）',
+    "example": '網域 `"esta.cbp.dhs.gov"` → `true`；主旨含 `"GitHub two-factor recovery codes"` → `true`；主旨含 `"國泰世華消費彙整通知"` → `true`；主旨含 `"Syntax error"` → `false`。',
+    "called_by": 'classify_social',
+}
+
+must_do = [
+    {"what": '若 `email.is_starred || email.user_replied`，回傳 `true`。'},
+    {"what": '若 `email.labels.iter().any(|l| l.eq_ignore_ascii_case("SENT") || l.eq_ignore_ascii_case("DRAFT"))`，回傳 `true`。'},
+    {"what": '政府機關網域檢查：令 `d = from_domain.trim().to_ascii_lowercase()`，若 `[".gov", ".gov.tw"].iter().any(|s| d.ends_with(s)) || d.contains(".gov.")`，回傳 `true`。'},
+    {"what": '檢查中文硬保護詞 `["發票", "收據", "對帳單", "帳單", "報稅", "保單", "合約", "收款確認", "實際支付", "消費授權", "消費彙整", "刷卡消費", "登入成功通知"]` 是否出現在 `email.subject` 或 `body_clean`（`.contains`）。'},
+    {"what": '檢查英文詞界硬保護詞（含複數）`["invoice", "invoices", "receipt", "receipts", "billing", "statement", "statements", "tax", "contract", "contracts", "recovery code", "recovery codes", "backup code", "backup codes"]` 是否出現在 `email.subject` 或 `body_clean`（呼叫 `has_ascii_word`）。'},
+    {"what": '任一命中回傳 `true`，否則回傳 `false`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn has_ascii_word(haystack: &str, word: &str) -> bool',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

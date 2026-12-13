@@ -1,0 +1,29 @@
+task = {
+    "def": 'pub fn check_clear_pass(email: &EmailInput, min_age_days: i32) -> EmailVerdict',
+    "gets": '`email: &EmailInput`, `min_age_days: i32`',
+    "returns": '`EmailVerdict`',
+    "example": '主旨 `"限時優惠 50%"` 或 `"Spring 30% OFF"` + `has_list_unsubscribe=true` + `auth_status="pass"` → `Pass (PromoMarketing)`；`from_domain="mail.cathaybk.com.tw"` + 主旨 `"限時優惠"` → `Undecided ("conflict.finance_domain_promo")`；僅有 `CATEGORY_PROMOTIONS` 標籤而主旨無促銷詞 → `Undecided`。',
+    "called_by": 'evaluate_email',
+}
+
+must_do = [
+    {"what": '`let passed = vec!["gate.v1.integrity".to_string(), "gate.v1.hard_protect".to_string(), "gate.v1.conflict".to_string()];`'},
+    {"what": '`let auth_ok = email.auth_status == "pass";`'},
+    {"what": '1. 過期 OTP：`let otp_hit = (email.age_days > min_age_days && email.is_bulk_auto && auth_ok).then(|| find_otp_keyword(&email.subject, &email.body_clean)).flatten();`。若 `Some((field, kw))`，取對應欄位原文呼叫 `extract_context`，回傳 `make_verdict(email, VerdictKind::Pass, ChannelKind::ExpiredOtp, "gate.v1.clear_pass", "pass.expired_otp", &field, ctx, passed)`。'},
+    {"what": '2. 純促銷放行（v1.1 收緊：移除 `CATEGORY_PROMOTIONS` 自動放行與 `"newsletter"`；嚴禁包含 `unsubscribe`/`取消訂閱`/`退訂` 及獨立 `"off"`/`"save"`/`"offer"`；只放行主旨命中正向促銷詞者，並攔截金融網域）：'},
+    {"what": '`promo_cjk = ["優惠", "特惠", "特價", "折扣", "折價", "現折", "滿額", "周年慶", "週年慶", "限時", "促銷", "特賣", "免運", "早鳥", "新品上市", "領券"]`'},
+    {"what": '`promo_ascii = ["sale", "discount", "promo", "promotion", "deal", "deals", "markdown", "markdowns", "coupon", "clearance"]`'},
+    {"what": '`let bulk_ok = (email.has_list_unsubscribe || email.is_bulk_auto) && auth_ok;`'},
+    {"what": '若 `bulk_ok`，先以 `match_keyword_list(&email.subject, &promo_ascii, &promo_cjk)` 檢查主旨'},
+    {"what": '若未命中再以大小寫不敏感檢查 `"% off"`（且右側下一個位元組不存在或非 ASCII 字母數字）作為 `Some("% off".to_string())`。'},
+    {"what": '若命中 `Some(kw)`：若 `is_finance_domain(&email.from_domain)`，回傳 `make_verdict(email, VerdictKind::Undecided, ChannelKind::None, "gate.v1.clear_pass", "conflict.finance_domain_promo", "from_domain", email.from_domain.clone(), passed)`'},
+    {"what": '否則回傳 `make_verdict(email, VerdictKind::Pass, ChannelKind::PromoMarketing, "gate.v1.clear_pass", "pass.bulk_promo_signal", "subject", extract_context(&email.subject, &kw), passed)`。'},
+    {"what": '3. 其餘一律回傳 `make_verdict(email, VerdictKind::Undecided, ChannelKind::None, "gate.v1.default_undecided", "default.undecided", "", String::new(), passed)`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn extract_context(text: &str, needle: &str) -> String; pub fn is_finance_domain(domain: &str) -> bool; pub fn match_keyword_list(text: &str, ascii_words: &[&str], cjk_terms: &[&str]) -> Option<String>; pub fn find_otp_keyword(subject: &str, body: &str) -> Option<(String, String)>; pub fn make_verdict(email: &EmailInput, kind: VerdictKind, channel: ChannelKind, gate_id: &str, rule_id: &str, matched_field: &str, matched_context: String, gates_passed: Vec<String>) -> EmailVerdict',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

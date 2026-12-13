@@ -1,0 +1,20 @@
+task = {
+    "def": 'def build_core_payload(slices, live_deltas, scan_complete, min_age_days)',
+    "gets": '`slices: list[list[dict]]`, `live_deltas: list[dict]`, `scan_complete: bool`, `min_age_days: int = 30`',
+    "returns": '`dict`',
+    "example": '`build_core_payload([[{"message_id": "m1"}], [{"message_id": "m2"}]], [{"message_id": "m1", "thread_id": "t1", "added_starred": True}], True, 30)` -> `{"rule_provenance": "zhiyimail.v1", "min_age_days": 30, "scan_complete": True, "unreadable_count": 0, "emails": [{"message_id": "m1"}, {"message_id": "m2"}], "live_deltas": [{"message_id": "m1", "thread_id": "t1", "added_starred": True}]}`',
+    "called_by": 'invoke_rust_core',
+}
+
+must_do = [
+    {"what": '`min_age_days` 預設值為 `30`'},
+    {"what": '將多片流式切片 `slices` 依序攤平為單一郵件清單 `emails = [email for sl in slices for email in sl]`'},
+    {"what": '原樣複製並保留 `live_deltas` 內各筆增量紀錄（如 `message_id`、`thread_id`、`added_starred`）'},
+    {"what": '回傳 `zhiyimail-core` 預期之 JSON 載荷字典：`{"rule_provenance": "zhiyimail.v1", "min_age_days": int(min_age_days), "scan_complete": bool(scan_complete), "unreadable_count": 0, "emails": emails, "live_deltas": list(live_deltas)}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json; import subprocess. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

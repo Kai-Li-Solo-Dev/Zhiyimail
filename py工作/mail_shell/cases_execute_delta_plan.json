@@ -1,0 +1,216 @@
+{
+  "函式": "execute_delta_plan",
+  "題": [
+    {
+      "名字": "fail_closed_on_staged_only_plan",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        {
+          "m001": [
+            "INBOX"
+          ]
+        },
+        {
+          "status": "STAGED_ONLY",
+          "plan_hash": "",
+          "operations": [
+            {
+              "op_type": "delta_labels",
+              "message_id": "m001",
+              "add_labels": [
+                "Zhiyi-ToDelete"
+              ],
+              "remove_labels": [
+                "INBOX"
+              ]
+            }
+          ]
+        },
+        false
+      ],
+      "預期": {
+        "ok": false,
+        "error": "invalid_or_unfinalized_plan",
+        "applied": 0,
+        "wal_entries": []
+      }
+    },
+    {
+      "名字": "fail_closed_on_tampered_plan_hash",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        {
+          "m001": [
+            "INBOX"
+          ]
+        },
+        {
+          "status": "READY",
+          "plan_hash": "deadbeef",
+          "operations": [
+            {
+              "op_type": "delta_labels",
+              "message_id": "m001",
+              "add_labels": [
+                "Zhiyi-ToDelete"
+              ],
+              "remove_labels": [
+                "INBOX"
+              ]
+            }
+          ]
+        },
+        false
+      ],
+      "預期": {
+        "ok": false,
+        "error": "invalid_or_unfinalized_plan",
+        "applied": 0,
+        "wal_entries": []
+      }
+    },
+    {
+      "名字": "dry_run_previews_wal_without_mutating",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        {
+          "m001": [
+            "INBOX",
+            "STARRED"
+          ]
+        },
+        {
+          "status": "READY",
+          "plan_hash": "347f26494255ca6a3dcf60e5d2825fb41834b79c8dfca18c6caa8c312488cac3",
+          "operations": [
+            {
+              "op_type": "delta_labels",
+              "message_id": "m001",
+              "add_labels": [
+                "Zhiyi-ToDelete"
+              ],
+              "remove_labels": [
+                "INBOX"
+              ]
+            }
+          ]
+        },
+        true
+      ],
+      "預期": {
+        "ok": true,
+        "dry_run": true,
+        "applied": 1,
+        "wal_entries": [
+          {
+            "plan_hash": "347f26494255ca6a3dcf60e5d2825fb41834b79c8dfca18c6caa8c312488cac3",
+            "message_id": "m001",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ],
+            "action": "apply"
+          }
+        ]
+      }
+    },
+    {
+      "名字": "apply_mutates_and_skips_unknown_message_id",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        {
+          "m001": [
+            "INBOX",
+            "Tax-2025"
+          ],
+          "m002": [
+            "SPAM"
+          ]
+        },
+        {
+          "status": "READY",
+          "plan_hash": "8c9a3067b095b48e48d02e7a9b030c8fbe7e553bdf765e82a5bdcb63f5ece47b",
+          "operations": [
+            {
+              "op_type": "delta_labels",
+              "message_id": "m001",
+              "add_labels": [
+                "Zhiyi-ToDelete"
+              ],
+              "remove_labels": [
+                "INBOX"
+              ]
+            },
+            {
+              "op_type": "delta_labels",
+              "message_id": "m999",
+              "add_labels": [
+                "Zhiyi-ToDelete"
+              ],
+              "remove_labels": [
+                "INBOX"
+              ]
+            },
+            {
+              "op_type": "delta_labels",
+              "message_id": "m002",
+              "add_labels": [
+                "Zhiyi-SpamTrash"
+              ],
+              "remove_labels": [
+                "SPAM"
+              ]
+            }
+          ]
+        },
+        false
+      ],
+      "預期": {
+        "ok": true,
+        "dry_run": false,
+        "applied": 2,
+        "wal_entries": [
+          {
+            "plan_hash": "8c9a3067b095b48e48d02e7a9b030c8fbe7e553bdf765e82a5bdcb63f5ece47b",
+            "message_id": "m001",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ],
+            "action": "apply"
+          },
+          {
+            "plan_hash": "8c9a3067b095b48e48d02e7a9b030c8fbe7e553bdf765e82a5bdcb63f5ece47b",
+            "message_id": "m002",
+            "add_labels": [
+              "Zhiyi-SpamTrash"
+            ],
+            "remove_labels": [
+              "SPAM"
+            ],
+            "action": "apply"
+          }
+        ],
+        "skipped_ids": [
+          "m999"
+        ]
+      }
+    }
+  ]
+}

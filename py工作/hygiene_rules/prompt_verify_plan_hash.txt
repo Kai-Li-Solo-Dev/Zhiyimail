@@ -1,0 +1,21 @@
+task = {
+    "def": 'def verify_plan_hash(plan)',
+    "gets": '`plan: dict`',
+    "returns": '`bool`',
+    "example": '`verify_plan_hash({"status": "STAGED_ONLY", "plan_hash": "", "operation_count": 0, "operations": []})` -> `False`；`verify_plan_hash({"status": "READY", "plan_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "operation_count": 0, "operations": []})` -> `True`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '若 `not isinstance(plan, dict)` 回傳 `False`'},
+    {"what": '取 `plan_hash = plan.get("plan_hash")` 與 `ops = plan.get("operations")`'},
+    {"what": '以 `all([plan.get("status") == "READY", isinstance(plan_hash, str), bool(plan_hash), isinstance(ops, list)])` 驗證結構與狀態，若為 `False` 回傳 `False`'},
+    {"what": '否則呼叫 `compute_plan_hash(ops)` 比對是否等於 `plan_hash` 並回傳布林值。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def compute_plan_hash(operations)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

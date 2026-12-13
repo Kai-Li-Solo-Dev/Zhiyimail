@@ -1,0 +1,93 @@
+{
+  "函式": "is_dual_purpose_sender",
+  "題": [
+    {
+      "名字": "matches_notice_case_insensitive",
+      "reqs": [
+        2,
+        4
+      ],
+      "參數": [
+        "Notice@rutenmail.com.tw"
+      ],
+      "預期": true
+    },
+    {
+      "名字": "matches_no_reply_and_noreply",
+      "reqs": [
+        2,
+        4
+      ],
+      "參數": [
+        "no-reply@shop.com"
+      ],
+      "預期": true
+    },
+    {
+      "名字": "matches_noreply",
+      "reqs": [
+        2,
+        4
+      ],
+      "參數": [
+        "noreply@bank.tw"
+      ],
+      "預期": true
+    },
+    {
+      "名字": "matches_service_and_eservice",
+      "reqs": [
+        2,
+        4
+      ],
+      "參數": [
+        "eservice@cathaybk.com.tw"
+      ],
+      "預期": true
+    },
+    {
+      "名字": "matches_info_support_automail",
+      "reqs": [
+        2,
+        4
+      ],
+      "參數": [
+        "automail@mall.tw"
+      ],
+      "預期": true
+    },
+    {
+      "名字": "rejects_marketing_local_part",
+      "reqs": [
+        2,
+        4
+      ],
+      "參數": [
+        "deals@shop.com"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "rejects_domain_without_at",
+      "reqs": [
+        2,
+        4
+      ],
+      "參數": [
+        "rutenmail.com.tw"
+      ],
+      "預期": false
+    },
+    {
+      "名字": "rejects_empty_string",
+      "reqs": [
+        2,
+        4
+      ],
+      "參數": [
+        ""
+      ],
+      "預期": false
+    }
+  ]
+}

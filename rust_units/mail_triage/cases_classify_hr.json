@@ -1,0 +1,53 @@
+{
+ "函式": "classify_hr",
+ "題": [
+  {
+   "名字": "hr_1111_staff_reply_is_applicant_reply",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"求職者回覆通知\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"staff1.1111.com.tw\"",
+    "\"應徵者已回覆面試時間\""
+   ],
+   "預期": "Some(BroadCategory::HrApplicantReply)"
+  },
+  {
+   "名字": "hr_1111_matching_digest_is_matching_digest",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"1111人力銀行人才配對簡式版\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"ms1.1111.com.tw\"",
+    "\"今日符合條件候選人清單\""
+   ],
+   "預期": "Some(BroadCategory::HrMatchingDigest)"
+  },
+  {
+   "名字": "indonesian_interview_keyword_is_applicant_reply",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Undangan Wawancara Kerja\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"hr.company.id\"",
+    "\"Silakan hadir besok\""
+   ],
+   "預期": "Some(BroadCategory::HrApplicantReply)"
+  },
+  {
+   "名字": "non_hr_returns_none",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Weekly sale\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"shop.example.com\"",
+    "\"Big discounts\""
+   ],
+   "預期": "None"
+  }
+ ]
+}

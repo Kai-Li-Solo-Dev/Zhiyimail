@@ -1,0 +1,19 @@
+task = {
+    "def": 'pub fn is_finance_domain(domain: &str) -> bool',
+    "gets": '`domain: &str`',
+    "returns": '`bool`',
+    "example": '`"mail.cathaybk.com.tw"` → `true`；`"edm.cathaysec.com.tw"` → `true`；`"ebok.bok.com.tw"` → `true`；`"shop.example.com"` → `false`。',
+    "called_by": 'has_charge_with_amount',
+}
+
+must_do = [
+    {"what": '`let lower = domain.trim().to_ascii_lowercase();`'},
+    {"what": '定義銀行／券商網域特徵清單：`let patterns = ["bank", "cathaybk", "cathaysec", "bok.com.tw", "esunbank", "ctbcbank", "fubon", "taishinbank", "sinopac", "yuanta"];`。'},
+    {"what": '回傳 `patterns.iter().any(|p| lower.contains(p))`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

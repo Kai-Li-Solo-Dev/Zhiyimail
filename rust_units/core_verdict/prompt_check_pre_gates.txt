@@ -1,0 +1,21 @@
+task = {
+    "def": 'pub fn check_pre_gates(batch: &BatchInput) -> Result<(), CoreError>',
+    "gets": '`batch: &BatchInput`',
+    "returns": '`Result<(), CoreError>`',
+    "example": '`rule_provenance=""` → `Err(EmptyRuleProvenance)`；`total_input=2` 但 `emails.len()=1, unreadable_count=0` → `Err(CoverageMismatch)`；重複 `"m1"` → `Err(DuplicateMessageId(["m1"]))`。',
+    "called_by": 'make_verdict',
+}
+
+must_do = [
+    {"what": '若 `batch.rule_provenance.trim().is_empty()` → 回傳 `Err(CoreError::EmptyRuleProvenance)`。'},
+    {"what": '若 `batch.emails.len() + batch.unreadable_count != batch.total_input` → 回傳 `Err(CoreError::CoverageMismatch)`。'},
+    {"what": '使用 `std::collections::HashSet` 與 `std::collections::BTreeSet` 走訪 `&batch.emails`，收集所有重複出現的 `e.message_id`'},
+    {"what": '若 `dups` 非空，回傳 `Err(CoreError::DuplicateMessageId(dups.into_iter().collect()))`（已排序去重）。'},
+    {"what": '否則回傳 `Ok(())`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

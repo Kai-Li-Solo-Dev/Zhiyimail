@@ -1,0 +1,207 @@
+{
+ "函式": "classify_broad_category",
+ "題": [
+  {
+   "名字": "p1_spam_over_finance",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: true, auth_status: \"pass\".to_string(), is_starred: true, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"3月信用卡對帳單與發票\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"billing@bank.tw\"",
+    "\"bank.tw\"",
+    "\"對帳單明細\""
+   ],
+   "預期": "BroadCategory::SpamFolder"
+  },
+  {
+   "名字": "p2_finance_important_gov_and_recovery_codes",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"GitHub two-factor recovery codes\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"noreply@github.com\"",
+    "\"github.com\"",
+    "\"Keep these codes safe\""
+   ],
+   "預期": "BroadCategory::FinanceImportant"
+  },
+  {
+   "名字": "p3_facebook_messages_to_social_dm",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Alex 傳送了一則訊息給你\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"messages@facebookmail.com\"",
+    "\"facebookmail.com\"",
+    "\"點擊查看\""
+   ],
+   "預期": "BroadCategory::SocialDm"
+  },
+  {
+   "名字": "p3_facebook_groupupdates_to_social_digest",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"社團動態摘要\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"groupupdates@facebookmail.com\"",
+    "\"facebookmail.com\"",
+    "\"最新貼文\""
+   ],
+   "預期": "BroadCategory::SocialDigest"
+  },
+  {
+   "名字": "p3_twitter_and_tumblr_to_social_digest",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"What you missed\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"info@twitter.com\"",
+    "\"twitter.com\"",
+    "\"Trending topics\""
+   ],
+   "預期": "BroadCategory::SocialDigest"
+  },
+  {
+   "名字": "p3_tumblr_to_social_digest",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"New posts on Tumblr\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"no-reply@tumblr.com\"",
+    "\"tumblr.com\"",
+    "\"Recommended blogs\""
+   ],
+   "預期": "BroadCategory::SocialDigest"
+  },
+  {
+   "名字": "p4_1111_staff_reply_to_hr_applicant_reply",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: true, subject: \"求職者回覆通知\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"automail@staff1.1111.com.tw\"",
+    "\"staff1.1111.com.tw\"",
+    "\"履歷代碼 A12345\""
+   ],
+   "預期": "BroadCategory::HrApplicantReply"
+  },
+  {
+   "名字": "p4_1111_matching_digest_to_hr_matching_digest",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: true, subject: \"每日配對簡式版\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"automail@ms1.1111.com.tw\"",
+    "\"ms1.1111.com.tw\"",
+    "\"以下為符合條件人才\""
+   ],
+   "預期": "BroadCategory::HrMatchingDigest"
+  },
+  {
+   "名字": "p5_thsr_and_trip_to_booking_order",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Trip.com Booking Confirmation\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"noreply@trip.com\"",
+    "\"trip.com\"",
+    "\"高鐵與機票訂票確認\""
+   ],
+   "預期": "BroadCategory::BookingOrder"
+  },
+  {
+   "名字": "p6_cathay_sec_to_finance_related_notice",
+   "reqs": [
+    5,
+    6
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"國泰證券台股研究報告優惠\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"eservice@cathaysec.com.tw\"",
+    "\"cathaysec.com.tw\"",
+    "\"本週市場焦點\""
+   ],
+   "預期": "BroadCategory::FinanceRelatedNotice"
+  },
+  {
+   "名字": "p7_pypi_crates_github_to_system_dev_notice",
+   "reqs": [
+    5,
+    7
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: true, subject: \"New release published\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"noreply@crates.io\"",
+    "\"crates.io\"",
+    "\"Crate v1.1.0 uploaded\""
+   ],
+   "預期": "BroadCategory::SystemDevNotice"
+  },
+  {
+   "名字": "p8_subject_promo_keyword_to_promo_newsletter",
+   "reqs": [
+    5,
+    8
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: true, subject: \"限時特惠 50% off\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"noreply@shop.example.com\"",
+    "\"shop.example.com\"",
+    "\"立即搶購\""
+   ],
+   "預期": "BroadCategory::PromoNewsletter"
+  },
+  {
+   "名字": "p9_edx_f1_medium_substack_no_promo_to_content_newsletter",
+   "reqs": [
+    5,
+    9
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![\"CATEGORY_PROMOTIONS\".to_string()], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"edX Weekly Learning Picks\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"info@edx.org\"",
+    "\"edx.org\"",
+    "\"Explore new courses\""
+   ],
+   "預期": "BroadCategory::ContentNewsletter"
+  },
+  {
+   "名字": "p10_human_conversation_normal_sender",
+   "reqs": [
+    5,
+    10
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Dinner tonight?\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"bob@friend.example.com\"",
+    "\"friend.example.com\"",
+    "\"See you at 7.\""
+   ],
+   "預期": "BroadCategory::HumanConversation"
+  },
+  {
+   "名字": "p11_unparseable_empty_sender_falls_to_other",
+   "reqs": [
+    5,
+    6,
+    11
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m001\".to_string(), thread_id: \"t001\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Misc notice\".to_string(), body_raw: \"Body text.\".to_string(), body_extraction_failed: false, parse_error: false }",
+    "\"\"",
+    "\"\"",
+    "\"Some text.\""
+   ],
+   "預期": "BroadCategory::Other"
+  }
+ ]
+}

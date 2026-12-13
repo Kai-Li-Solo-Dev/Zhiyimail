@@ -1,0 +1,68 @@
+{
+ "函式": "triage_email",
+ "題": [
+  {
+   "名字": "end_to_end_forged_name_disclaimer_and_promo",
+   "reqs": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m101\".to_string(), thread_id: \"t101\".to_string(), from_raw: r#\"\"Alice @ FakeBank\" <Promo@Shop.Example.com>\"#.to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: true, subject: \"Flash Sale!\".to_string(), body_raw: \"First deal. Second deal! Third deal?\\n\\nConfidentiality Notice: Please ignore.\".to_string(), body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "TriageRecord { message_id: \"m101\".to_string(), thread_id: \"t101\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.example.com\".to_string(), body_clean: \"First deal. Second deal! Third deal?\".to_string(), disclaimer_stripped: true, body_truncated: false, head_snippet: \"First deal Second deal\".to_string(), tail_snippet: \"Second deal Third deal\".to_string(), category: BroadCategory::PromoNewsletter }"
+  },
+  {
+   "名字": "disclaimer_stripped_before_64kb_limit_avoids_truncation",
+   "reqs": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m102\".to_string(), thread_id: \"t102\".to_string(), from_raw: \"alice@example.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Long note\".to_string(), body_raw: format!(\"{}\\n\\nConfidentiality Notice: {}\", \"a\".repeat(65000), \"d\".repeat(600)), body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "TriageRecord { message_id: \"m102\".to_string(), thread_id: \"t102\".to_string(), from_addr: \"alice@example.com\".to_string(), from_domain: \"example.com\".to_string(), body_clean: \"a\".repeat(65000), disclaimer_stripped: true, body_truncated: false, head_snippet: \"a\".repeat(300), tail_snippet: \"\".to_string(), category: BroadCategory::HumanConversation }"
+  },
+  {
+   "名字": "multibyte_utf8_over_64kb_truncated_and_github_dev_notice",
+   "reqs": [
+    3,
+    4,
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m103\".to_string(), thread_id: \"t103\".to_string(), from_raw: \"notifications@github.com\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: true, subject: \"[repo] log\".to_string(), body_raw: \"中\".repeat(21846), body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "TriageRecord { message_id: \"m103\".to_string(), thread_id: \"t103\".to_string(), from_addr: \"notifications@github.com\".to_string(), from_domain: \"github.com\".to_string(), body_clean: \"中\".repeat(21845), disclaimer_stripped: false, body_truncated: true, head_snippet: \"中\".repeat(300), tail_snippet: \"\".to_string(), category: BroadCategory::SystemDevNotice }"
+  },
+  {
+   "名字": "facebook_dm_end_to_end",
+   "reqs": [
+    1,
+    4,
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m104\".to_string(), thread_id: \"t104\".to_string(), from_raw: \"Facebook <messages@facebookmail.com>\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"新訊息通知\".to_string(), body_raw: \"小王傳送了一則訊息給你。\".to_string(), body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "TriageRecord { message_id: \"m104\".to_string(), thread_id: \"t104\".to_string(), from_addr: \"messages@facebookmail.com\".to_string(), from_domain: \"facebookmail.com\".to_string(), body_clean: \"小王傳送了一則訊息給你。\".to_string(), disclaimer_stripped: false, body_truncated: false, head_snippet: \"小王傳送了一則訊息給你\".to_string(), tail_snippet: \"\".to_string(), category: BroadCategory::SocialDm }"
+  },
+  {
+   "名字": "substack_content_newsletter_end_to_end",
+   "reqs": [
+    1,
+    4,
+    5
+   ],
+   "參數": [
+    "&RawEmail { message_id: \"m105\".to_string(), thread_id: \"t105\".to_string(), from_raw: \"Tech Writer <writer@substack.com>\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: true, is_bulk_auto: false, subject: \"Weekly Systems Essay\".to_string(), body_raw: \"Intro line.\".to_string(), body_extraction_failed: false, parse_error: false }"
+   ],
+   "預期": "TriageRecord { message_id: \"m105\".to_string(), thread_id: \"t105\".to_string(), from_addr: \"writer@substack.com\".to_string(), from_domain: \"substack.com\".to_string(), body_clean: \"Intro line.\".to_string(), disclaimer_stripped: false, body_truncated: false, head_snippet: \"Intro line\".to_string(), tail_snippet: \"\".to_string(), category: BroadCategory::ContentNewsletter }"
+  }
+ ]
+}

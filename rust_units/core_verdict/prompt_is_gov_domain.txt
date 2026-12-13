@@ -1,0 +1,18 @@
+task = {
+    "def": 'pub fn is_gov_domain(domain: &str) -> bool',
+    "gets": '`domain: &str`',
+    "returns": '`bool`',
+    "example": '`"esta.cbp.dhs.gov"` → `true`；`"tax.gov.tw"` → `true`；`"service.gov.uk"` → `true`；`"mygov.com"` → `false`。',
+    "called_by": 'is_finance_domain',
+}
+
+must_do = [
+    {"what": '`let lower = domain.trim().to_ascii_lowercase();`'},
+    {"what": '回傳 `lower.ends_with(".gov") || lower.ends_with(".gov.tw") || lower.contains(".gov.")`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

@@ -1,0 +1,20 @@
+task = {
+    "def": 'def is_dual_purpose_sender(sender)',
+    "gets": '`sender: str`',
+    "returns": '`bool`',
+    "example": '`is_dual_purpose_sender("Notice@rutenmail.com.tw")` -> `True`；`is_dual_purpose_sender("no-reply@shop.com")` -> `True`；`is_dual_purpose_sender("deals@shop.com")` -> `False`；`is_dual_purpose_sender("rutenmail.com.tw")` -> `False`',
+    "called_by": 'has_doc_attachment',
+}
+
+must_do = [
+    {"what": '將 `sender` 轉為字串（若為 `None` 視為空字串）並執行 `.strip().lower()` 得 `s`'},
+    {"what": '若 `"@"` 不在 `s` 中則回傳 `False`'},
+    {"what": '取 `local = s.split("@", 1)[0]`'},
+    {"what": '若 `local` 屬於通用通知前綴集合 `{"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}` 則回傳 `True`，否則回傳 `False`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

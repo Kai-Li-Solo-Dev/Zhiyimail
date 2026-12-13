@@ -1,0 +1,93 @@
+{
+  "函式": "build_core_payload",
+  "題": [
+    {
+      "名字": "flattens_multiple_slices_with_live_deltas_and_finalized",
+      "reqs": [
+        4,
+        5
+      ],
+      "參數": [
+        [
+          [
+            {
+              "message_id": "m001"
+            }
+          ],
+          [
+            {
+              "message_id": "m002"
+            },
+            {
+              "message_id": "m003"
+            }
+          ]
+        ],
+        [
+          {
+            "message_id": "m001",
+            "thread_id": "t001",
+            "added_starred": true
+          }
+        ],
+        true,
+        30
+      ],
+      "預期": {
+        "rule_provenance": "zhiyimail.v1",
+        "min_age_days": 30,
+        "scan_complete": true,
+        "unreadable_count": 0,
+        "emails": [
+          {
+            "message_id": "m001"
+          },
+          {
+            "message_id": "m002"
+          },
+          {
+            "message_id": "m003"
+          }
+        ],
+        "live_deltas": [
+          {
+            "message_id": "m001",
+            "thread_id": "t001",
+            "added_starred": true
+          }
+        ]
+      }
+    },
+    {
+      "名字": "staged_incomplete_scan_with_custom_min_age_days",
+      "reqs": [
+        4,
+        5
+      ],
+      "參數": [
+        [
+          [
+            {
+              "message_id": "m010"
+            }
+          ]
+        ],
+        [],
+        false,
+        14
+      ],
+      "預期": {
+        "rule_provenance": "zhiyimail.v1",
+        "min_age_days": 14,
+        "scan_complete": false,
+        "unreadable_count": 0,
+        "emails": [
+          {
+            "message_id": "m010"
+          }
+        ],
+        "live_deltas": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+task = {
+    "def": 'pub fn make_verdict(email: &EmailInput, kind: VerdictKind, channel: ChannelKind, gate_id: &str, rule_id: &str, matched_field: &str, matched_context: String, gates_passed: Vec<String>) -> EmailVerdict',
+    "gets": '`email: &EmailInput`, `kind: VerdictKind`, `channel: ChannelKind`, `gate_id: &str`, `rule_id: &str`, `matched_field: &str`, `matched_context: String`, `gates_passed: Vec<String>`',
+    "returns": '`EmailVerdict`',
+    "example": '以 `email` 與 `VerdictKind::Undecided` 建構預設 `spam_rescue_review=false`、`phishing_suspect=false`、`reconciled_from=None` 之 `EmailVerdict`。',
+    "called_by": 'check_integrity',
+}
+
+must_do = [
+    {"what": '建構並回傳 `EmailVerdict { message_id: email.message_id.clone(), thread_id: email.thread_id.clone(), from_domain: email.from_domain.clone(), kind, channel, spam_rescue_review: false, phishing_suspect: false, gate_id: gate_id.to_string(), rule_id: rule_id.to_string(), matched_field: matched_field.to_string(), matched_context, disclaimer_stripped: email.disclaimer_stripped, body_truncated: email.body_truncated, reconciled_from: None, gates_passed }`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

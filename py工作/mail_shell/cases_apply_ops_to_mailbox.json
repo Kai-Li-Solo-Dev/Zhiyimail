@@ -1,0 +1,105 @@
+{
+  "函式": "apply_ops_to_mailbox",
+  "題": [
+    {
+      "名字": "applies_existing_and_skips_missing_message_ids",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        {
+          "m001": [
+            "INBOX",
+            "STARRED"
+          ],
+          "m002": [
+            "SPAM"
+          ]
+        },
+        "8c9a3067b095b48e48d02e7a9b030c8fbe7e553bdf765e82a5bdcb63f5ece47b",
+        [
+          {
+            "op_type": "delta_labels",
+            "message_id": "m001",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ]
+          },
+          {
+            "op_type": "delta_labels",
+            "message_id": "m999",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ]
+          },
+          {
+            "op_type": "delta_labels",
+            "message_id": "m002",
+            "add_labels": [
+              "Zhiyi-SpamTrash"
+            ],
+            "remove_labels": [
+              "SPAM"
+            ]
+          }
+        ]
+      ],
+      "預期": {
+        "wal_entries": [
+          {
+            "plan_hash": "8c9a3067b095b48e48d02e7a9b030c8fbe7e553bdf765e82a5bdcb63f5ece47b",
+            "message_id": "m001",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ],
+            "action": "apply"
+          },
+          {
+            "plan_hash": "8c9a3067b095b48e48d02e7a9b030c8fbe7e553bdf765e82a5bdcb63f5ece47b",
+            "message_id": "m002",
+            "add_labels": [
+              "Zhiyi-SpamTrash"
+            ],
+            "remove_labels": [
+              "SPAM"
+            ],
+            "action": "apply"
+          }
+        ],
+        "skipped_ids": [
+          "m999"
+        ]
+      }
+    },
+    {
+      "名字": "empty_ops_returns_empty_wal_and_skipped",
+      "reqs": [
+        2,
+        5
+      ],
+      "參數": [
+        {
+          "m001": [
+            "INBOX"
+          ]
+        },
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        []
+      ],
+      "預期": {
+        "wal_entries": [],
+        "skipped_ids": []
+      }
+    }
+  ]
+}

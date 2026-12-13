@@ -1,0 +1,18 @@
+task = {
+    "def": 'def is_valid_host(host)',
+    "gets": '`host: str`',
+    "returns": '`bool`',
+    "example": '`is_valid_host("mail.example.com")` -> `True`；`is_valid_host("localhost")` -> `False`；`is_valid_host(".example.com")` -> `False`',
+    "called_by": 'validate_mailto_target',
+}
+
+must_do = [
+    {"what": '若 `host` 為空字串或包含 `"@"` 則回傳 `False`'},
+    {"what": '將 `host` 以 `"."` 切割為 `parts`，僅當 `len(parts) >= 2` 且 `all(parts)`（所有標籤皆非空，排除前導點、尾點與連續點）時回傳 `True`，否則回傳 `False`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

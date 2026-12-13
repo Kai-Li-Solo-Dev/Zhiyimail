@@ -1,0 +1,71 @@
+{
+ "函式": "has_charge_with_amount",
+ "題": [
+  {
+   "名字": "cross_field_en_verb_subject_amount_body",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Subscription renewed\"",
+    "\"Your card will see USD 19.99 today.\""
+   ],
+   "預期": "Some(\"renewed\".to_string())"
+  },
+  {
+   "名字": "cross_field_en_amount_subject_verb_body",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Notice: $49.00\"",
+    "\"Your account was charged automatically.\""
+   ],
+   "預期": "Some(\"charged\".to_string())"
+  },
+  {
+   "名字": "cross_field_cjk_charge_and_yuan",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"信用卡刷卡消費通知\"",
+    "\"消費金額 1,280 元\""
+   ],
+   "預期": "Some(\"刷卡消費\".to_string())"
+  },
+  {
+   "名字": "cjk_deduct_with_ntd",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"自動扣款完成\"",
+    "\"本次扣款 NT$399\""
+   ],
+   "預期": "Some(\"扣款\".to_string())"
+  },
+  {
+   "名字": "verb_without_amount_none",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Subscription renewed\"",
+    "\"Thank you for staying with us.\""
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "amount_without_verb_none",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Flash Sale $19.99\"",
+    "\"Save big on summer items.\""
+   ],
+   "預期": "None"
+  }
+ ]
+}

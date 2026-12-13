@@ -1,0 +1,21 @@
+task = {
+    "def": 'def execute_delta_plan(mailbox, plan, dry_run)',
+    "gets": '`mailbox: dict[str, list[str]]`, `plan: dict`, `dry_run: bool`',
+    "returns": '`dict`',
+    "example": '`execute_delta_plan({"m001": ["INBOX"]}, {"status": "STAGED_ONLY", "plan_hash": "", "operations": []}, False)` -> `{"ok": False, "error": "invalid_or_unfinalized_plan", "applied": 0, "wal_entries": []}`；`execute_delta_plan({"m001": ["INBOX"]}, ready_plan, True)` -> `{"ok": True, "dry_run": True, "applied": 1, "wal_entries": [{"plan_hash": "...", "message_id": "m001", "add_labels": ["Zhiyi-ToDelete"], "remove_labels": ["INBOX"], "action": "apply"}]}`；`execute_delta_plan({"m001": ["INBOX"]}, ready_plan, False)` -> `{"ok": True, "dry_run": False, "applied": 1, "wal_entries": [...], "skipped_ids": []}`',
+    "called_by": 'rollback_from_wal',
+}
+
+must_do = [
+    {"what": 'Fail-Closed 閘門：先呼叫 `verify_plan_ready(plan)`，若為 `False` 則絕不修改 `mailbox`，立即回傳 `{"ok": False, "error": "invalid_or_unfinalized_plan", "applied": 0, "wal_entries": []}`'},
+    {"what": '否則取 `plan_hash = plan["plan_hash"]` 與 `ops = plan["operations"]`'},
+    {"what": '若 `dry_run` 為真，不修改 `mailbox`，將每筆 `op` 呼叫 `make_wal_entry(plan_hash, op)`（每筆含 `plan_hash`、`message_id`、`add_labels`、`remove_labels`、`action`）組成預覽清單 `preview`，回傳 `{"ok": True, "dry_run": True, "applied": len(preview), "wal_entries": preview}`'},
+    {"what": '若 `dry_run` 為假，呼叫 `apply_ops_to_mailbox(mailbox, plan_hash, ops)` 取得 `res`，回傳 `{"ok": True, "dry_run": False, "applied": len(res["wal_entries"]), "wal_entries": res["wal_entries"], "skipped_ids": res["skipped_ids"]}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json; import subprocess. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def make_wal_entry(plan_hash, op); def verify_plan_ready(plan); def apply_ops_to_mailbox(mailbox, plan_hash, ops)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

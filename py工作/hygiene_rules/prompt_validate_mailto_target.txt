@@ -1,0 +1,20 @@
+task = {
+    "def": 'def validate_mailto_target(rest)',
+    "gets": '`rest: str`',
+    "returns": '`bool`',
+    "example": '`validate_mailto_target("unsub@shop.example.com?subject=unsubscribe")` -> `True`；`validate_mailto_target("@shop.example.com")` -> `False`',
+    "called_by": 'validate_unsubscribe_target',
+}
+
+must_do = [
+    {"what": '取 `addr = rest.split("?", 1)[0]` 去除查詢參數'},
+    {"what": '若 `addr.count("@") != 1` 回傳 `False`'},
+    {"what": '以 `"@"` 切割為 `local` 與 `domain`，僅當 `bool(local)` 為真且呼叫 `is_valid_host(domain)` 為 `True` 時回傳 `True`，否則回傳 `False`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def is_valid_host(host)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

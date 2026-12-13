@@ -1,0 +1,20 @@
+task = {
+    "def": 'def verify_plan_ready(plan)',
+    "gets": '`plan: dict`',
+    "returns": '`bool`',
+    "example": '`verify_plan_ready({"status": "STAGED_ONLY", "plan_hash": "", "operations": []})` -> `False`；`verify_plan_ready({"status": "READY", "plan_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "operations": []})` -> `True`',
+    "called_by": 'apply_ops_to_mailbox',
+}
+
+must_do = [
+    {"what": '若 `not isinstance(plan, dict)` 回傳 `False`'},
+    {"what": '取 `plan_hash = plan.get("plan_hash")` 與 `ops = plan.get("operations")`'},
+    {"what": '以 `all([plan.get("status") == "READY", isinstance(plan_hash, str), bool(plan_hash), isinstance(ops, list)])` 驗證狀態與欄位型別，若為 `False` 回傳 `False`'},
+    {"what": '否則呼叫 `json.dumps(ops, sort_keys=True, separators=(",", ":"), ensure_ascii=False)` 編碼為 UTF-8 後以 `hashlib.sha256(...).hexdigest()` 計算預期雜湊值，回傳是否等於 `plan_hash`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import hashlib; import json; import subprocess. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,21 @@
+task = {
+    "def": 'pub fn is_promo_newsletter(email: &RawEmail) -> bool',
+    "gets": '`email: &RawEmail`',
+    "returns": '`bool`（Rust 布林值，回傳 `true` 或 `false`）',
+    "example": '`has_list_unsubscribe=true` 且主旨 `"限時優惠 50% off"` → `true`；`has_list_unsubscribe=true` 且主旨 `"Weekly Python Digest"` → `false`；`has_list_unsubscribe=false && is_bulk_auto=false` 且主旨 `"Flash Sale"` → `false`。',
+    "called_by": 'is_content_newsletter',
+}
+
+must_do = [
+    {"what": '若 `!email.has_list_unsubscribe && !email.is_bulk_auto`，回傳 `false`。'},
+    {"what": '檢查中文促銷詞 `["優惠", "特惠", "特價", "折扣", "折價", "現折", "滿額", "周年慶", "限時", "促銷"]` 是否出現在 `email.subject`（`.contains`）。'},
+    {"what": '檢查英文詞界促銷詞 `["sale", "off", "deal", "deals", "markdown", "markdowns", "promo", "coupon", "discount"]` 是否出現在 `email.subject`（呼叫 `has_ascii_word`）。'},
+    {"what": '任一命中回傳 `true`，否則回傳 `false`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn has_ascii_word(haystack: &str, word: &str) -> bool',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

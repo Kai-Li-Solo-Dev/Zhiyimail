@@ -1,0 +1,71 @@
+{
+ "函式": "truncate_utf8_bytes",
+ "題": [
+  {
+   "名字": "under_limit_unchanged",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"hello world\"",
+    "65536"
+   ],
+   "預期": "(\"hello world\".to_string(), false)"
+  },
+  {
+   "名字": "exact_64kb_ascii_not_truncated",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&\"a\".repeat(65536)",
+    "65536"
+   ],
+   "預期": "(\"a\".repeat(65536), false)"
+  },
+  {
+   "名字": "over_64kb_ascii_truncated",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&\"a\".repeat(65540)",
+    "65536"
+   ],
+   "預期": "(\"a\".repeat(65536), true)"
+  },
+  {
+   "名字": "multibyte_cjk_64kb_boundary_safe",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&\"中\".repeat(21846)",
+    "65536"
+   ],
+   "預期": "(\"中\".repeat(21845), true)"
+  },
+  {
+   "名字": "multibyte_emoji_64kb_boundary_safe",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&format!(\"{}{}\", \"a\".repeat(65534), \"🔥\")",
+    "65536"
+   ],
+   "預期": "(\"a\".repeat(65534), true)"
+  },
+  {
+   "名字": "small_multibyte_boundary_backs_off_cleanly",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"你好世界\"",
+    "5"
+   ],
+   "預期": "(\"你\".to_string(), true)"
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+  "函式": "reverse_delta_to_labels",
+  "題": [
+    {
+      "名字": "restore_inbox_and_preserve_post_cleanup_star_and_tax",
+      "reqs": [
+        1,
+        3,
+        5
+      ],
+      "參數": [
+        [
+          "Zhiyi-ToDelete",
+          "STARRED",
+          "Tax-2025"
+        ],
+        [
+          "Zhiyi-ToDelete"
+        ],
+        [
+          "INBOX"
+        ]
+      ],
+      "預期": [
+        "INBOX",
+        "STARRED",
+        "Tax-2025"
+      ]
+    },
+    {
+      "名字": "idempotent_on_double_rollback",
+      "reqs": [
+        1,
+        3,
+        5
+      ],
+      "參數": [
+        [
+          "INBOX",
+          "STARRED",
+          "Tax-2025"
+        ],
+        [
+          "Zhiyi-ToDelete"
+        ],
+        [
+          "INBOX"
+        ]
+      ],
+      "預期": [
+        "INBOX",
+        "STARRED",
+        "Tax-2025"
+      ]
+    },
+    {
+      "名字": "reverse_spam_delta_preserves_other_labels",
+      "reqs": [
+        1,
+        3,
+        5
+      ],
+      "參數": [
+        [
+          "Zhiyi-SpamTrash",
+          "UNREAD"
+        ],
+        [
+          "Zhiyi-SpamTrash"
+        ],
+        [
+          "SPAM"
+        ]
+      ],
+      "預期": [
+        "SPAM",
+        "UNREAD"
+      ]
+    }
+  ]
+}

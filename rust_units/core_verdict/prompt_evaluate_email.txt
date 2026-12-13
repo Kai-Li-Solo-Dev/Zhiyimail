@@ -1,0 +1,21 @@
+task = {
+    "def": 'pub fn evaluate_email(email: &EmailInput, min_age_days: i32) -> EmailVerdict',
+    "gets": '`email: &EmailInput`, `min_age_days: i32`',
+    "returns": '`EmailVerdict`',
+    "example": '`m001` 促銷信 → `Pass (PromoMarketing)`；`m024` 機票確認帶退訂 → `Undecided`；`esta.cbp.dhs.gov` 過期驗證碼 → `Block ("hard.gov_domain")`；`cathaysec.com.tw` 促銷信 → `Undecided ("conflict.finance_domain_promo")`。',
+    "called_by": 'collect_protected_threads',
+}
+
+must_do = [
+    {"what": '若 `let Some(v) = check_integrity(email) { return v; }`'},
+    {"what": '若 `let Some(v) = check_hard_protect(email, min_age_days) { return v; }`'},
+    {"what": '若 `let Some(v) = check_conflict(email, min_age_days) { return v; }`'},
+    {"what": '回傳 `check_clear_pass(email, min_age_days)`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn check_integrity(email: &EmailInput) -> Option<EmailVerdict>; pub fn check_hard_protect(email: &EmailInput, min_age_days: i32) -> Option<EmailVerdict>; pub fn check_conflict(email: &EmailInput, min_age_days: i32) -> Option<EmailVerdict>; pub fn check_clear_pass(email: &EmailInput, min_age_days: i32) -> EmailVerdict',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

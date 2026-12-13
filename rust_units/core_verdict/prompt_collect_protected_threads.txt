@@ -1,0 +1,20 @@
+task = {
+    "def": 'pub fn collect_protected_threads(verdicts: &[EmailVerdict], live_deltas: &[LiveDelta]) -> (Vec<String>, Vec<String>, Vec<String>)',
+    "gets": '`verdicts: &[EmailVerdict]`, `live_deltas: &[LiveDelta]`',
+    "returns": '`(Vec<String>, Vec<String>, Vec<String>)`（回傳 `(delta_threads, delta_message_ids, verdict_threads)`，三者皆已排序去重且不含空字串）',
+    "example": '同串 `t1` 含一封 `Block`、且 `live_deltas` 含 `LiveDelta { message_id: "m9", thread_id: "", added_starred: true }` → `([], ["m9"], ["t1"])`。',
+    "called_by": 'compute_domain_stats',
+}
+
+must_do = [
+    {"what": '建立三個 `std::collections::BTreeSet<String>`：`delta_threads`、`delta_msgs` 與 `verdict_threads`。'},
+    {"what": '走訪 `live_deltas`：若 `d.added_starred || d.added_replied || !d.added_labels.is_empty()`，則在 `!d.thread_id.is_empty()` 時將 `d.thread_id.clone()` 插入 `delta_threads`，在 `!d.message_id.is_empty()` 時將 `d.message_id.clone()` 插入 `delta_msgs`（確保 `thread_id` 為空時仍可透過 `message_id` 保護該信）。'},
+    {"what": '走訪 `verdicts`：若 `!v.thread_id.is_empty() && v.kind != VerdictKind::Pass`，將 `v.thread_id.clone()` 插入 `verdict_threads`。'},
+    {"what": '回傳 `(delta_threads.into_iter().collect(), delta_msgs.into_iter().collect(), verdict_threads.into_iter().collect())`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

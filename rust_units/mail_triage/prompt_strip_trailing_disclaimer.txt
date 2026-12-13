@@ -1,0 +1,24 @@
+task = {
+    "def": 'pub fn strip_trailing_disclaimer(body: &str) -> (String, bool)',
+    "gets": '`body: &str`',
+    "returns": '`(String, bool)`（回傳 `(cleaned_body, disclaimer_stripped)`）',
+    "example": r'`"Hello team.\n\nConfidentiality Notice: Do not share."` → `("Hello team.", true)`；`"Confidentiality Notice: only one paragraph."` → `("Confidentiality Notice: only one paragraph.", false)`。',
+    "called_by": 'truncate_utf8_bytes',
+}
+
+must_do = [
+    {"what": r'`let normalized = body.replace("\r\n", "\n");`'},
+    {"what": r'將 `normalized.split("\n\n")` 中 `!p.trim().is_empty()` 的段落收集成 `paras: Vec<&str>`。'},
+    {"what": '若 `paras.len() < 2`，永不剝離，直接回傳 `(body.to_string(), false)`。'},
+    {"what": '取最後一段 `last = paras[paras.len() - 1]`（以 `if let Some(&last) = paras.last()` 取得，禁止索引 panic）。'},
+    {"what": '定義制式免責關鍵詞清單：`["confidentiality notice", "privileged and confidential", "intended solely for the use of", "本郵件僅供指定收件人", "機密資訊", "請立即刪除本郵件"]`。'},
+    {"what": '`let lower_last = last.to_ascii_lowercase();`'},
+    {"what": r'僅當 `last.len() <= 1200` 且 `keywords.iter().any(|k| lower_last.contains(k))` 時，將 `&paras[..paras.len() - 1]` 以 `"\n\n"` 連接回傳 `(joined, true)`'},
+    {"what": '否則保留原正文回傳 `(body.to_string(), false)`。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

@@ -1,0 +1,39 @@
+{
+ "函式": "make_verdict",
+ "題": [
+  {
+   "名字": "constructs_default_flags_and_metadata",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m10\".to_string(), thread_id: \"t10\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"bank.tw\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: true, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "VerdictKind::Block",
+    "ChannelKind::None",
+    "\"gate.v1.hard_protect\"",
+    "\"hard.finance\"",
+    "\"subject\"",
+    "\"信用卡對帳單\".to_string()",
+    "vec![\"gate.v1.integrity\".to_string()]"
+   ],
+   "預期": "EmailVerdict { message_id: \"m10\".to_string(), thread_id: \"t10\".to_string(), from_domain: \"bank.tw\".to_string(), kind: VerdictKind::Block, channel: ChannelKind::None, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.hard_protect\".to_string(), rule_id: \"hard.finance\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"信用卡對帳單\".to_string(), disclaimer_stripped: true, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string()] }"
+  },
+  {
+   "名字": "constructs_pass_promo_verdict",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "&EmailInput { message_id: \"m11\".to_string(), thread_id: \"t11\".to_string(), from_addr: \"promo@shop.example.com\".to_string(), from_domain: \"shop.tw\".to_string(), age_days: 60, labels: vec![], in_spam: false, auth_status: \"pass\".to_string(), is_starred: false, user_replied: false, attachment_exts: vec![], has_list_unsubscribe: false, is_bulk_auto: false, subject: \"Hello\".to_string(), body_clean: \"Body text\".to_string(), disclaimer_stripped: false, body_truncated: false, body_extraction_failed: false, parse_error: false }",
+    "VerdictKind::Pass",
+    "ChannelKind::PromoMarketing",
+    "\"gate.v1.clear_pass\"",
+    "\"pass.bulk_promo_signal\"",
+    "\"subject\"",
+    "\"限時優惠\".to_string()",
+    "vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()]"
+   ],
+   "預期": "EmailVerdict { message_id: \"m11\".to_string(), thread_id: \"t11\".to_string(), from_domain: \"shop.tw\".to_string(), kind: VerdictKind::Pass, channel: ChannelKind::PromoMarketing, spam_rescue_review: false, phishing_suspect: false, gate_id: \"gate.v1.clear_pass\".to_string(), rule_id: \"pass.bulk_promo_signal\".to_string(), matched_field: \"subject\".to_string(), matched_context: \"限時優惠\".to_string(), disclaimer_stripped: false, body_truncated: false, reconciled_from: None, gates_passed: vec![\"gate.v1.integrity\".to_string(), \"gate.v1.hard_protect\".to_string(), \"gate.v1.conflict\".to_string()] }"
+  }
+ ]
+}

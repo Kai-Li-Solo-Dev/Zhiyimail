@@ -1,0 +1,50 @@
+{
+  "函式": "collect_generic_sender_domains",
+  "題": [
+    {
+      "名字": "default_omitted_arg_returns_empty",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        null
+      ],
+      "預期": []
+    },
+    {
+      "名字": "collects_only_pass_records_with_generic_prefixes_and_fallbacks_domain",
+      "reqs": [
+        4,
+        6
+      ],
+      "參數": [
+        [
+          {
+            "kind": "Pass",
+            "from_addr": "Notice@rutenmail.com.tw",
+            "from_domain": "RutenMail.com.tw"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "no-reply@alerts.tw",
+            "from_domain": ""
+          },
+          {
+            "kind": "Undecided",
+            "from_addr": "service@ignored-undecided.com",
+            "from_domain": "ignored-undecided.com"
+          },
+          {
+            "kind": "Pass",
+            "from_addr": "deals@cleanpromo.com",
+            "from_domain": "cleanpromo.com"
+          }
+        ]
+      ],
+      "預期": [
+        "alerts.tw",
+        "rutenmail.com.tw"
+      ]
+    }
+  ]
+}

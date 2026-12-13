@@ -1,0 +1,47 @@
+{
+  "函式": "compute_plan_hash",
+  "題": [
+    {
+      "名字": "empty_operations_hash",
+      "reqs": [
+        5,
+        6
+      ],
+      "參數": [
+        []
+      ],
+      "預期": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "名字": "deterministic_canonical_json_hash",
+      "reqs": [
+        5
+      ],
+      "參數": [
+        [
+          {
+            "op_type": "delta_labels",
+            "message_id": "m1",
+            "add_labels": [
+              "Zhiyi-ToDelete"
+            ],
+            "remove_labels": [
+              "INBOX"
+            ]
+          },
+          {
+            "op_type": "delta_labels",
+            "message_id": "m2",
+            "add_labels": [
+              "Zhiyi-SpamTrash"
+            ],
+            "remove_labels": [
+              "SPAM"
+            ]
+          }
+        ]
+      ],
+      "預期": "a5d9d7474b414ccc22645eecb0dcdf81bbb0a042cabe74bd32b7c03dca8e2e33"
+    }
+  ]
+}
