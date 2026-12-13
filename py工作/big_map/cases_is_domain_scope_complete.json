@@ -1,0 +1,115 @@
+{
+ "函式": "is_domain_scope_complete",
+ "題": [
+  {
+   "名字": "純網域查詢且掃描完成回 True",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "from:x.com",
+    true
+   ],
+   "預期": true
+  },
+  {
+   "名字": "含 older_than: 回 False",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "from:x.com older_than:2y",
+    true
+   ],
+   "預期": false
+  },
+  {
+   "名字": "含 newer_than: 回 False",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "from:x.com newer_than:1y",
+    true
+   ],
+   "預期": false
+  },
+  {
+   "名字": "含 before: 回 False",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "from:x.com before:2024/01/01",
+    true
+   ],
+   "預期": false
+  },
+  {
+   "名字": "含 after: 大寫回 False",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "AFTER:2024/01/01",
+    true
+   ],
+   "預期": false
+  },
+  {
+   "名字": "scan_complete 為 False 立即回 False",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "from:x.com",
+    false
+   ],
+   "預期": false
+  },
+  {
+   "名字": "scan_complete 為 None 立即回 False",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "from:x.com",
+    null
+   ],
+   "預期": false
+  },
+  {
+   "名字": "scan_complete 為 1（非 True）回 False",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "from:x.com",
+    1
+   ],
+   "預期": false
+  },
+  {
+   "名字": "query 為 None 且掃描完成回 True",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    null,
+    true
+   ],
+   "預期": true
+  },
+  {
+   "名字": "query 空字串且掃描完成回 True",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "",
+    true
+   ],
+   "預期": true
+  }
+ ]
+}

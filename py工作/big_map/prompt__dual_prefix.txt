@@ -1,0 +1,18 @@
+task = {
+    "def": 'def _dual_prefix(addr)',
+    "gets": 'addr: str | None',
+    "returns": 'bool',
+    "example": '`_dual_prefix("notice@x.com")` → `True`；`_dual_prefix("No-Reply@x.com")` → `True`；`_dual_prefix("alice@x.com")` → `False`；`_dual_prefix(None)` → `False`',
+    "called_by": '_bucket_a',
+}
+
+must_do = [
+    {"what": '`local = (addr or "").split("@")[0].lower()`'},
+    {"what": '回傳 `local in DUAL_PREFIXES`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

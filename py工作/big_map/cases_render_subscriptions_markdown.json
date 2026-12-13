@@ -1,0 +1,70 @@
+{
+ "函式": "render_subscriptions_markdown",
+ "題": [
+  {
+   "名字": "None 輸入僅輸出標頭與 check 提醒（無資料列）",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    null
+   ],
+   "預期": "# ZhiyiMail SUBS\n\n整域自動封存前，必須先對該網域執行 `zhiyimail check 'from:<domain>'` 確認。\n\n| From | Domain | Count | Unsub URL | Dual |\n| --- | --- | --- | --- | --- |\n"
+  },
+  {
+   "名字": "空清單僅輸出固定表頭",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    []
+   ],
+   "預期": "# ZhiyiMail SUBS\n\n整域自動封存前，必須先對該網域執行 `zhiyimail check 'from:<domain>'` 確認。\n\n| From | Domain | Count | Unsub URL | Dual |\n| --- | --- | --- | --- | --- |\n"
+  },
+  {
+   "名字": "單列含共用前綴警示 ⚠️",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    [
+     {
+      "from_addr": "a@x.com",
+      "from_domain": "x.com",
+      "count": 2,
+      "dual_purpose_warning": true,
+      "unsubscribe_url": "https://u",
+      "requires_check_before_auto_archive": true
+     }
+    ]
+   ],
+   "預期": "# ZhiyiMail SUBS\n\n整域自動封存前，必須先對該網域執行 `zhiyimail check 'from:<domain>'` 確認。\n\n| From | Domain | Count | Unsub URL | Dual |\n| --- | --- | --- | --- | --- |\n| a@x.com | x.com | 2 | https://u | ⚠️ |\n"
+  },
+  {
+   "名字": "多列且無警示時 Dual 欄為 -，缺 key 容錯",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    [
+     {
+      "from_addr": "notice@y.com",
+      "from_domain": "y.com",
+      "count": 1,
+      "dual_purpose_warning": true,
+      "unsubscribe_url": "u2"
+     },
+     {
+      "from_addr": "b@z.com",
+      "from_domain": "z.com",
+      "count": 3,
+      "dual_purpose_warning": false,
+      "unsubscribe_url": "u3"
+     },
+     {}
+    ]
+   ],
+   "預期": "# ZhiyiMail SUBS\n\n整域自動封存前，必須先對該網域執行 `zhiyimail check 'from:<domain>'` 確認。\n\n| From | Domain | Count | Unsub URL | Dual |\n| --- | --- | --- | --- | --- |\n| notice@y.com | y.com | 1 | u2 | ⚠️ |\n| b@z.com | z.com | 3 | u3 | - |\n|  |  | 0 |  | - |\n"
+  }
+ ]
+}

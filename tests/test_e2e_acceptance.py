@@ -22,14 +22,14 @@ class TestZhiyimailE2E(unittest.TestCase):
 
     def test_gmail_local_adapter_cli_help(self) -> None:
         adapter = ROOT / "adapters" / "gmail_local_adapter.py"
-        proc = subprocess.run(
-            [sys.executable, str(adapter), "scan", "--help"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertEqual(proc.returncode, 0)
-        self.assertIn("--max-sent-threads", proc.stdout)
+        for verb in ("map", "rescue", "subs", "check", "apply", "undo"):
+            proc = subprocess.run(
+                [sys.executable, str(adapter), verb, "--help"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, f"verb {verb} --help failed")
 
     def test_gmail_seam_jsonl_wal_disk_roundtrip(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

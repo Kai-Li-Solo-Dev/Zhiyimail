@@ -1,0 +1,105 @@
+{
+ "函式": "_dual_prefix",
+ "題": [
+  {
+   "名字": "notice 前綴命中",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "notice@x.com"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "No-Reply 大小寫不敏感命中",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "No-Reply@x.com"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "一般使用者不命中",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "alice@x.com"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "None 不命中",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    null
+   ],
+   "預期": false
+  },
+  {
+   "名字": "support 前綴命中",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "support@y.com"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "eservice 前綴命中",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "eservice@z.com"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "automail 前綴命中",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "automail@a.com"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "info 前綴命中",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "info@b.com"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "service 前綴命中",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "service@c.com"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "noreply 前綴命中",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "noreply@d.com"
+   ],
+   "預期": true
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "函式": "_top_domains",
+ "題": [
+  {
+   "名字": "empty stats",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    5,
+    0
+   ],
+   "預期": []
+  },
+  {
+   "名字": "single domain computes share old bucket span dual and queries",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "x.com": {
+      "count": 2,
+      "old_2y_count": 1,
+      "years": [
+       2022,
+       2024
+      ],
+      "buckets": {
+       "A": 1,
+       "B": 1
+      },
+      "dual": true
+     }
+    },
+    5,
+    3
+   ],
+   "預期": [
+    {
+     "domain": "x.com",
+     "count": 2,
+     "share_pct": 66.7,
+     "old_2y_count": 1,
+     "rough_bucket": "A",
+     "year_span": "2022-2024",
+     "dual_purpose_sender": true,
+     "drill_down_query": "from:x.com",
+     "old_drill_down_query": "from:x.com older_than:2y"
+    }
+   ]
+  },
+  {
+   "名字": "orders by count then domain and applies top_n",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "b.com": {
+      "count": 2,
+      "old_2y_count": 0,
+      "years": [],
+      "buckets": {},
+      "dual": false
+     },
+     "a.com": {
+      "count": 2,
+      "old_2y_count": 1,
+      "years": [
+       2024
+      ],
+      "buckets": {
+       "A": 1,
+       "B": 1
+      },
+      "dual": true
+     },
+     "c.com": {
+      "count": 3,
+      "old_2y_count": 0,
+      "years": [
+       2021,
+       2022,
+       2023
+      ],
+      "buckets": {
+       "Z": 2,
+       "A": 1
+      },
+      "dual": false
+     }
+    },
+    2,
+    6
+   ],
+   "預期": [
+    {
+     "domain": "c.com",
+     "count": 3,
+     "share_pct": 50.0,
+     "old_2y_count": 0,
+     "rough_bucket": "Z",
+     "year_span": "2021-2023",
+     "dual_purpose_sender": false,
+     "drill_down_query": "from:c.com",
+     "old_drill_down_query": "from:c.com older_than:2y"
+    },
+    {
+     "domain": "a.com",
+     "count": 2,
+     "share_pct": 33.3,
+     "old_2y_count": 1,
+     "rough_bucket": "A",
+     "year_span": "2024",
+     "dual_purpose_sender": true,
+     "drill_down_query": "from:a.com",
+     "old_drill_down_query": "from:a.com older_than:2y"
+    }
+   ]
+  },
+  {
+   "名字": "top_n zero returns empty",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "x.com": {
+      "count": 2,
+      "old_2y_count": 0,
+      "years": [
+       2024
+      ],
+      "buckets": {
+       "A": 2
+      },
+      "dual": false
+     }
+    },
+    0,
+    2
+   ],
+   "預期": []
+  }
+ ]
+}

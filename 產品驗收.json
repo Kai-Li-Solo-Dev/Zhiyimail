@@ -1,5 +1,5 @@
 {
-  "案例": "zhiyimail v1.2 端對端實跑驗收（Rust core_verdict＋mail_triage（13正交分類）＋zhiyimail-core＋Python hygiene_rules＋gmail_seam（HTML fallback／誠實截斷／sent_thread_ids／唯一權威 JSONL WAL 與全自訂標籤映射）＋mail_shell，含 16 筆 v1.1 核心邊界＋4 筆 v1.2 Gmail 接縫與 429 中斷還原案例）",
+  "案例": "zhiyimail v1.3 端對端實跑驗收（6 受管單元：Rust core_verdict＋mail_triage＋Python hygiene_rules＋gmail_seam＋big_map（Layer 1 MAP_ONLY 斷點續掃＋SUBS/RESCUE 報表）＋mail_shell 5 動詞人機介面，共 24 項驗收）",
   "方式": "實跑",
   "預期": {
     "m001_promo_pass": true,
@@ -21,7 +21,11 @@
     "v12_html_only_invoice_block": true,
     "v12_over_64kb_honest_truncated_undecided": true,
     "v12_inbox_replied_thread_block": true,
-    "v12_true_wal_429_rollback_with_spam_label": true
+    "v12_true_wal_429_rollback_with_spam_label": true,
+    "v13_big_map_resumable_map_only": true,
+    "v13_subs_summary_with_dual_purpose_guard": true,
+    "v13_rescue_spam_and_trash_separates_phishing": true,
+    "v13_drilldown_check_finalizes_plan_with_domain_filter_guard": true
   },
   "交付": {
     "m001_promo_pass": true,
@@ -43,6 +47,10 @@
     "v12_html_only_invoice_block": true,
     "v12_over_64kb_honest_truncated_undecided": true,
     "v12_inbox_replied_thread_block": true,
-    "v12_true_wal_429_rollback_with_spam_label": true
+    "v12_true_wal_429_rollback_with_spam_label": true,
+    "v13_big_map_resumable_map_only": true,
+    "v13_subs_summary_with_dual_purpose_guard": true,
+    "v13_rescue_spam_and_trash_separates_phishing": true,
+    "v13_drilldown_check_finalizes_plan_with_domain_filter_guard": true
   }
 }

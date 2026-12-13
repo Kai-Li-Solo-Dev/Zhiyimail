@@ -1,0 +1,23 @@
+task = {
+    "def": 'def _top_domains(stats, top_n, total)',
+    "gets": 'stats: dict, top_n: int, total: int（total 用於 share_pct 分母，通常為 `len(rows)`）',
+    "returns": 'list[dict]，每筆含 `domain, count, share_pct, old_2y_count, rough_bucket, year_span, dual_purpose_sender, drill_down_query, old_drill_down_query`',
+    "example": 'stats = `{"x.com": {"count": 2, "old_2y_count": 1, "years": [2022, 2024], "buckets": {"A": 1, "B": 1}, "dual": True}}`, top_n=5, total=3 → `[{"domain": "x.com", "count": 2, "share_pct": 66.7, "old_2y_count": 1, "rough_bucket": "A", "year_span": "2022-2024", "dual_purpose_sender": True, "drill_down_query": "from:x.com", "old_drill_down_query": "from:x.com older_than:2y"}]`；`_top_domains({}, 5, 0)` → `[]`',
+    "called_by": '_render_top_domains_table',
+}
+
+must_do = [
+    {"what": '`items = sorted(stats.items(), key=lambda kv: (-kv[1]["count"], kv[0]))`'},
+    {"what": '`for domain, s in items[:int(top_n)]`：`buckets = s.get("buckets", {})`'},
+    {"what": '`top_bucket = sorted(buckets.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] if buckets else ""`'},
+    {"what": '`share = round(s["count"] * 100.0 / total, 1) if total else 0.0`'},
+    {"what": '`ys = s.get("years", [])`'},
+    {"what": '`span = "" if not ys else (str(ys[0]) if len(ys) == 1 else f"{ys[0]}-{ys[-1]}")`'},
+    {"what": 'append dict 且 `drill_down_query = f"from:{domain}"`、`old_drill_down_query = f"from:{domain} older_than:2y"`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

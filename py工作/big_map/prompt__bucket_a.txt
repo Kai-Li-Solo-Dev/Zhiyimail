@@ -1,0 +1,21 @@
+task = {
+    "def": 'def _bucket_a(labels, domain)',
+    "gets": 'labels: list[str], domain: str',
+    "returns": 'str（空字串代表未命中此段）',
+    "example": '`_bucket_a(["SPAM"], "x.com")` → `"SpamFolder"`；`_bucket_a([], "dept.gov.tw")` → `"FinanceImportant(Gov)"`；`_bucket_a([], "linkedin.com")` → `"Social"`；`_bucket_a([], "104.com.tw")` → `"HR"`；`_bucket_a([], "example.com")` → `""`',
+    "called_by": '_bucket_b',
+}
+
+must_do = [
+    {"what": '依序做 early-return：若 `"SPAM" in labels` 回 `"SpamFolder"`'},
+    {"what": r'''若 `re.search(r'\.gov($|\.)', domain)` 回 `"FinanceImportant(Gov)"`'''},
+    {"what": '若 `"CATEGORY_SOCIAL" in labels or domain in SOCIAL_DOMAINS` 回 `"Social"`'},
+    {"what": '若 `domain in HR_DOMAINS` 回 `"HR"`'},
+    {"what": '否則回 `""`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

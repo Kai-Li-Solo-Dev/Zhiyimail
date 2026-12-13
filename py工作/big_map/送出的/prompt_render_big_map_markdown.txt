@@ -1,0 +1,31 @@
+task = {
+    "def": 'def render_big_map_markdown(big_map)',
+    "gets": 'big_map: dict | None',
+    "returns": 'str（精簡 Markdown，末尾一個 `"\\n"`）',
+    "example": r'''輸入 big_map = `{"mode": "MAP_ONLY", "can_generate_cleanup_plan": False, "scanned_total": 3, "target_total": 10, "complete": False, "bucket_counts": {"HumanOrOther": 2, "PromoNewsletter": 1}, "year_counts": {"2022": 1, "2024": 2}, "top_domains": [{"domain": "example.com", "count": 2, "share_pct": 66.7, "old_2y_count": 1, "rough_bucket": "HumanOrOther", "year_span": "2022-2024", "dual_purpose_sender": True, "drill_down_query": "from:example.com", "old_drill_down_query": "from:example.com older_than:2y"}]}`；預期字串（`\n` 表示換行，結尾多一個 `\n`）：；`# ZhiyiMail BIG_MAP (MAP_ONLY)\n\n- Mode: MAP_ONLY\n- Progress: 3/10 (complete=False)\n\n## Rough Buckets\n| Bucket | Count |\n| --- | --- |\n| HumanOrOther | 2 |\n| PromoNewsletter | 1 |\n\n## Top Sender Domains\n| # | Domain | Count | Share% | 2y+ | Bucket | Years | Dual | Check |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | example.com | 2 | 66.7 | 1 | HumanOrOther | 2022-2024 | ⚠️ | `zhiyimail check 'from:example.com'` |\n\n## Year Hot Zones\n| Year | Count |\n| --- | --- |\n| 2022 | 1 |\n| 2024 | 2 |\n`；（另一例：`render_big_map_markdown(None)` 仍回傳上述骨架，僅數字皆為 0、各表為空。）''',
+    "called_by": 'build_subscriptions_summary',
+}
+
+must_do = [
+    {"what": '`bm = big_map or {}`'},
+    {"what": '建立 `lines = ["# ZhiyiMail BIG_MAP (MAP_ONLY)", "", f"- Mode: {bm.get(\'mode\', \'MAP_ONLY\')}", f"- Progress: {bm.get(\'scanned_total\', 0)}/{bm.get(\'target_total\', 0)} (complete={bm.get(\'complete\', False)})", "", "## Rough Buckets", "| Bucket | Count |", "| --- | --- |"]`'},
+    {"what": '`for b, c in sorted(bm.get("bucket_counts", {}).items()): lines.append(f"| {b} | {c} |")`'},
+    {"what": '`lines.extend(["", "## Top Sender Domains"])`'},
+    {"what": '`lines.extend(_render_top_domains_table(bm.get("top_domains", [])))`'},
+    {"what": '`lines.extend(["", "## Year Hot Zones", "| Year | Count |", "| --- | --- |"])`'},
+    {"what": '`for y, c in bm.get("year_counts", {}).items(): lines.append(f"| {y} | {c} |")`'},
+    {"what": r'回傳 `"\n".join(lines) + "\n"`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _render_top_domains_table(top_domains)',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   _render_top_domains_table(top_domains): gets top_domains: list[dict]; returns list[str]（Markdown 表格列）
+#     e.g. `_render_top_domains_table([{"domain": "x.com", "count": 1, "share_pct": 100.0, "old_2y_count": 0, "rough_bucket": "A", "year_span": "2024", "dual_purpose_sender": False, "drill_down_query": "from:x.com"}])` → `["| # | Domain | Count | Share% | 2y+ | Bucket | Years | Dual | Check |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |", "| 1 | x.com | 1 | 100.0 | 0 | A | 2024 | - | `zhiyimail check 'from:x.com'` |"]`；`_render_top_domains_table([])` → 只回傳 2 行表頭。
+#   build_subscriptions_summary(rows): gets rows: list[dict] | None; returns list[dict]
+#     e.g. `build_subscriptions_summary([{"from_addr": "notice@x.com", "from_domain": "x.com", "has_list_unsubscribe": True, "unsubscribe_url": "u1"}, {"from_addr": "notice@x.com", "from_domain": "x.com", "has_list_unsubscribe": True, "unsubscribe_url": "u1"}, {"from_addr": "a@y.com", "from_domain": "y.com", "has_list_unsubscribe": False, "unsubscribe_url": "u2"}])` → `[{"from_addr": "notice@x.com", "from_domain": "x.com", "count": 2, "dual_purpose_warning": True, "unsubscribe_url": "u1", "requires_check_before_auto_archive": True}]`；`build_subscriptions_summary(None)` → `[]`
+
+# job: write the Python function in task. Do each item in must_do.

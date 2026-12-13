@@ -1,0 +1,18 @@
+task = {
+    "def": 'def _bucket_counts(rows)',
+    "gets": 'rows: list[dict]',
+    "returns": 'dict[str, int]',
+    "example": '`_bucket_counts([{"rough_bucket": "A"}, {"rough_bucket": "A"}, {"rough_bucket": "B"}])` → `{"A": 2, "B": 1}`；`_bucket_counts([])` → `{}`',
+    "called_by": '_year_counts',
+}
+
+must_do = [
+    {"what": '使用 `Counter` 走一次 `for r in rows` 累加 `r.get("rough_bucket", "") or ""`'},
+    {"what": '回傳 `dict(counter)`（不加任何未出現的桶）。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

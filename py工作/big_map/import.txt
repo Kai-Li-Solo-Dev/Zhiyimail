@@ -1,0 +1,7 @@
+import re
+from collections import Counter
+
+SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}
+HR_DOMAINS = {"104.com.tw", "1111.com.tw"}
+DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}
+DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}

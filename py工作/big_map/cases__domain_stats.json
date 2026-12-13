@@ -1,0 +1,158 @@
+{
+ "函式": "_domain_stats",
+ "題": [
+  {
+   "名字": "empty rows",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    []
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "groups same domain with old dual bucket and sorted years",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "from_domain": "x.com",
+      "is_old_2y": true,
+      "rough_bucket": "A",
+      "from_addr": "notice@x.com",
+      "year": 2022
+     },
+     {
+      "from_domain": "x.com",
+      "is_old_2y": false,
+      "rough_bucket": "B",
+      "from_addr": "u@x.com",
+      "year": 2024
+     }
+    ]
+   ],
+   "預期": {
+    "x.com": {
+     "count": 2,
+     "old_2y_count": 1,
+     "years": [
+      2022,
+      2024
+     ],
+     "buckets": {
+      "A": 1,
+      "B": 1
+     },
+     "dual": true
+    }
+   }
+  },
+  {
+   "名字": "unknown domain groups missing empty and None domains",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "from_addr": "notice@x.com",
+      "year": 2020,
+      "is_old_2y": true,
+      "rough_bucket": "A"
+     },
+     {
+      "from_domain": "",
+      "from_addr": "a@y.com",
+      "year": 0,
+      "rough_bucket": "B"
+     },
+     {
+      "from_domain": null,
+      "from_addr": "b@z.com",
+      "is_old_2y": false
+     }
+    ]
+   ],
+   "預期": {
+    "(unknown)": {
+     "count": 3,
+     "old_2y_count": 1,
+     "years": [
+      2020
+     ],
+     "buckets": {
+      "A": 1,
+      "B": 1,
+      "": 1
+     },
+     "dual": true
+    }
+   }
+  },
+  {
+   "名字": "multiple domains with bucket counts and dual prefix",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "from_domain": "a.com",
+      "from_addr": "user@a.com",
+      "year": 2024,
+      "rough_bucket": "X",
+      "is_old_2y": false
+     },
+     {
+      "from_domain": "a.com",
+      "from_addr": "info@a.com",
+      "year": 2022,
+      "rough_bucket": "X"
+     },
+     {
+      "from_domain": "b.com",
+      "from_addr": "bob@b.com",
+      "year": 2024,
+      "rough_bucket": "Y",
+      "is_old_2y": true
+     },
+     {
+      "from_domain": "a.com",
+      "from_addr": "user@a.com",
+      "year": 2024,
+      "rough_bucket": "Z"
+     }
+    ]
+   ],
+   "預期": {
+    "a.com": {
+     "count": 3,
+     "old_2y_count": 0,
+     "years": [
+      2022,
+      2024
+     ],
+     "buckets": {
+      "X": 2,
+      "Z": 1
+     },
+     "dual": true
+    },
+    "b.com": {
+     "count": 1,
+     "old_2y_count": 1,
+     "years": [
+      2024
+     ],
+     "buckets": {
+      "Y": 1
+     },
+     "dual": false
+    }
+   }
+  }
+ ]
+}

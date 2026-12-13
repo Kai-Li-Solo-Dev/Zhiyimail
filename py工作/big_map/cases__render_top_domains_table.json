@@ -1,0 +1,95 @@
+{
+ "函式": "_render_top_domains_table",
+ "題": [
+  {
+   "名字": "空清單僅回傳兩行表頭",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    []
+   ],
+   "預期": [
+    "| # | Domain | Count | Share% | 2y+ | Bucket | Years | Dual | Check |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"
+   ]
+  },
+  {
+   "名字": "單筆完整欄位",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "domain": "x.com",
+      "count": 1,
+      "share_pct": 100.0,
+      "old_2y_count": 0,
+      "rough_bucket": "A",
+      "year_span": "2024",
+      "dual_purpose_sender": false,
+      "drill_down_query": "from:x.com"
+     }
+    ]
+   ],
+   "預期": [
+    "| # | Domain | Count | Share% | 2y+ | Bucket | Years | Dual | Check |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| 1 | x.com | 1 | 100.0 | 0 | A | 2024 | - | `zhiyimail check 'from:x.com'` |"
+   ]
+  },
+  {
+   "名字": "多筆含 dual 與空 year_span",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "domain": "a.com",
+      "count": 5,
+      "share_pct": 50.0,
+      "old_2y_count": 2,
+      "rough_bucket": "B",
+      "year_span": "2021-2024",
+      "dual_purpose_sender": true,
+      "drill_down_query": "from:a.com"
+     },
+     {
+      "domain": "b.com",
+      "count": 3,
+      "share_pct": 30.0,
+      "old_2y_count": 0,
+      "rough_bucket": "C",
+      "year_span": "",
+      "dual_purpose_sender": false,
+      "drill_down_query": "from:b.com"
+     }
+    ]
+   ],
+   "預期": [
+    "| # | Domain | Count | Share% | 2y+ | Bucket | Years | Dual | Check |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| 1 | a.com | 5 | 50.0 | 2 | B | 2021-2024 | ⚠️ | `zhiyimail check 'from:a.com'` |",
+    "| 2 | b.com | 3 | 30.0 | 0 | C | - | - | `zhiyimail check 'from:b.com'` |"
+   ]
+  },
+  {
+   "名字": "缺 key 使用預設值",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {}
+    ]
+   ],
+   "預期": [
+    "| # | Domain | Count | Share% | 2y+ | Bucket | Years | Dual | Check |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| 1 |  | 0 | 0.0 | 0 |  | - | - | `zhiyimail check ''` |"
+   ]
+  }
+ ]
+}

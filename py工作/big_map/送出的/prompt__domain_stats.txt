@@ -1,0 +1,32 @@
+task = {
+    "def": 'def _domain_stats(rows)',
+    "gets": 'rows: list[dict]',
+    "returns": 'dict[str, dict]，每個 domain 對應 `{"count": int, "old_2y_count": int, "years": list[int], "buckets": dict[str,int], "dual": bool}`',
+    "example": 'rows = `[{"from_domain": "x.com", "is_old_2y": True, "rough_bucket": "A", "from_addr": "notice@x.com", "year": 2022}, {"from_domain": "x.com", "is_old_2y": False, "rough_bucket": "B", "from_addr": "u@x.com", "year": 2024}]` → `{"x.com": {"count": 2, "old_2y_count": 1, "years": [2022, 2024], "buckets": {"A": 1, "B": 1}, "dual": True}}`；`_domain_stats([])` → `{}`',
+    "called_by": '_top_domains',
+}
+
+must_do = [
+    {"what": '建立 `stats = {}` 與 `year_sets = {}`'},
+    {"what": '走一次 `for r in rows`：`d = r.get("from_domain") or "(unknown)"`（鍵名隨輸入網域動態決定，例如 `a.com`、`b.com`）'},
+    {"what": '用 `entry = stats.setdefault(d, {"count": 0, "old_2y_count": 0, "years": [], "buckets": {}, "dual": False})` 與 `ys = year_sets.setdefault(d, set())`'},
+    {"what": '`entry["count"] += 1`'},
+    {"what": '`entry["old_2y_count"] += int(bool(r.get("is_old_2y")))`'},
+    {"what": '`b = str(r.get("rough_bucket", ""))` 並 `entry["buckets"][b] = entry["buckets"].get(b, 0) + 1`'},
+    {"what": '`entry["dual"] = any([entry["dual"], _dual_prefix(r.get("from_addr", ""))])`'},
+    {"what": '`y = r.get("year", 0)`，若 `y` 則 `ys.add(y)`'},
+    {"what": '最後 `for d in stats` 設 `stats[d]["years"] = sorted(year_sets[d])` 並回傳 `stats`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _dual_prefix(addr)',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   _dual_prefix(addr): gets addr: str | None; returns bool
+#     e.g. `_dual_prefix("notice@x.com")` → `True`；`_dual_prefix("No-Reply@x.com")` → `True`；`_dual_prefix("alice@x.com")` → `False`；`_dual_prefix(None)` → `False`
+#   _top_domains(stats, top_n, total): gets stats: dict, top_n: int, total: int（total 用於 share_pct 分母，通常為 `len(rows)`）; returns list[dict]，每筆含 `domain, count, share_pct, old_2y_count, rough_bucket, year_span, dual_purpose_sender, drill_down_query, old_drill_down_query`
+#     e.g. stats = `{"x.com": {"count": 2, "old_2y_count": 1, "years": [2022, 2024], "buckets": {"A": 1, "B": 1}, "dual": True}}`, top_n=5, total=3 → `[{"domain": "x.com", "count": 2, "share_pct": 66.7, "old_2y_count": 1, "rough_bucket": "A", "year_span": "2022-2024", "dual_purpose_sender": True, "drill_down_query": "from:x.com", "old_drill_down_query": "from:x.com older_than:2y"}]`；`_top_domains({}, 5, 0)` → `[]`
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,20 @@
+task = {
+    "def": 'def _parse_from_addr(from_raw)',
+    "gets": 'from_raw: str | None',
+    "returns": 'list[str]，固定長度 2，格式 `[addr, domain]`',
+    "example": '`_parse_from_addr("Alice <Alice@Example.COM>")` → `["alice@example.com", "example.com"]`；`_parse_from_addr("bob@test.com")` → `["bob@test.com", "test.com"]`；`_parse_from_addr(None)` → `["", ""]`；`_parse_from_addr("no-at-sign")` → `["no-at-sign", ""]`',
+    "called_by": '_dual_prefix',
+}
+
+must_do = [
+    {"what": '`s = (from_raw or "").strip()`'},
+    {"what": '若 `"<" in s and ">" in s` 則 `addr = s[s.index("<")+1 : s.index(">")].strip().lower()`，否則 `addr = s.lower()`'},
+    {"what": '若 `"@" in addr` 則 `domain = addr.split("@", 1)[1]`，否則 `domain = ""`'},
+    {"what": '回傳 `[addr, domain]`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

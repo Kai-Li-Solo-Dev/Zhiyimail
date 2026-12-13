@@ -1,0 +1,26 @@
+task = {
+    "def": 'def classify_metadata_row(norm_msg, now_year)',
+    "gets": 'norm_msg: dict | None, now_year: int',
+    "returns": 'dict（keys: message_id, thread_id, from_addr, from_domain, subject, year, is_old_2y, has_list_unsubscribe, unsubscribe_url, rough_bucket）',
+    "example": '`classify_metadata_row({"message_id": "m1", "thread_id": "t1", "from_raw": "Alice <Alice@Example.COM>", "subject": "Hello", "labels": ["INBOX"], "year": 2024, "has_list_unsubscribe": False, "unsubscribe_url": ""}, 2026)` → `{"message_id": "m1", "thread_id": "t1", "from_addr": "alice@example.com", "from_domain": "example.com", "subject": "Hello", "year": 2024, "is_old_2y": True, "has_list_unsubscribe": False, "unsubscribe_url": "", "rough_bucket": "HumanOrOther"}`；`classify_metadata_row({"message_id": "m2", "thread_id": "t2", "from_raw": "promo@shop.com", "subject": "大優惠 50% off", "labels": ["SPAM"], "year": 2025, "has_list_unsubscribe": True, "unsubscribe_url": "https://u"}, 2026)` → `{"message_id": "m2", "thread_id": "t2", "from_addr": "promo@shop.com", "from_domain": "shop.com", "subject": "大優惠 50% off", "year": 2025, "is_old_2y": False, "has_list_unsubscribe": True, "unsubscribe_url": "https://u", "rough_bucket": "SpamFolder"}`；`classify_metadata_row(None, 2026)` → `{"message_id": "", "thread_id": "", "from_addr": "", "from_domain": "", "subject": "", "year": 0, "is_old_2y": False, "has_list_unsubscribe": False, "unsubscribe_url": "", "rough_bucket": "HumanOrOther"}`',
+    "called_by": 'build_big_map_summary',
+}
+
+must_do = [
+    {"what": '`raw = norm_msg if isinstance(norm_msg, dict) else {}`'},
+    {"what": '`vals = {k: ("" if v is None else v) for k, v in raw.items()}`'},
+    {"what": '`from_addr, from_domain = _parse_from_addr(vals.get("from_raw", ""))`'},
+    {"what": '`subject = vals.get("subject", "")`'},
+    {"what": '`labels = vals.get("labels", [])`'},
+    {"what": '`try: year = int(vals.get("year", 0))`、`except (ValueError, TypeError): year = 0`'},
+    {"what": '`has_unsub = bool(vals.get("has_list_unsubscribe", False))`'},
+    {"what": '`is_old = all([year > 0, now_year - year >= 2])`'},
+    {"what": '回傳 dict 含 `message_id=vals.get("message_id", "")`, `thread_id=vals.get("thread_id", "")`, `from_addr`, `from_domain`, `subject`, `year`, `is_old_2y=is_old`, `has_list_unsubscribe=has_unsub`, `unsubscribe_url=vals.get("unsubscribe_url", "")`, `rough_bucket=_rough_bucket(labels, from_domain, has_unsub, subject)`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _parse_from_addr(from_raw); def _rough_bucket(labels, domain, has_unsub, subject)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

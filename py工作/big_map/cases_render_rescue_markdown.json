@@ -1,0 +1,140 @@
+{
+ "函式": "render_rescue_markdown",
+ "題": [
+  {
+   "名字": "設計範例：三區統計、來源標籤、rule_id 與 auth=fail 皆須出現",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     {
+      "message_id": "m2",
+      "from_addr": "b@y.com",
+      "subject": "Click",
+      "rule_id": "R2",
+      "spam_rescue_review": false,
+      "phishing_suspect": true,
+      "channel": "Normal"
+     },
+     {
+      "message_id": "m1",
+      "from_addr": "a@x.com",
+      "subject": "Hi",
+      "rule_id": "R1",
+      "spam_rescue_review": true,
+      "phishing_suspect": false,
+      "channel": "Normal"
+     },
+     {
+      "message_id": "m3",
+      "from_addr": "c@z.com",
+      "subject": "Junk",
+      "rule_id": "R3",
+      "spam_rescue_review": false,
+      "phishing_suspect": false,
+      "channel": "SpamConfirmTrash"
+     }
+    ],
+    {
+     "m1": "SPAM",
+     "m2": "TRASH",
+     "m3": "SPAM"
+    }
+   ],
+   "預期": "# ZhiyiMail RESCUE\n\n- Review: 1\n- Phishing: 1\n- ConfirmTrash: 1\n\n## 建議檢查救回（絕不自動加白名單）\n\n- [SPAM] a@x.com | Hi | rule=R1\n\n## ⚠️ 疑似假冒釣魚\n\n- [TRASH] b@y.com | Click | auth=fail\n\n## 確認普通垃圾 (1)\n"
+  },
+  {
+   "名字": "records 與 origin_folders 皆為 None 時仍輸出骨架（三區計數為 0、空表）",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    null,
+    null
+   ],
+   "預期": "# ZhiyiMail RESCUE\n\n- Review: 0\n- Phishing: 0\n- ConfirmTrash: 0\n\n## 建議檢查救回（絕不自動加白名單）\n\n\n## ⚠️ 疑似假冒釣魚\n\n\n## 確認普通垃圾 (0)\n"
+  },
+  {
+   "名字": "依 message_id 排序、缺 origin_folders 鍵預設 SPAM、SpamConfirmTrash 可同時為救回列",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     {
+      "message_id": "m3",
+      "from_addr": "c@z.com",
+      "subject": "Junk",
+      "rule_id": "R3",
+      "spam_rescue_review": false,
+      "phishing_suspect": false,
+      "channel": "SpamConfirmTrash"
+     },
+     {
+      "message_id": "m1",
+      "from_addr": "a@x.com",
+      "subject": "Hi",
+      "rule_id": "R1",
+      "spam_rescue_review": true,
+      "phishing_suspect": false,
+      "channel": "Normal"
+     },
+     {
+      "message_id": "m2",
+      "from_addr": "b@y.com",
+      "subject": "Click",
+      "rule_id": "R2",
+      "spam_rescue_review": false,
+      "phishing_suspect": true,
+      "channel": "Normal"
+     },
+     {
+      "message_id": "m4",
+      "from_addr": "d@w.com",
+      "subject": "Yo",
+      "rule_id": "R4",
+      "spam_rescue_review": true,
+      "phishing_suspect": false,
+      "channel": "SpamConfirmTrash"
+     }
+    ],
+    {
+     "m1": "SPAM",
+     "m2": "TRASH"
+    }
+   ],
+   "預期": "# ZhiyiMail RESCUE\n\n- Review: 2\n- Phishing: 1\n- ConfirmTrash: 2\n\n## 建議檢查救回（絕不自動加白名單）\n\n- [SPAM] a@x.com | Hi | rule=R1\n- [SPAM] d@w.com | Yo | rule=R4\n\n## ⚠️ 疑似假冒釣魚\n\n- [TRASH] b@y.com | Click | auth=fail\n\n## 確認普通垃圾 (2)\n"
+  },
+  {
+   "名字": "嚴格 is True 判定：spam_rescue_review=1 與 phishing_suspect='yes' 不得列入明細",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     {
+      "message_id": "m1",
+      "from_addr": "a@x.com",
+      "subject": "S",
+      "rule_id": "R1",
+      "spam_rescue_review": 1,
+      "phishing_suspect": "yes",
+      "channel": "Normal"
+     },
+     {
+      "message_id": "m2",
+      "from_addr": "b@y.com",
+      "subject": "T",
+      "rule_id": "R2",
+      "spam_rescue_review": true,
+      "phishing_suspect": false,
+      "channel": "Normal"
+     }
+    ],
+    {}
+   ],
+   "預期": "# ZhiyiMail RESCUE\n\n- Review: 1\n- Phishing: 0\n- ConfirmTrash: 0\n\n## 建議檢查救回（絕不自動加白名單）\n\n- [SPAM] b@y.com | T | rule=R2\n\n## ⚠️ 疑似假冒釣魚\n\n\n## 確認普通垃圾 (0)\n"
+  }
+ ]
+}

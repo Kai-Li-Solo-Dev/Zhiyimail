@@ -1,0 +1,21 @@
+task = {
+    "def": 'def _render_top_domains_table(top_domains)',
+    "gets": 'top_domains: list[dict]',
+    "returns": 'list[str]（Markdown 表格列）',
+    "example": '`_render_top_domains_table([{"domain": "x.com", "count": 1, "share_pct": 100.0, "old_2y_count": 0, "rough_bucket": "A", "year_span": "2024", "dual_purpose_sender": False, "drill_down_query": "from:x.com"}])` → `["| # | Domain | Count | Share% | 2y+ | Bucket | Years | Dual | Check |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |", "| 1 | x.com | 1 | 100.0 | 0 | A | 2024 | - | `zhiyimail check \'from:x.com\'` |"]`；`_render_top_domains_table([])` → 只回傳 2 行表頭。',
+    "called_by": '_render_rescue_items',
+}
+
+must_do = [
+    {"what": '先以固定兩行表頭開頭：`"| # | Domain | Count | Share% | 2y+ | Bucket | Years | Dual | Check |"` 與 `"| --- | --- | --- | --- | --- | --- | --- | --- | --- |"`'},
+    {"what": '`for i, d in enumerate(top_domains, 1)`：`years = d.get("year_span", "") or "-"`'},
+    {"what": '`dual = "⚠️" if d.get("dual_purpose_sender") else "-"`'},
+    {"what": '`q = d.get("drill_down_query", "")`'},
+    {"what": 'append 單列 `f"| {i} | {d.get(\'domain\',\'\')} | {d.get(\'count\',0)} | {d.get(\'share_pct\',0.0)} | {d.get(\'old_2y_count\',0)} | {d.get(\'rough_bucket\',\'\')} | {years} | {dual} | `zhiyimail check \'{q}\'` |"`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

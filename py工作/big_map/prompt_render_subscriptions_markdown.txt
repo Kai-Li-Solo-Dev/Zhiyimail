@@ -1,0 +1,20 @@
+task = {
+    "def": 'def render_subscriptions_markdown(subs)',
+    "gets": 'subs: list[dict] | None',
+    "returns": 'str（末尾一個 `"\\n"`）',
+    "example": r'''`render_subscriptions_markdown([{"from_addr": "a@x.com", "from_domain": "x.com", "count": 2, "dual_purpose_warning": True, "unsubscribe_url": "https://u", "requires_check_before_auto_archive": True}])` → 字串：`# ZhiyiMail SUBS\n\n整域自動封存前，必須先對該網域執行 `zhiyimail check 'from:<domain>'` 確認。\n\n| From | Domain | Count | Unsub URL | Dual |\n| --- | --- | --- | --- | --- |\n| a@x.com | x.com | 2 | https://u | ⚠️ |\n`；`render_subscriptions_markdown(None)` → `# ZhiyiMail SUBS\n\n整域自動封存前，必須先對該網域執行 `zhiyimail check 'from:<domain>'` 確認。\n\n| From | Domain | Count | Unsub URL | Dual |\n| --- | --- | --- | --- | --- |\n`''',
+    "called_by": 'render_rescue_markdown',
+}
+
+must_do = [
+    {"what": '以 list[str] 開頭固定五行：`"# ZhiyiMail SUBS"`、`""`、`"整域自動封存前，必須先對該網域執行 `zhiyimail check \'from:<domain>\'` 確認。"`、`""`、`"| From | Domain | Count | Unsub URL | Dual |"`、`"| --- | --- | --- | --- | --- |"`'},
+    {"what": '`for s in (subs or [])`：`dual = "⚠️" if s.get("dual_purpose_warning") else "-"`'},
+    {"what": 'append `f"| {s.get(\'from_addr\',\'\')} | {s.get(\'from_domain\',\'\')} | {s.get(\'count\',0)} | {s.get(\'unsubscribe_url\',\'\')} | {dual} |"`'},
+    {"what": r'回傳 `"\n".join(lines) + "\n"`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

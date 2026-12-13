@@ -1,0 +1,20 @@
+task = {
+    "def": 'def _render_rescue_items(items, origin_folders, kind)',
+    "gets": 'items: list[dict], origin_folders: dict, kind: str（`"review"` 或 `"phish"`）',
+    "returns": 'list[str]',
+    "example": '`_render_rescue_items([{"message_id": "m1", "from_addr": "a@x.com", "subject": "Hi", "rule_id": "R1"}], {"m1": "TRASH"}, "review")` → `["- [TRASH] a@x.com | Hi | rule=R1"]`；`_render_rescue_items([{"message_id": "m2", "from_addr": "b@y.com", "subject": "C"}], {}, "phish")` → `["- [SPAM] b@y.com | C | auth=fail"]`',
+    "called_by": 'compute_pending_ids',
+}
+
+must_do = [
+    {"what": '`for r in items`：`mid = r.get("message_id", "")`'},
+    {"what": '`src = origin_folders.get(mid, "SPAM")`'},
+    {"what": '若 `kind == "phish"` 則 `suffix = "auth=fail"`，否則 `suffix = f"rule={r.get(\'rule_id\',\'\')}"`'},
+    {"what": 'append `f"- [{src}] {r.get(\'from_addr\',\'\')} | {r.get(\'subject\',\'\')} | {suffix}"`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

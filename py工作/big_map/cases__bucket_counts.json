@@ -1,0 +1,185 @@
+{
+ "函式": "_bucket_counts",
+ "題": [
+  {
+   "名字": "空列清單 -> 空 dict",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    []
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "兩桶聚合",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "rough_bucket": "A"
+     },
+     {
+      "rough_bucket": "A"
+     },
+     {
+      "rough_bucket": "B"
+     }
+    ]
+   ],
+   "預期": {
+    "A": 2,
+    "B": 1
+   }
+  },
+  {
+   "名字": "單列單桶",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "rough_bucket": "SpamFolder"
+     }
+    ]
+   ],
+   "預期": {
+    "SpamFolder": 1
+   }
+  },
+  {
+   "名字": "缺 rough_bucket 鍵者計入空字串桶",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "rough_bucket": "Social"
+     },
+     {
+      "from_domain": "x.com"
+     }
+    ]
+   ],
+   "預期": {
+    "Social": 1,
+    "": 1
+   }
+  },
+  {
+   "名字": "rough_bucket 為 None 者計入空字串桶",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "rough_bucket": null
+     },
+     {
+      "rough_bucket": null
+     }
+    ]
+   ],
+   "預期": {
+    "": 2
+   }
+  },
+  {
+   "名字": "rough_bucket 為空字串者計入空字串桶",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "rough_bucket": ""
+     },
+     {
+      "rough_bucket": "HR"
+     }
+    ]
+   ],
+   "預期": {
+    "": 1,
+    "HR": 1
+   }
+  },
+  {
+   "名字": "多桶混合（含空字串桶）",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "rough_bucket": "PromoNewsletter"
+     },
+     {
+      "rough_bucket": "PromoNewsletter"
+     },
+     {
+      "rough_bucket": "HumanOrOther"
+     },
+     {},
+     {
+      "rough_bucket": "PromoNewsletter"
+     }
+    ]
+   ],
+   "預期": {
+    "PromoNewsletter": 3,
+    "HumanOrOther": 1,
+    "": 1
+   }
+  },
+  {
+   "名字": "八桶全出現各一封",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "rough_bucket": "SpamFolder"
+     },
+     {
+      "rough_bucket": "FinanceImportant(Gov)"
+     },
+     {
+      "rough_bucket": "Social"
+     },
+     {
+      "rough_bucket": "HR"
+     },
+     {
+      "rough_bucket": "FinanceRelated"
+     },
+     {
+      "rough_bucket": "SystemDevNotice"
+     },
+     {
+      "rough_bucket": "PromoNewsletter"
+     },
+     {
+      "rough_bucket": "HumanOrOther"
+     }
+    ]
+   ],
+   "預期": {
+    "SpamFolder": 1,
+    "FinanceImportant(Gov)": 1,
+    "Social": 1,
+    "HR": 1,
+    "FinanceRelated": 1,
+    "SystemDevNotice": 1,
+    "PromoNewsletter": 1,
+    "HumanOrOther": 1
+   }
+  }
+ ]
+}

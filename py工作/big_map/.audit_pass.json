@@ -1,0 +1,28 @@
+{
+  "verdict": "PASS",
+  "time": "2026-12-13 20:33:27",
+  "model": "gemma12b",
+  "hashes": {
+    "spec.md": "4dfcec841d9b36a5143f275ccc4f51a476de11e7104df55254299b5ef239d286",
+    "design.md": "e6d9f448fa80aed778f9ca75d38071e4e43a9b427c1e98b00afa990c1b9bf9b7",
+    "cases__bucket_a.json": "7a55644e3a860bf6cd66d86456cb8663f6596b82cf90931a85e174feed9995c0",
+    "cases__bucket_b.json": "6a49e3f73b0bff9a6275ff1d5f4b5147979c6aaf3844274ed015bec95ce14a30",
+    "cases__bucket_counts.json": "fa9fc0db011ad20a417f0f80a9120ab1683b3aff75044e6d792f6b642e1ba0a8",
+    "cases__domain_stats.json": "013d5e825bc5179cda2cd24aac228b977262112a4766cabe62efda5450ca052a",
+    "cases__dual_prefix.json": "d8a3ff187cc15f14609990d6911ce2673c9e7491dc69d4faf39159aee83839af",
+    "cases__parse_from_addr.json": "ffe8b21905d982a03ab32603f25957a558a22bb4e462d3ce7de390ac35f76984",
+    "cases__render_rescue_items.json": "6685b6cb8f11bf81201f9feb842d156c3ea2f4adb9b8d8cb1470bc9461a04efd",
+    "cases__render_top_domains_table.json": "7e394877345ffa0a7c6abc22eaf29fbcf371f9f378474ff28c7857b3bfb26a4f",
+    "cases__rough_bucket.json": "3b404a903ba8764875533a46ac36b6d13520ab696390d0b95b32bffe7ac53fd5",
+    "cases__top_domains.json": "af9743fd1c828795fd40eee5a3493c1e8a38db14441394921c8e067d2d8a113c",
+    "cases__year_counts.json": "d8497d1a1f7469bce283c91a1e2df91de01b99fd8ed13b411ee472fb8ad99d30",
+    "cases_build_big_map_summary.json": "7c20b2946e1d08c59354c1212664d67eee4ab9f9be62dba31b82f62ccd1e2f70",
+    "cases_build_subscriptions_summary.json": "cc953cb642fb48c5d547220c461a5db68caa99e2752bd161317aec168609f18e",
+    "cases_classify_metadata_row.json": "245f18acf21e74199a9ba43c09b5e137984bb16d2ab98c16c8c623664023c27f",
+    "cases_compute_pending_ids.json": "60a7bacc429acc502850fc4b9447d9969a9a659351332e701505e852398506ae",
+    "cases_is_domain_scope_complete.json": "6ee07a87501e0bf4071ac5cf78431c42ae6b0c4b9beab92c2a13e9df37a3d103",
+    "cases_render_big_map_markdown.json": "45c12e521317f117628394104a90125d1dc9762e3908852999b631e825c7b8d2",
+    "cases_render_rescue_markdown.json": "3fac650f4b19238e277d6686831c9ddb02259c88cf9e0e55f7a669ed2dbe5ac4",
+    "cases_render_subscriptions_markdown.json": "1860d1baf1a41db32093168ecdbfca2fc76ed7c2c609949cf6294268674eb7a7"
+  }
+}

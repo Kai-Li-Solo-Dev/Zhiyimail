@@ -1,0 +1,186 @@
+{
+ "函式": "classify_metadata_row",
+ "題": [
+  {
+   "名字": "一般信件解析角括號位址與舊信標記",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "message_id": "m1",
+     "thread_id": "t1",
+     "from_raw": "Alice <Alice@Example.COM>",
+     "subject": "Hello",
+     "labels": [
+      "INBOX"
+     ],
+     "year": 2024,
+     "has_list_unsubscribe": false,
+     "unsubscribe_url": ""
+    },
+    2026
+   ],
+   "預期": {
+    "message_id": "m1",
+    "thread_id": "t1",
+    "from_addr": "alice@example.com",
+    "from_domain": "example.com",
+    "subject": "Hello",
+    "year": 2024,
+    "is_old_2y": true,
+    "has_list_unsubscribe": false,
+    "unsubscribe_url": "",
+    "rough_bucket": "HumanOrOther"
+   }
+  },
+  {
+   "名字": "SPAM 標籤優先於促銷字",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "message_id": "m2",
+     "thread_id": "t2",
+     "from_raw": "promo@shop.com",
+     "subject": "大優惠 50% off",
+     "labels": [
+      "SPAM"
+     ],
+     "year": 2025,
+     "has_list_unsubscribe": true,
+     "unsubscribe_url": "https://u"
+    },
+    2026
+   ],
+   "預期": {
+    "message_id": "m2",
+    "thread_id": "t2",
+    "from_addr": "promo@shop.com",
+    "from_domain": "shop.com",
+    "subject": "大優惠 50% off",
+    "year": 2025,
+    "is_old_2y": false,
+    "has_list_unsubscribe": true,
+    "unsubscribe_url": "https://u",
+    "rough_bucket": "SpamFolder"
+   }
+  },
+  {
+   "名字": "None 輸入回全空預設",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    null,
+    2026
+   ],
+   "預期": {
+    "message_id": "",
+    "thread_id": "",
+    "from_addr": "",
+    "from_domain": "",
+    "subject": "",
+    "year": 0,
+    "is_old_2y": false,
+    "has_list_unsubscribe": false,
+    "unsubscribe_url": "",
+    "rough_bucket": "HumanOrOther"
+   }
+  },
+  {
+   "名字": "gov.tw 網域分到 FinanceImportant(Gov)",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "message_id": "m4",
+     "thread_id": "t4",
+     "from_raw": "x@dept.gov.tw",
+     "subject": "Notice",
+     "labels": [],
+     "year": 2024,
+     "has_list_unsubscribe": false,
+     "unsubscribe_url": ""
+    },
+    2026
+   ],
+   "預期": {
+    "message_id": "m4",
+    "thread_id": "t4",
+    "from_addr": "x@dept.gov.tw",
+    "from_domain": "dept.gov.tw",
+    "subject": "Notice",
+    "year": 2024,
+    "is_old_2y": true,
+    "has_list_unsubscribe": false,
+    "unsubscribe_url": "",
+    "rough_bucket": "FinanceImportant(Gov)"
+   }
+  },
+  {
+   "名字": "x.gov 結尾亦命中 Gov",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "message_id": "m5",
+     "thread_id": "t5",
+     "from_raw": "u@x.gov",
+     "subject": "Hi",
+     "labels": [],
+     "year": 2024,
+     "has_list_unsubscribe": false,
+     "unsubscribe_url": ""
+    },
+    2026
+   ],
+   "預期": {
+    "message_id": "m5",
+    "thread_id": "t5",
+    "from_addr": "u@x.gov",
+    "from_domain": "x.gov",
+    "subject": "Hi",
+    "year": 2024,
+    "is_old_2y": true,
+    "has_list_unsubscribe": false,
+    "unsubscribe_url": "",
+    "rough_bucket": "FinanceImportant(Gov)"
+   }
+  },
+  {
+   "名字": "linkedin.com 分到 Social",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "message_id": "m6",
+     "thread_id": "t6",
+     "from_raw": "u@linkedin.com",
+     "subject": "Hi",
+     "labels": [],
+     "year": 2024,
+     "has_list_unsubscribe": false,
+     "unsubscribe_url": ""
+    },
+    2026
+   ],
+   "預期": {
+    "message_id": "m6",
+    "thread_id": "t6",
+    "from_addr": "u@linkedin.com",
+    "from_domain": "linkedin.com",
+    "subject": "Hi",
+    "year": 2024,
+    "is_old_2y": true,
+    "has_list_unsubscribe": false,
+    "unsubscribe_url": "",
+    "rough_bucket": "Social"
+   }
+  }
+ ]
+}

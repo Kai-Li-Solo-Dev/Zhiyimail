@@ -1,0 +1,57 @@
+{
+ "函式": "_bucket_b",
+ "題": [
+  {
+   "名字": "bank 片段命中 FinanceRelated（優先於訂閱分支）",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "mybank.com",
+    true,
+    "大優惠 50% off"
+   ],
+   "預期": "FinanceRelated"
+  },
+  {
+   "名字": "cathay 片段命中 FinanceRelated",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "cathaybk.com.tw",
+    false,
+    "x"
+   ],
+   "預期": "FinanceRelated"
+  },
+  {
+   "名字": "fubon 片段命中 FinanceRelated",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "fubon.com",
+    false,
+    "x"
+   ],
+   "預期": "FinanceRelated"
+  },
+  {
+   "名字": "esunbank 片段命中 FinanceRelated",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "esunbank.com.tw",
+    false,
+    "x"
+   ],
+   "預期": "FinanceRelated"
+  }
+ ]
+}

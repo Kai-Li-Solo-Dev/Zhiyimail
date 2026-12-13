@@ -1,0 +1,143 @@
+{
+ "函式": "_bucket_a",
+ "題": [
+  {
+   "名字": "SPAM 標籤優先命中 SpamFolder",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "SPAM"
+    ],
+    "x.com"
+   ],
+   "預期": "SpamFolder"
+  },
+  {
+   "名字": "gov.tw 網域命中 Gov",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "dept.gov.tw"
+   ],
+   "預期": "FinanceImportant(Gov)"
+  },
+  {
+   "名字": "linkedin 命中 Social",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "linkedin.com"
+   ],
+   "預期": "Social"
+  },
+  {
+   "名字": "104 命中 HR",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "104.com.tw"
+   ],
+   "預期": "HR"
+  },
+  {
+   "名字": "一般網域未命中回空字串",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "example.com"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "CATEGORY_SOCIAL 標籤命中 Social",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "CATEGORY_SOCIAL"
+    ],
+    "example.com"
+   ],
+   "預期": "Social"
+  },
+  {
+   "名字": "結尾 .gov 命中 Gov",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "agency.gov"
+   ],
+   "預期": "FinanceImportant(Gov)"
+  },
+  {
+   "名字": "含 .gov. 片段命中 Gov",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "x.gov.uk"
+   ],
+   "預期": "FinanceImportant(Gov)"
+  },
+  {
+   "名字": "SPAM 優先於 Gov",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "SPAM"
+    ],
+    "dept.gov.tw"
+   ],
+   "預期": "SpamFolder"
+  },
+  {
+   "名字": "1111 命中 HR",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "1111.com.tw"
+   ],
+   "預期": "HR"
+  },
+  {
+   "名字": "facebookmail 命中 Social",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "facebookmail.com"
+   ],
+   "預期": "Social"
+  },
+  {
+   "名字": "gov.tw 無前導點不命中 Gov",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "gov.tw"
+   ],
+   "預期": ""
+  }
+ ]
+}

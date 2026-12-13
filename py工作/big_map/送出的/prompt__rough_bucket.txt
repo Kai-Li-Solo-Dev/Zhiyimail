@@ -1,0 +1,24 @@
+task = {
+    "def": 'def _rough_bucket(labels, domain, has_unsub, subject)',
+    "gets": 'labels: list[str], domain: str, has_unsub: bool, subject: str',
+    "returns": 'str（8 桶之一）',
+    "example": '`_rough_bucket(["SPAM"], "x.com", False, "hi")` → `"SpamFolder"`；`_rough_bucket([], "example.com", False, "hi")` → `"HumanOrOther"`；`_rough_bucket([], "shop.com", True, "SALE 30%")` → `"PromoNewsletter"`',
+    "called_by": '_bucket_counts',
+}
+
+must_do = [
+    {"what": '回傳 `_bucket_a(labels, domain) or _bucket_b(labels, domain, has_unsub, subject) or "HumanOrOther"`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _bucket_a(labels, domain); def _bucket_b(labels, domain, has_unsub, subject)',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   _bucket_a(labels, domain): gets labels: list[str], domain: str; returns str（空字串代表未命中此段）
+#     e.g. `_bucket_a(["SPAM"], "x.com")` → `"SpamFolder"`；`_bucket_a([], "dept.gov.tw")` → `"FinanceImportant(Gov)"`；`_bucket_a([], "linkedin.com")` → `"Social"`；`_bucket_a([], "104.com.tw")` → `"HR"`；`_bucket_a([], "example.com")` → `""`
+#   _bucket_b(labels, domain, has_unsub, subject): gets labels: list[str], domain: str, has_unsub: bool, subject: str; returns str（空字串代表未命中此段）
+#     e.g. `_bucket_b([], "mybank.com", False, "x")` → `"FinanceRelated"`；`_bucket_b([], "github.com", False, "x")` → `"SystemDevNotice"`；`_bucket_b([], "shop.com", True, "大優惠 50% off")` → `"PromoNewsletter"`；`_bucket_b([], "news.com", True, "weekly update")` → `"ContentNewsletter"`；`_bucket_b([], "example.com", False, "hi")` → `""`
+
+# job: write the Python function in task. Do each item in must_do.

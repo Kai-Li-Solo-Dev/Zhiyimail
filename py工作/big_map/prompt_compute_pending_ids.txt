@@ -1,0 +1,21 @@
+task = {
+    "def": 'def compute_pending_ids(all_ids, done_ids)',
+    "gets": 'all_ids: list[str] | None, done_ids: list[str] | None',
+    "returns": 'list[str]',
+    "example": '`compute_pending_ids(["a", "b", "a", "c"], ["b"])` → `["a", "c"]`；`compute_pending_ids([], ["x"])` → `[]`；`compute_pending_ids(None, None)` → `[]`；`compute_pending_ids(["a", "b"], ["a", "b"])` → `[]`',
+    "called_by": 'is_domain_scope_complete',
+}
+
+must_do = [
+    {"what": '`done = set(done_ids or [])`'},
+    {"what": '`seen = set()`'},
+    {"what": '走一次 `for mid in (all_ids or [])`：若 `mid in done or mid in seen` 則 `continue`，否則 `seen.add(mid); out.append(mid)`'},
+    {"what": '保留原順序與去重（僅保留首次出現）'},
+    {"what": '回傳 `out`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

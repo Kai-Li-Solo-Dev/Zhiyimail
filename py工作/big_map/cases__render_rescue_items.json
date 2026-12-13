@@ -1,0 +1,76 @@
+{
+ "函式": "_render_rescue_items",
+ "題": [
+  {
+   "名字": "review 使用 origin_folders 對照",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     {
+      "message_id": "m1",
+      "from_addr": "a@x.com",
+      "subject": "Hi",
+      "rule_id": "R1"
+     }
+    ],
+    {
+     "m1": "TRASH"
+    },
+    "review"
+   ],
+   "預期": [
+    "- [TRASH] a@x.com | Hi | rule=R1"
+   ]
+  },
+  {
+   "名字": "phish 缺 origin 預設 SPAM",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     {
+      "message_id": "m2",
+      "from_addr": "b@y.com",
+      "subject": "C"
+     }
+    ],
+    {},
+    "phish"
+   ],
+   "預期": [
+    "- [SPAM] b@y.com | C | auth=fail"
+   ]
+  },
+  {
+   "名字": "空清單回傳空 list",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [],
+    {},
+    "review"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "缺 key 使用預設值",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     {}
+    ],
+    {},
+    "review"
+   ],
+   "預期": [
+    "- [SPAM]  |  | rule="
+   ]
+  }
+ ]
+}

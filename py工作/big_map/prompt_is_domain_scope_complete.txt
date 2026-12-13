@@ -1,0 +1,20 @@
+task = {
+    "def": 'def is_domain_scope_complete(query, scan_complete)',
+    "gets": 'query: str | None, scan_complete: bool',
+    "returns": 'bool',
+    "example": '`is_domain_scope_complete("from:x.com", True)` → `True`；`is_domain_scope_complete("from:x.com older_than:2y", True)` → `False`；`is_domain_scope_complete("AFTER:2024/01/01", True)` → `False`；`is_domain_scope_complete("from:x.com", False)` → `False`；`is_domain_scope_complete(None, True)` → `True`',
+    "called_by": 'classify_metadata_row',
+}
+
+must_do = [
+    {"what": '若 `scan_complete is not True` 立即回 `False`'},
+    {"what": '`q = (query or "").lower()`'},
+    {"what": '`for kw in ("older_than:", "newer_than:", "before:", "after:")`：若 `kw in q` 回 `False`'},
+    {"what": '否則回 `True`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

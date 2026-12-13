@@ -1,0 +1,23 @@
+task = {
+    "def": 'def build_subscriptions_summary(rows)',
+    "gets": 'rows: list[dict] | None',
+    "returns": 'list[dict]',
+    "example": '`build_subscriptions_summary([{"from_addr": "notice@x.com", "from_domain": "x.com", "has_list_unsubscribe": True, "unsubscribe_url": "u1"}, {"from_addr": "notice@x.com", "from_domain": "x.com", "has_list_unsubscribe": True, "unsubscribe_url": "u1"}, {"from_addr": "a@y.com", "from_domain": "y.com", "has_list_unsubscribe": False, "unsubscribe_url": "u2"}])` → `[{"from_addr": "notice@x.com", "from_domain": "x.com", "count": 2, "dual_purpose_warning": True, "unsubscribe_url": "u1", "requires_check_before_auto_archive": True}]`；`build_subscriptions_summary(None)` → `[]`',
+    "called_by": 'render_subscriptions_markdown',
+}
+
+must_do = [
+    {"what": '`groups = {}`'},
+    {"what": '`for r in (rows or [])`：若 `not r.get("has_list_unsubscribe")` 則 `continue`'},
+    {"what": '`addr = str(r.get("from_addr", "")).lower()`、`url = str(r.get("unsubscribe_url", ""))`、`dom = str(r.get("from_domain", ""))`'},
+    {"what": '`entry = groups.setdefault((addr, url), {"from_addr": addr, "from_domain": dom, "count": 0})`'},
+    {"what": '`entry["count"] += 1`'},
+    {"what": '回傳 `[{"from_addr": g["from_addr"], "from_domain": g["from_domain"], "count": g["count"], "dual_purpose_warning": _dual_prefix(g["from_addr"]), "unsubscribe_url": url, "requires_check_before_auto_archive": True} for (addr, url), g in sorted(groups.items(), key=lambda kv: (-kv[1]["count"], kv[0][0], kv[0][1]))]`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _dual_prefix(addr)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

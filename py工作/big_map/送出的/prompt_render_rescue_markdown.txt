@@ -1,0 +1,26 @@
+task = {
+    "def": 'def render_rescue_markdown(records, origin_folders)',
+    "gets": 'records: list[dict] | None, origin_folders: dict | None',
+    "returns": 'str（末尾一個 `"\\n"`）',
+    "example": r'輸入 records = `[{"message_id": "m2", "from_addr": "b@y.com", "subject": "Click", "rule_id": "R2", "spam_rescue_review": False, "phishing_suspect": True, "channel": "Normal"}, {"message_id": "m1", "from_addr": "a@x.com", "subject": "Hi", "rule_id": "R1", "spam_rescue_review": True, "phishing_suspect": False, "channel": "Normal"}, {"message_id": "m3", "from_addr": "c@z.com", "subject": "Junk", "rule_id": "R3", "spam_rescue_review": False, "phishing_suspect": False, "channel": "SpamConfirmTrash"}]`, origin_folders = `{"m1": "SPAM", "m2": "TRASH", "m3": "SPAM"}`；預期字串：`# ZhiyiMail RESCUE\n\n- Review: 1\n- Phishing: 1\n- ConfirmTrash: 1\n\n## 建議檢查救回（絕不自動加白名單）\n\n- [SPAM] a@x.com | Hi | rule=R1\n\n## ⚠️ 疑似假冒釣魚\n\n- [TRASH] b@y.com | Click | auth=fail\n\n## 確認普通垃圾 (1)\n`；`render_rescue_markdown(None, None)` → `# ZhiyiMail RESCUE\n\n- Review: 0\n- Phishing: 0\n- ConfirmTrash: 0\n\n## 建議檢查救回（絕不自動加白名單）\n\n\n## ⚠️ 疑似假冒釣魚\n\n\n## 確認普通垃圾 (0)\n`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '`recs = sorted(records or [], key=lambda r: r.get("message_id", ""))`'},
+    {"what": '`of = origin_folders or {}`'},
+    {"what": '用 `filter` 切出三段：`review = list(filter(lambda r: r.get("spam_rescue_review") is True, recs))`、`phish = list(filter(lambda r: r.get("phishing_suspect") is True, recs))`、`confirm = list(filter(lambda r: r.get("channel") == "SpamConfirmTrash", recs))`'},
+    {"what": '組裝 `lines = ["# ZhiyiMail RESCUE", "", f"- Review: {len(review)}", f"- Phishing: {len(phish)}", f"- ConfirmTrash: {len(confirm)}", "", "## 建議檢查救回（絕不自動加白名單）", ""] + _render_rescue_items(review, of, "review") + ["", "## ⚠️ 疑似假冒釣魚", ""] + _render_rescue_items(phish, of, "phish") + ["", f"## 確認普通垃圾 ({len(confirm)})"]`'},
+    {"what": r'回傳 `"\n".join(lines) + "\n"`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _render_rescue_items(items, origin_folders, kind)',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   _render_rescue_items(items, origin_folders, kind): gets items: list[dict], origin_folders: dict, kind: str（`"review"` 或 `"phish"`）; returns list[str]
+#     e.g. `_render_rescue_items([{"message_id": "m1", "from_addr": "a@x.com", "subject": "Hi", "rule_id": "R1"}], {"m1": "TRASH"}, "review")` → `["- [TRASH] a@x.com | Hi | rule=R1"]`；`_render_rescue_items([{"message_id": "m2", "from_addr": "b@y.com", "subject": "C"}], {}, "phish")` → `["- [SPAM] b@y.com | C | auth=fail"]`
+
+# job: write the Python function in task. Do each item in must_do.

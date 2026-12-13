@@ -1,0 +1,304 @@
+{
+ "函式": "build_big_map_summary",
+ "題": [
+  {
+   "名字": "空列回骨架與 MAP_ONLY",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [],
+    10,
+    5
+   ],
+   "預期": {
+    "mode": "MAP_ONLY",
+    "can_generate_cleanup_plan": false,
+    "scanned_total": 0,
+    "target_total": 10,
+    "complete": false,
+    "bucket_counts": {},
+    "year_counts": {},
+    "top_domains": []
+   }
+  },
+  {
+   "名字": "rows 為 None 回骨架",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    null,
+    10,
+    5
+   ],
+   "預期": {
+    "mode": "MAP_ONLY",
+    "can_generate_cleanup_plan": false,
+    "scanned_total": 0,
+    "target_total": 10,
+    "complete": false,
+    "bucket_counts": {},
+    "year_counts": {},
+    "top_domains": []
+   }
+  },
+  {
+   "名字": "設計範例多網域聚合與排序",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "from_domain": "x.com",
+      "is_old_2y": true,
+      "rough_bucket": "A",
+      "from_addr": "u@x.com",
+      "year": 2024
+     },
+     {
+      "from_domain": "x.com",
+      "is_old_2y": false,
+      "rough_bucket": "B",
+      "from_addr": "v@x.com",
+      "year": 2022
+     },
+     {
+      "from_domain": "y.com",
+      "is_old_2y": false,
+      "rough_bucket": "A",
+      "from_addr": "w@y.com",
+      "year": 2024
+     }
+    ],
+    3,
+    2
+   ],
+   "預期": {
+    "mode": "MAP_ONLY",
+    "can_generate_cleanup_plan": false,
+    "scanned_total": 3,
+    "target_total": 3,
+    "complete": true,
+    "bucket_counts": {
+     "A": 2,
+     "B": 1
+    },
+    "year_counts": {
+     "2022": 1,
+     "2024": 2
+    },
+    "top_domains": [
+     {
+      "domain": "x.com",
+      "count": 2,
+      "share_pct": 66.7,
+      "old_2y_count": 1,
+      "rough_bucket": "A",
+      "year_span": "2022-2024",
+      "dual_purpose_sender": false,
+      "drill_down_query": "from:x.com",
+      "old_drill_down_query": "from:x.com older_than:2y"
+     },
+     {
+      "domain": "y.com",
+      "count": 1,
+      "share_pct": 33.3,
+      "old_2y_count": 0,
+      "rough_bucket": "A",
+      "year_span": "2024",
+      "dual_purpose_sender": false,
+      "drill_down_query": "from:y.com",
+      "old_drill_down_query": "from:y.com older_than:2y"
+     }
+    ]
+   }
+  },
+  {
+   "名字": "scanned 等於 target 邊界 complete 為 True",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "from_domain": "x.com",
+      "is_old_2y": false,
+      "rough_bucket": "A",
+      "from_addr": "u@x.com",
+      "year": 2024
+     },
+     {
+      "from_domain": "x.com",
+      "is_old_2y": false,
+      "rough_bucket": "A",
+      "from_addr": "v@x.com",
+      "year": 2024
+     }
+    ],
+    2,
+    5
+   ],
+   "預期": {
+    "mode": "MAP_ONLY",
+    "can_generate_cleanup_plan": false,
+    "scanned_total": 2,
+    "target_total": 2,
+    "complete": true,
+    "bucket_counts": {
+     "A": 2
+    },
+    "year_counts": {
+     "2024": 2
+    },
+    "top_domains": [
+     {
+      "domain": "x.com",
+      "count": 2,
+      "share_pct": 100.0,
+      "old_2y_count": 0,
+      "rough_bucket": "A",
+      "year_span": "2024",
+      "dual_purpose_sender": false,
+      "drill_down_query": "from:x.com",
+      "old_drill_down_query": "from:x.com older_than:2y"
+     }
+    ]
+   }
+  },
+  {
+   "名字": "top_n 限制只取前 N 個網域",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "from_domain": "a.com",
+      "is_old_2y": false,
+      "rough_bucket": "X",
+      "from_addr": "u@a.com",
+      "year": 2024
+     },
+     {
+      "from_domain": "b.com",
+      "is_old_2y": false,
+      "rough_bucket": "X",
+      "from_addr": "u@b.com",
+      "year": 2024
+     },
+     {
+      "from_domain": "c.com",
+      "is_old_2y": false,
+      "rough_bucket": "X",
+      "from_addr": "u@c.com",
+      "year": 2024
+     }
+    ],
+    3,
+    2
+   ],
+   "預期": {
+    "mode": "MAP_ONLY",
+    "can_generate_cleanup_plan": false,
+    "scanned_total": 3,
+    "target_total": 3,
+    "complete": true,
+    "bucket_counts": {
+     "X": 3
+    },
+    "year_counts": {
+     "2024": 3
+    },
+    "top_domains": [
+     {
+      "domain": "a.com",
+      "count": 1,
+      "share_pct": 33.3,
+      "old_2y_count": 0,
+      "rough_bucket": "X",
+      "year_span": "2024",
+      "dual_purpose_sender": false,
+      "drill_down_query": "from:a.com",
+      "old_drill_down_query": "from:a.com older_than:2y"
+     },
+     {
+      "domain": "b.com",
+      "count": 1,
+      "share_pct": 33.3,
+      "old_2y_count": 0,
+      "rough_bucket": "X",
+      "year_span": "2024",
+      "dual_purpose_sender": false,
+      "drill_down_query": "from:b.com",
+      "old_drill_down_query": "from:b.com older_than:2y"
+     }
+    ]
+   }
+  },
+  {
+   "名字": "同封數依網域字典序排序",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "from_domain": "b.com",
+      "is_old_2y": false,
+      "rough_bucket": "X",
+      "from_addr": "u@b.com",
+      "year": 2024
+     },
+     {
+      "from_domain": "a.com",
+      "is_old_2y": false,
+      "rough_bucket": "X",
+      "from_addr": "u@a.com",
+      "year": 2024
+     }
+    ],
+    2,
+    5
+   ],
+   "預期": {
+    "mode": "MAP_ONLY",
+    "can_generate_cleanup_plan": false,
+    "scanned_total": 2,
+    "target_total": 2,
+    "complete": true,
+    "bucket_counts": {
+     "X": 2
+    },
+    "year_counts": {
+     "2024": 2
+    },
+    "top_domains": [
+     {
+      "domain": "a.com",
+      "count": 1,
+      "share_pct": 50.0,
+      "old_2y_count": 0,
+      "rough_bucket": "X",
+      "year_span": "2024",
+      "dual_purpose_sender": false,
+      "drill_down_query": "from:a.com",
+      "old_drill_down_query": "from:a.com older_than:2y"
+     },
+     {
+      "domain": "b.com",
+      "count": 1,
+      "share_pct": 50.0,
+      "old_2y_count": 0,
+      "rough_bucket": "X",
+      "year_span": "2024",
+      "dual_purpose_sender": false,
+      "drill_down_query": "from:b.com",
+      "old_drill_down_query": "from:b.com older_than:2y"
+     }
+    ]
+   }
+  }
+ ]
+}

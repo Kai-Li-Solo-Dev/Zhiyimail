@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end acceptance runner for zhiyimail v1.2 (all 5 Zhiyi units + zhiyimail-core binary)."""
+"""End-to-end acceptance runner for zhiyimail v1.3 (all 6 Zhiyi units + zhiyimail-core binary)."""
 
 import base64
 import json
@@ -8,10 +8,12 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "py工作" / "big_map"))
 sys.path.insert(0, str(ROOT / "py工作" / "gmail_seam"))
 sys.path.insert(0, str(ROOT / "py工作" / "hygiene_rules"))
 sys.path.insert(0, str(ROOT / "py工作" / "mail_shell"))
 
+import big_map as bm  # noqa: E402
 import gmail_seam as gs  # noqa: E402
 import hygiene_rules as hr  # noqa: E402
 import mail_shell as ms  # noqa: E402
@@ -334,7 +336,84 @@ def main() -> int:
         ),
     })
 
-    print(f"zhiyimail v1.2 E2E acceptance ({len(core_emails)} + {len(seam_core_emails)} seam emails) completed in {elapsed_ms:.1f} ms")
+    # --- v1.3 Two-Layer Big Map + 5-Verb E2E Verification (managed `big_map`) ---
+    pending = bm.compute_pending_ids(["m1", "m2", "m1", "m3", "m4"], ["m2"])
+    meta_rows = [
+        bm.classify_metadata_row(e, 2026)
+        for e in seam_core_emails
+    ]
+    meta_rows.append(
+        bm.classify_metadata_row(
+            {
+                "message_id": "ruten_1",
+                "thread_id": "tr1",
+                "from_raw": "Ruten <notice@rutenmail.com.tw>",
+                "subject": "限時免運優惠",
+                "labels": ["INBOX", "CATEGORY_PROMOTIONS"],
+                "year": 2023,
+                "has_list_unsubscribe": True,
+                "unsubscribe_url": "https://rutenmail.com.tw/unsub",
+            },
+            2026,
+        )
+    )
+    bmap = bm.build_big_map_summary(meta_rows, len(meta_rows), 10)
+    bmap_md = bm.render_big_map_markdown(bmap)
+    subs_list = bm.build_subscriptions_summary(meta_rows)
+    subs_md = bm.render_subscriptions_markdown(subs_list)
+
+    rescue_raw = [
+        _raw_gmail("res_bank", "trb", "Cathay <eservice@cathaybk.com.tw>", "信用卡電子對帳單", ["SPAM"], {"mimeType": "text/plain", "body": {"data": _b64("本期對帳單金額 NT$ 12,000。")}}, unsub=""),
+        _raw_gmail("res_gov_trash", "trg", "財政部 <noreply@einvoice.nat.gov.tw>", "電子發票中獎通知", ["TRASH"], {"mimeType": "text/plain", "body": {"data": _b64("您有一張電子發票中獎。")}}, unsub=""),
+    ]
+    phish_raw = _raw_gmail("res_phish", "trp", "Fake <alert@evil.example>", "對帳單異常通知", ["SPAM"], {"mimeType": "text/plain", "body": {"data": _b64("請點連結驗證帳單。")}}, unsub="")
+    phish_raw["payload"]["headers"][2]["value"] = "mx.google.com; spf=fail; dkim=fail"
+    rescue_raw.append(phish_raw)
+    rescue_origins = {"res_bank": "SPAM", "res_gov_trash": "TRASH", "res_phish": "SPAM"}
+    rescue_norm = []
+    for raw_item in rescue_raw:
+        n = gs.normalize_gmail_message(raw_item, "2026-12-13T00:00:00Z", [])
+        if rescue_origins[n["message_id"]] == "TRASH":
+            n["in_spam"] = True
+        rescue_norm.append(n)
+    res_rescue = ms.invoke_rust_core(CORE_BIN, ms.build_core_payload([rescue_norm], [], True, 30))
+    rescue_md = bm.render_rescue_markdown(res_rescue["records"], rescue_origins)
+
+    # Drill-down with time filter: plan is READY (0 Block overlap), domain filter is locked []
+    time_query = "from:mall.example.com older_than:2y"
+    dom_scope_ok = bm.is_domain_scope_complete(time_query, True)
+    rec_drill = hr.build_hygiene_recommendations(res_seam["stage"], dom_scope_ok, res_seam["records"], res_seam["domain_stats"])
+    plan_drill = hr.build_cleanup_plan(res_seam["stage"], True, res_seam["records"], [])
+
+    checks.update({
+        "v13_big_map_resumable_map_only": (
+            pending == ["m1", "m3", "m4"]
+            and bmap["mode"] == "MAP_ONLY"
+            and bmap["can_generate_cleanup_plan"] is False
+            and bmap["complete"] is True
+            and "MAP_ONLY" in bmap_md
+        ),
+        "v13_subs_summary_with_dual_purpose_guard": (
+            any(s["from_addr"] == "notice@rutenmail.com.tw" and s["dual_purpose_warning"] is True and s["requires_check_before_auto_archive"] is True for s in subs_list)
+            and "zhiyimail check" in subs_md
+        ),
+        "v13_rescue_spam_and_trash_separates_phishing": (
+            "[SPAM]" in rescue_md
+            and "[TRASH]" in rescue_md
+            and "auth=fail" in rescue_md
+            and "res_bank" in {r["message_id"] for r in res_rescue["records"] if r["spam_rescue_review"]}
+            and "res_gov_trash" in {r["message_id"] for r in res_rescue["records"] if r["spam_rescue_review"]}
+            and "res_phish" in {r["message_id"] for r in res_rescue["records"] if r["phishing_suspect"]}
+        ),
+        "v13_drilldown_check_finalizes_plan_with_domain_filter_guard": (
+            dom_scope_ok is False
+            and rec_drill["auto_archive_domain_filters"] == []
+            and plan_drill["status"] == "READY"
+            and plan_drill["operation_count"] >= 1
+        ),
+    })
+
+    print(f"zhiyimail v1.3 E2E acceptance ({len(core_emails)} + {len(seam_core_emails)} seam + {len(rescue_norm)} rescue emails) completed in {elapsed_ms:.1f} ms")
     for k, v in checks.items():
         print(f"  [{'PASS' if v else 'FAIL'}] {k}")
     print(f"Decision cards: {len(cards)} | Unsubscribe targets: {len(rec_full['unsubscribe_targets'])} | Domain filters: {auto_domains} | Spam rescues: {[c['message_id'] for c in rec_full['spam_rescue_candidates']]}")

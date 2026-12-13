@@ -1,0 +1,93 @@
+{
+ "函式": "_year_counts",
+ "題": [
+  {
+   "名字": "empty rows",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    []
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "counts years and skips zero",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "year": 2024
+     },
+     {
+      "year": 2022
+     },
+     {
+      "year": 2024
+     },
+     {
+      "year": 0
+     }
+    ]
+   ],
+   "預期": {
+    "2022": 1,
+    "2024": 2
+   }
+  },
+  {
+   "名字": "skips missing and None, keeps truthy values as strings",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "year": null
+     },
+     {},
+     {
+      "year": "2023"
+     },
+     {
+      "year": -1
+     },
+     {
+      "year": true
+     }
+    ]
+   ],
+   "預期": {
+    "-1": 1,
+    "2023": 1,
+    "True": 1
+   }
+  },
+  {
+   "名字": "sorts year string keys lexicographically",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "year": 10
+     },
+     {
+      "year": 2
+     },
+     {
+      "year": 1
+     }
+    ]
+   ],
+   "預期": {
+    "1": 1,
+    "10": 1,
+    "2": 1
+   }
+  }
+ ]
+}

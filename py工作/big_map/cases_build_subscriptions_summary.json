@@ -1,0 +1,131 @@
+{
+ "函式": "build_subscriptions_summary",
+ "題": [
+  {
+   "名字": "None 輸入回傳空清單",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    null
+   ],
+   "預期": []
+  },
+  {
+   "名字": "空清單回傳空清單",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "僅納入 has_list_unsubscribe 為真並依 (lower from_addr, url) 分組、-count 排序、dual 前綴警示",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    [
+     {
+      "from_addr": "Alice@X.com",
+      "from_domain": "x.com",
+      "has_list_unsubscribe": true,
+      "unsubscribe_url": "u1"
+     },
+     {
+      "from_addr": "alice@x.com",
+      "from_domain": "x.com",
+      "has_list_unsubscribe": true,
+      "unsubscribe_url": "u1"
+     },
+     {
+      "from_addr": "notice@y.com",
+      "from_domain": "y.com",
+      "has_list_unsubscribe": true,
+      "unsubscribe_url": "u2"
+     },
+     {
+      "from_addr": "z@z.com",
+      "from_domain": "z.com",
+      "has_list_unsubscribe": false,
+      "unsubscribe_url": "u3"
+     }
+    ]
+   ],
+   "預期": [
+    {
+     "from_addr": "alice@x.com",
+     "from_domain": "x.com",
+     "count": 2,
+     "dual_purpose_warning": false,
+     "unsubscribe_url": "u1",
+     "requires_check_before_auto_archive": true
+    },
+    {
+     "from_addr": "notice@y.com",
+     "from_domain": "y.com",
+     "count": 1,
+     "dual_purpose_warning": true,
+     "unsubscribe_url": "u2",
+     "requires_check_before_auto_archive": true
+    }
+   ]
+  },
+  {
+   "名字": "同封數時依 (from_addr, unsubscribe_url) 字典序排序",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    [
+     {
+      "from_addr": "b@x.com",
+      "from_domain": "x.com",
+      "has_list_unsubscribe": true,
+      "unsubscribe_url": "u9"
+     },
+     {
+      "from_addr": "a@x.com",
+      "from_domain": "x.com",
+      "has_list_unsubscribe": true,
+      "unsubscribe_url": "u9"
+     },
+     {
+      "from_addr": "a@x.com",
+      "from_domain": "x.com",
+      "has_list_unsubscribe": true,
+      "unsubscribe_url": "u1"
+     }
+    ]
+   ],
+   "預期": [
+    {
+     "from_addr": "a@x.com",
+     "from_domain": "x.com",
+     "count": 1,
+     "dual_purpose_warning": false,
+     "unsubscribe_url": "u1",
+     "requires_check_before_auto_archive": true
+    },
+    {
+     "from_addr": "a@x.com",
+     "from_domain": "x.com",
+     "count": 1,
+     "dual_purpose_warning": false,
+     "unsubscribe_url": "u9",
+     "requires_check_before_auto_archive": true
+    },
+    {
+     "from_addr": "b@x.com",
+     "from_domain": "x.com",
+     "count": 1,
+     "dual_purpose_warning": false,
+     "unsubscribe_url": "u9",
+     "requires_check_before_auto_archive": true
+    }
+   ]
+  }
+ ]
+}

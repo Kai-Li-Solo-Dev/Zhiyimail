@@ -1,0 +1,112 @@
+{
+ "函式": "render_big_map_markdown",
+ "題": [
+  {
+   "名字": "None 輸入回傳完整骨架且數字皆 0",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    null
+   ],
+   "預期": "# ZhiyiMail BIG_MAP (MAP_ONLY)\n\n- Mode: MAP_ONLY\n- Progress: 0/0 (complete=False)\n\n## Rough Buckets\n| Bucket | Count |\n| --- | --- |\n\n## Top Sender Domains\n| # | Domain | Count | Share% | 2y+ | Bucket | Years | Dual | Check |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n\n## Year Hot Zones\n| Year | Count |\n| --- | --- |\n"
+  },
+  {
+   "名字": "完整 big_map：大分類表、Top 網域表（2y+/⚠️/check 指令）、年份熱區",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "mode": "MAP_ONLY",
+     "can_generate_cleanup_plan": false,
+     "scanned_total": 3,
+     "target_total": 10,
+     "complete": false,
+     "bucket_counts": {
+      "HumanOrOther": 2,
+      "PromoNewsletter": 1
+     },
+     "year_counts": {
+      "2022": 1,
+      "2024": 2
+     },
+     "top_domains": [
+      {
+       "domain": "example.com",
+       "count": 2,
+       "share_pct": 66.7,
+       "old_2y_count": 1,
+       "rough_bucket": "HumanOrOther",
+       "year_span": "2022-2024",
+       "dual_purpose_sender": true,
+       "drill_down_query": "from:example.com",
+       "old_drill_down_query": "from:example.com older_than:2y"
+      }
+     ]
+    }
+   ],
+   "預期": "# ZhiyiMail BIG_MAP (MAP_ONLY)\n\n- Mode: MAP_ONLY\n- Progress: 3/10 (complete=False)\n\n## Rough Buckets\n| Bucket | Count |\n| --- | --- |\n| HumanOrOther | 2 |\n| PromoNewsletter | 1 |\n\n## Top Sender Domains\n| # | Domain | Count | Share% | 2y+ | Bucket | Years | Dual | Check |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | example.com | 2 | 66.7 | 1 | HumanOrOther | 2022-2024 | ⚠️ | `zhiyimail check 'from:example.com'` |\n\n## Year Hot Zones\n| Year | Count |\n| --- | --- |\n| 2022 | 1 |\n| 2024 | 2 |\n"
+  },
+  {
+   "名字": "complete=True、單一網域、無 ⚠️、完整年份跨度",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "mode": "MAP_ONLY",
+     "can_generate_cleanup_plan": false,
+     "scanned_total": 1,
+     "target_total": 1,
+     "complete": true,
+     "bucket_counts": {
+      "HR": 1
+     },
+     "year_counts": {
+      "2024": 1
+     },
+     "top_domains": [
+      {
+       "domain": "104.com.tw",
+       "count": 1,
+       "share_pct": 100.0,
+       "old_2y_count": 0,
+       "rough_bucket": "HR",
+       "year_span": "2024",
+       "dual_purpose_sender": false,
+       "drill_down_query": "from:104.com.tw",
+       "old_drill_down_query": "from:104.com.tw older_than:2y"
+      }
+     ]
+    }
+   ],
+   "預期": "# ZhiyiMail BIG_MAP (MAP_ONLY)\n\n- Mode: MAP_ONLY\n- Progress: 1/1 (complete=True)\n\n## Rough Buckets\n| Bucket | Count |\n| --- | --- |\n| HR | 1 |\n\n## Top Sender Domains\n| # | Domain | Count | Share% | 2y+ | Bucket | Years | Dual | Check |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | 104.com.tw | 1 | 100.0 | 0 | HR | 2024 | - | `zhiyimail check 'from:104.com.tw'` |\n\n## Year Hot Zones\n| Year | Count |\n| --- | --- |\n| 2024 | 1 |\n"
+  },
+  {
+   "名字": "缺 key 容錯：無 mode/bucket_counts/year_counts/year_span 時使用預設值",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "scanned_total": 2,
+     "target_total": 5,
+     "complete": false,
+     "top_domains": [
+      {
+       "domain": "x.com",
+       "count": 2,
+       "share_pct": 40.0,
+       "old_2y_count": 2,
+       "rough_bucket": "HumanOrOther",
+       "dual_purpose_sender": true,
+       "drill_down_query": "from:x.com"
+      }
+     ]
+    }
+   ],
+   "預期": "# ZhiyiMail BIG_MAP (MAP_ONLY)\n\n- Mode: MAP_ONLY\n- Progress: 2/5 (complete=False)\n\n## Rough Buckets\n| Bucket | Count |\n| --- | --- |\n\n## Top Sender Domains\n| # | Domain | Count | Share% | 2y+ | Bucket | Years | Dual | Check |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | x.com | 2 | 40.0 | 2 | HumanOrOther | - | ⚠️ | `zhiyimail check 'from:x.com'` |\n\n## Year Hot Zones\n| Year | Count |\n| --- | --- |\n"
+  }
+ ]
+}

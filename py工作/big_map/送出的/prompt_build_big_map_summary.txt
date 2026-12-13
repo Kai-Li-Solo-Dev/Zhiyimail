@@ -1,0 +1,32 @@
+task = {
+    "def": 'def build_big_map_summary(rows, target_total, top_n)',
+    "gets": 'rows: list[dict] | None, target_total: int, top_n: int',
+    "returns": 'dict（mode, can_generate_cleanup_plan, scanned_total, target_total, complete, bucket_counts, year_counts, top_domains）',
+    "example": '`build_big_map_summary([], 10, 5)` → `{"mode": "MAP_ONLY", "can_generate_cleanup_plan": False, "scanned_total": 0, "target_total": 10, "complete": False, "bucket_counts": {}, "year_counts": {}, "top_domains": []}`；`build_big_map_summary([{"from_domain": "x.com", "is_old_2y": True, "rough_bucket": "A", "from_addr": "u@x.com", "year": 2024}, {"from_domain": "x.com", "is_old_2y": False, "rough_bucket": "B", "from_addr": "v@x.com", "year": 2022}, {"from_domain": "y.com", "is_old_2y": False, "rough_bucket": "A", "from_addr": "w@y.com", "year": 2024}], 3, 2)` → `{"mode": "MAP_ONLY", "can_generate_cleanup_plan": False, "scanned_total": 3, "target_total": 3, "complete": True, "bucket_counts": {"A": 2, "B": 1}, "year_counts": {"2022": 1, "2024": 2}, "top_domains": [{"domain": "x.com", "count": 2, "share_pct": 66.7, "old_2y_count": 1, "rough_bucket": "A", "year_span": "2022-2024", "dual_purpose_sender": False, "drill_down_query": "from:x.com", "old_drill_down_query": "from:x.com older_than:2y"}, {"domain": "y.com", "count": 1, "share_pct": 33.3, "old_2y_count": 0, "rough_bucket": "A", "year_span": "2024", "dual_purpose_sender": False, "drill_down_query": "from:y.com", "old_drill_down_query": "from:y.com older_than:2y"}]}`',
+    "called_by": 'render_big_map_markdown',
+}
+
+must_do = [
+    {"what": '`rows = rows or []`'},
+    {"what": '`target = int(target_total)`'},
+    {"what": '`scanned = len(rows)`'},
+    {"what": '`stats = _domain_stats(rows)`'},
+    {"what": '回傳 dict：`"mode": "MAP_ONLY"`、`"can_generate_cleanup_plan": False`、`"scanned_total": scanned`、`"target_total": target`、`"complete": scanned >= target`、`"bucket_counts": _bucket_counts(rows)`、`"year_counts": _year_counts(rows)`、`"top_domains": _top_domains(stats, int(top_n), scanned)`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from collections import Counter; SOCIAL_DOMAINS = {"facebookmail.com", "linkedin.com", "twitter.com", "instagram.com", "tumblr.com"}; HR_DOMAINS = {"104.com.tw", "1111.com.tw"}; DEV_DOMAINS = {"github.com", "gitlab.com", "pypi.org", "crates.io"}; DUAL_PREFIXES = {"notice", "no-reply", "noreply", "service", "eservice", "info", "support", "automail"}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _bucket_counts(rows); def _year_counts(rows); def _domain_stats(rows); def _top_domains(stats, top_n, total)',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   _bucket_counts(rows): gets rows: list[dict]; returns dict[str, int]
+#     e.g. `_bucket_counts([{"rough_bucket": "A"}, {"rough_bucket": "A"}, {"rough_bucket": "B"}])` → `{"A": 2, "B": 1}`；`_bucket_counts([])` → `{}`
+#   _year_counts(rows): gets rows: list[dict]; returns dict[str, int]（依年份字串排序）
+#     e.g. `_year_counts([{"year": 2024}, {"year": 2022}, {"year": 2024}, {"year": 0}])` → `{"2022": 1, "2024": 2}`；`_year_counts([])` → `{}`
+#   _domain_stats(rows): gets rows: list[dict]; returns dict[str, dict]，每個 domain 對應 `{"count": int, "old_2y_count": int, "years": list[int], "buckets": dict[str,int], "dual": bool}`
+#     e.g. rows = `[{"from_domain": "x.com", "is_old_2y": True, "rough_bucket": "A", "from_addr": "notice@x.com", "year": 2022}, {"from_domain": "x.com", "is_old_2y": False, "rough_bucket": "B", "from_addr": "u@x.com", "year": 2024}]` → `{"x.com": {"count": 2, "old_2y_count": 1, "years": [2022, 2024], "buckets": {"A": 1, "B": 1}, "dual": True}}`；`_domain_stats([])` → `{}`
+#   _top_domains(stats, top_n, total): gets stats: dict, top_n: int, total: int（total 用於 share_pct 分母，通常為 `len(rows)`）; returns list[dict]，每筆含 `domain, count, share_pct, old_2y_count, rough_bucket, year_span, dual_purpose_sender, drill_down_query, old_drill_down_query`
+#     e.g. stats = `{"x.com": {"count": 2, "old_2y_count": 1, "years": [2022, 2024], "buckets": {"A": 1, "B": 1}, "dual": True}}`, top_n=5, total=3 → `[{"domain": "x.com", "count": 2, "share_pct": 66.7, "old_2y_count": 1, "rough_bucket": "A", "year_span": "2022-2024", "dual_purpose_sender": True, "drill_down_query": "from:x.com", "old_drill_down_query": "from:x.com older_than:2y"}]`；`_top_domains({}, 5, 0)` → `[]`
+
+# job: write the Python function in task. Do each item in must_do.

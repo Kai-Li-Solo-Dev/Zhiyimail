@@ -1,0 +1,61 @@
+{
+ "函式": "_rough_bucket",
+ "題": [
+  {
+   "名字": "SPAM 標籤最高優先 -> SpamFolder",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "SPAM"
+    ],
+    "x.com",
+    true,
+    "大優惠 sale"
+   ],
+   "預期": "SpamFolder"
+  },
+  {
+   "名字": "SPAM 標籤優先於 gov 網域 -> SpamFolder",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "SPAM"
+    ],
+    "dept.gov.tw",
+    false,
+    "hi"
+   ],
+   "預期": "SpamFolder"
+  },
+  {
+   "名字": "gov.tw 網域 -> FinanceImportant(Gov)",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "dept.gov.tw",
+    false,
+    "hi"
+   ],
+   "預期": "FinanceImportant(Gov)"
+  },
+  {
+   "名字": "結尾 .gov 網域 -> FinanceImportant(Gov)",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "agency.gov",
+    true,
+    "SALE 30%"
+   ],
+   "預期": "FinanceImportant(Gov)"
+  }
+ ]
+}
